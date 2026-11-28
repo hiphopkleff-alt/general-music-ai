@@ -506,7 +506,6 @@ body[data-studio-mode="mixing"] .starter-timeline.has-audio .track>div:last-chil
   grid-row:3!important;
 }
 body[data-studio-mode="mixing"] .starter-timeline.has-audio>.starter-playhead{
-  left:0!important;
   top:0!important;
   bottom:0!important;
   pointer-events:none!important;
@@ -527,4 +526,26 @@ body[data-studio-mode="mixing"] .starter-timeline.has-audio>.starter-playhead{
   body[data-studio-mode="mixing"] .starter-timeline.has-audio .track canvas{
     height:58px!important;
   }
+}
+
+
+/* Channel-header controls: align with the numbered channel name, not below the timeline */
+body[data-studio-mode="mixing"] .starter-channel-info{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:7px!important}
+body[data-studio-mode="mixing"] .starter-channel-label{min-width:0;flex:1 1 100px}
+body[data-studio-mode="mixing"] .starter-channel-actions{grid-column:auto!important;margin:0!important;display:flex!important;flex-wrap:wrap!important;gap:4px!important;align-items:center!important}
+body[data-studio-mode="mixing"] .starter-channel-actions button{padding:5px 7px!important;min-height:25px!important;font-size:8px!important;white-space:nowrap!important}
+body[data-studio-mode="mixing"] .starter-channel-actions button.active{border-color:#39e6b0!important;color:#081b20!important;background:#39e6b0!important}
+body[data-studio-mode="mixing"] .starter-channel-actions button:disabled{opacity:.38!important}
+body[data-studio-mode="mixing"] .starter-loaded-tracks{grid-column:1/-1!important;padding:5px 0 3px 34px!important}
+body[data-studio-mode="mixing"] .starter-loaded-tracks .track{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important}
+body[data-studio-mode="mixing"] .starter-loaded-tracks .track-actions{display:none!important}
+body[data-studio-mode="mixing"] .starter-timeline.has-audio{min-height:8px!important;height:8px!important;border:0!important;background:transparent!important}
+body[data-studio-mode="mixing"] .starter-timeline.has-audio:after{display:none!important}
+body[data-studio-mode="mixing"] .starter-timeline.has-audio>.starter-playhead{top:-4px!important;bottom:-4px!important}
+@media(max-width:650px){
+ body[data-studio-mode="mixing"] .starter-channel-info{gap:5px!important}
+ body[data-studio-mode="mixing"] .starter-channel-label{flex:1 1 100px}
+ body[data-studio-mode="mixing"] .starter-channel-actions{flex:1 1 100%!important;margin-left:32px!important}
+ body[data-studio-mode="mixing"] .starter-loaded-tracks{padding-left:0!important}
+ body[data-studio-mode="mixing"] .starter-channel-actions button{padding:5px 6px!important}
 }

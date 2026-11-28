@@ -437,3 +437,11 @@ body[data-studio-mode="mixing"] .starter-channel-actions button{
 .transport #seek{min-width:130px;accent-color:#20d8ff;cursor:pointer;height:9px}
 .starter-channel-actions{display:flex;gap:8px;align-items:center}
 .starter-channel-actions button{white-space:nowrap}
+
+
+/* Bright full-lane playback playhead */
+body[data-studio-mode="mixing"] .starter-timeline{position:relative;isolation:isolate;overflow:hidden}
+body[data-studio-mode="mixing"] .starter-timeline.has-audio{overflow:hidden}
+body[data-studio-mode="mixing"] .starter-playhead{position:absolute;z-index:20;top:0;bottom:0;left:0;width:3px;display:block;pointer-events:none;opacity:0;transform:translateX(-1px);background:linear-gradient(180deg,#ffffff 0%,#70f7ff 18%,#00d9ff 50%,#70f7ff 82%,#ffffff 100%);box-shadow:0 0 5px 2px #00d9ff,0 0 13px 4px #00aaff,0 0 24px 7px #087cff;transition:opacity .12s linear}
+body[data-studio-mode="mixing"] .starter-playhead.is-visible{opacity:1}
+body[data-studio-mode="mixing"] .starter-playhead:before{content:"";position:absolute;top:0;left:-5px;width:11px;height:8px;background:#eaffff;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 0 4px #00d9ff)}

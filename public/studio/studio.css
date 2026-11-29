@@ -719,3 +719,17 @@ body[data-studio-mode="mixing"] .group-hub-workflow select{width:100%;padding:9p
 body[data-studio-mode="mixing"] .group-hub-workflow button{padding:9px;border:1px solid #1e9e8b;border-radius:7px;background:#103b3a;color:#65ffc0;font-size:9px;font-weight:900}
 body[data-studio-mode="mixing"] .group-hub-workflow input{width:100%;accent-color:#38d8ff}
 body[data-studio-mode="mixing"] .group-hub-note{color:#8faec0;font-size:9px;line-height:1.5}
+
+/* Always-visible channel-to-bus routing controls */
+.group-bus-quick-add{display:grid;gap:10px;margin:14px 0;padding:13px;border:1px solid #28627b;border-radius:12px;background:linear-gradient(135deg,#102c46,#0a1b2d)}
+.group-bus-quick-add>div:first-child{display:grid;gap:4px}
+.group-bus-quick-add strong{color:#65ffc0;font-size:11px;letter-spacing:1px}
+.group-bus-quick-add small{color:#9db7cc;font-size:10px;line-height:1.4}
+.group-bus-quick-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.group-bus-quick-buttons button{min-width:0;padding:10px 7px;border:1px solid #286b83;border-radius:8px;background:#0b3045;color:#d9f7ff;font-size:9px;font-weight:900;cursor:pointer}
+.group-bus-quick-buttons button:first-child{border-color:#299c78;color:#75ffd0;background:#10382f}
+.starter-channel-routing{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 9px;border:1px solid #285a70;border-radius:7px;background:#081b2b}
+.starter-channel-routing label{display:flex;align-items:center;gap:8px;color:#65ffc0;font-size:9px;font-weight:900}
+.starter-channel-routing select{max-width:210px;padding:7px 9px;border:1px solid #32647c;border-radius:6px;background:#071426;color:#eaf7ff;font-size:10px}
+.starter-channel-routing span{color:#789bb1;font-size:8px;letter-spacing:.5px}
+@media(max-width:650px){.group-bus-quick-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.starter-channel-routing{align-items:flex-start;flex-direction:column}.starter-channel-routing label{width:100%;justify-content:space-between}.starter-channel-routing select{max-width:65%}}

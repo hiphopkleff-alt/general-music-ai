@@ -696,3 +696,13 @@ body[data-studio-mode="mixing"] .starter-timeline>.recording-playhead{z-index:10
 body[data-studio-mode="mixing"] .starter-channel.is-recording .starter-channel-info small{color:#ff7180!important;font-weight:900;letter-spacing:.35px}
 body[data-studio-mode="mixing"] .starter-channel-actions button.is-recording{color:#fff!important;background:#8e1d32!important;border-color:#ff5267!important;box-shadow:0 0 10px rgba(255,65,90,.45);animation:studioRecordingPulse 1.1s ease-in-out infinite}
 @keyframes studioRecordingPulse{50%{box-shadow:0 0 3px rgba(255,65,90,.2);opacity:.78}}
+
+
+/* Clip edit history toolbar */
+body[data-studio-mode="mixing"] .track-heading{flex-wrap:wrap;gap:10px}
+body[data-studio-mode="mixing"] .edit-history-controls{display:flex;gap:8px;margin-left:auto}
+body[data-studio-mode="mixing"] .edit-history-controls button{min-height:36px;padding:7px 13px;border:1px solid #258cff;border-radius:8px;background:#102b43;color:#c9efff;font-weight:900;font-size:11px}
+body[data-studio-mode="mixing"] .edit-history-controls button:disabled{opacity:.35;filter:grayscale(1)}
+body[data-studio-mode="mixing"] [data-panel="clip"] .controls:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+body[data-studio-mode="mixing"] [data-panel="clip"] input[data-control="fadeIn"],body[data-studio-mode="mixing"] [data-panel="clip"] input[data-control="fadeOut"]{accent-color:#35ffad}
+@media(max-width:600px){body[data-studio-mode="mixing"] .edit-history-controls{width:100%;margin-left:0}body[data-studio-mode="mixing"] .edit-history-controls button{flex:1}}

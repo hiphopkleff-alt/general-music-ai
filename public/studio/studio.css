@@ -868,3 +868,15 @@ body[data-studio-mode="mixing"] .channel-edit-menu summary::-webkit-details-mark
 body[data-studio-mode="mixing"] .channel-edit-pop{position:absolute;z-index:30;right:0;top:24px;min-width:112px;display:grid;gap:5px;padding:7px;border:1px solid #31566b;border-radius:7px;background:#071827;box-shadow:0 8px 20px #0009}
 body[data-studio-mode="mixing"] .channel-edit-pop button,body[data-studio-mode="mixing"] .channel-edit-pop label{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:6px;border:0;border-radius:4px;background:#102d40;color:#e8faff;font-size:9px;font-weight:800;white-space:nowrap}
 body[data-studio-mode="mixing"] .channel-edit-pop input[type="color"]{width:24px;height:20px;padding:0;border:0;background:transparent}
+
+
+/* Clean compact channel strip header and strong vertical separators. */
+.channel-strip{position:relative!important;border-right:2px solid var(--channel-accent,#35ffad)!important;border-radius:5px!important}
+.channel-strip::after{content:"";position:absolute;top:4px;bottom:4px;right:-2px;width:2px;background:var(--channel-accent,#35ffad);opacity:.9;pointer-events:none}
+.channel-strip-title{display:flex;align-items:center;gap:2px;min-height:22px;padding:1px 2px 3px;border-bottom:1px solid var(--channel-accent,#35ffad)}
+.channel-strip-title .group-bus-toggle{flex:1;min-width:0;padding:2px!important}
+.channel-strip-title .group-bus-toggle strong{font-size:8px!important;font-weight:700!important;letter-spacing:.25px;color:var(--channel-accent,#35ffad)!important}
+.channel-edit-menu summary{width:15px!important;height:16px!important;border:0!important;background:transparent!important;color:#8da9b9!important;font-size:10px!important;font-weight:400!important;line-height:1!important}
+.channel-edit-pop{min-width:82px!important;padding:4px!important;gap:3px!important}
+.channel-edit-pop button,.channel-edit-pop label{padding:3px 4px!important;font-size:7px!important;font-weight:500!important;line-height:1.1!important}
+.channel-edit-pop input[type=color]{width:17px!important;height:15px!important}

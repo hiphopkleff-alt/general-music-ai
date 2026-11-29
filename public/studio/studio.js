@@ -531,11 +531,9 @@ function renderGroupBusMixer(){
  const master='<article class="master-channel-hub compact-master"><button type="button" class="master-channel-heading" data-master-hub-toggle><strong>MASTER</strong><b class="master-channel-badge">'+(masterSettings.expanded?"−":"＋")+'</b></button>'+(masterSettings.expanded?'<div class="master-channel-expanded">'+masterRows+'</div>':meterPanelMarkup("master","PEAK",true,masterSettings.volume))+'</article>';
  const buses=BUS_GROUPS.map(n=>{
   const s=groupSettings[n],slot=BUS_SLOT[n],dest=s.outputBus||"Master";
-  const categoryOptions='<option value="" '+(!s.category?"selected":"")+'>Choose category…</option>'+BUS_CATEGORIES.map(c=>'<option value="'+c+'" '+(s.category===c?"selected":"")+'>'+c+'</option>').join("");
   const outputOptions=['Master'].concat(BUS_GROUPS.filter(other=>other!==n)).map(other=>'<option value="'+other+'" '+(dest===other?"selected":"")+'>'+(other==="Master"?"MASTER":BUS_SLOT[other])+'</option>').join("");
   return '<article class="group-bus-card compact-bus channel-strip '+(selectedBus===n?"selected-bus":"")+'" data-group-card="'+n+'" style="--channel-accent:'+escapeHubText(s.channelColor||"#35ffad")+'">'+
-   '<div class="channel-strip-title"><button type="button" class="group-bus-toggle" data-select-bus="'+n+'"><strong>'+escapeHubText(s.channelLabel||slot)+'</strong><small>'+(s.category?escapeHubText(s.category):"CHOOSE CATEGORY")+'</small></button><details class="channel-edit-menu"><summary aria-label="Edit channel">▾</summary><div class="channel-edit-pop"><button type="button" data-channel-rename="'+n+'">Rename</button><label>Change color<input type="color" value="'+escapeHubText(s.channelColor||"#35ffad")+'" data-channel-color="'+n+'"></label></div></details></div><div class="channel-strip-divider"></div>'+
-   '<label class="bus-category-choice">CATEGORY<select data-bus-category="'+n+'">'+categoryOptions+'</select></label>'+
+   '<div class="channel-strip-title"><button type="button" class="group-bus-toggle" data-select-bus="'+n+'"><strong>'+escapeHubText(s.channelLabel||slot)+'</strong></button><details class="channel-edit-menu"><summary aria-label="Edit channel">⋯</summary><div class="channel-edit-pop"><button type="button" data-channel-rename="'+n+'">Rename</button><label>Color<input type="color" value="'+escapeHubText(s.channelColor||"#35ffad")+'" data-channel-color="'+n+'"></label></div></details></div>'+
    '<label class="bus-output-choice">OUTPUT TO<select data-bus-output="'+n+'">'+outputOptions+'</select></label>'+
    '<div class="compact-bus-meter">'+meterPanelMarkup("bus-"+n,"PEAK",false,s.volume)+'</div>'+
    '<button type="button" class="compact-bus-expand" data-group-toggle="'+n+'">'+(s.expanded?"CLOSE":"OPEN")+'</button>'+
@@ -546,11 +544,7 @@ function renderGroupBusMixer(){
  host.querySelector("[data-master-hub-toggle]")?.addEventListener("click",()=>{masterSettings.expanded=!masterSettings.expanded;renderGroupBusMixer()});
  host.querySelectorAll("[data-select-bus]").forEach(b=>b.addEventListener("click",()=>{selectedBus=b.dataset.selectBus;renderGroupBusMixer()}));
  host.querySelectorAll("[data-channel-rename]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();const n=el.dataset.channelRename,cur=groupSettings[n].channelLabel||BUS_SLOT[n],next=window.prompt("Rename "+BUS_SLOT[n]+":",cur);if(next&&next.trim()){groupSettings[n].channelLabel=next.trim().slice(0,28);renderGroupBusMixer();status(BUS_SLOT[n]+" RENAMED")}}));
- host.querySelectorAll("[data-channel-color]").forEach(el=>el.addEventListener("input",e=>{e.stopPropagation();const n=el.dataset.channelColor;groupSettings[n].channelColor=el.value;const card=host.querySelector('[data-group-card="'+n+'"]');if(card)card.style.setProperty("--channel-accent",el.value)}));
- host.querySelectorAll("[data-bus-category]").forEach(el=>el.addEventListener("change",e=>{
-  e.stopPropagation();const n=el.dataset.busCategory;groupSettings[n].category=el.value;groupSettings[n].autoPreset="";
-  renderGroupBusMixer();status(BUS_SLOT[n]+" CATEGORY UPDATED");
- }));
+ host.querySelectorAll("[data-channel-color]").forEach(el=>el.addEventListener("input",e=>{e.stopPropagation();const n=el.dataset.channelColor,color=el.value;groupSettings[n].channelColor=color;const card=host.querySelector('[data-group-card="'+n+'"]');if(card){card.style.setProperty("--channel-accent",color);card.style.borderColor=color;card.style.boxShadow="inset -2px 0 0 "+color;const title=card.querySelector(".group-bus-toggle strong");if(title)title.style.color=color;const divider=card.querySelector(".channel-strip-divider");if(divider)divider.style.backgroundColor=color}}));
  host.querySelectorAll("[data-bus-output]").forEach(el=>el.addEventListener("change",e=>{e.stopPropagation();setBusOutput(el.dataset.busOutput,el.value)}));
  host.querySelectorAll("[data-group-toggle]").forEach(b=>b.addEventListener("click",()=>{const n=b.dataset.groupToggle;groupSettings[n].expanded=!groupSettings[n].expanded;renderGroupBusMixer()}));
  host.querySelectorAll("[data-meter-volume]").forEach(el=>el.addEventListener("input",()=>{

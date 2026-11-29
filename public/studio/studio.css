@@ -706,3 +706,8 @@ body[data-studio-mode="mixing"] .edit-history-controls button:disabled{opacity:.
 body[data-studio-mode="mixing"] [data-panel="clip"] .controls:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
 body[data-studio-mode="mixing"] [data-panel="clip"] input[data-control="fadeIn"],body[data-studio-mode="mixing"] [data-panel="clip"] input[data-control="fadeOut"]{accent-color:#35ffad}
 @media(max-width:600px){body[data-studio-mode="mixing"] .edit-history-controls{width:100%;margin-left:0}body[data-studio-mode="mixing"] .edit-history-controls button{flex:1}}
+
+/* Direct automation curve editor */
+body[data-studio-mode="mixing"] .automation-curve-editor{display:block;width:100%;height:132px;margin:12px 0 6px;border:1px solid #24516b;border-radius:10px;background:#081a2a;touch-action:none;cursor:crosshair;box-shadow:inset 0 0 18px rgba(0,0,0,.24)}
+body[data-studio-mode="mixing"] .automation-editor-caption{margin:10px 0 0;color:#9bd9ed;font-size:10px;font-weight:900;letter-spacing:.08em}
+body[data-studio-mode="mixing"] .automation-curve-editor:active{border-color:#35ffad;box-shadow:0 0 12px rgba(53,255,173,.2)}

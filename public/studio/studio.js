@@ -1,5 +1,21 @@
 "use strict";
 (() => {
+ // Delegated accordion handler is registered before the rest of the studio initializes.
+ document.addEventListener("click",function(event){
+   const button=event.target.closest(".studio-foldout-trigger");
+   if(!button)return;
+   const id=button.getAttribute("aria-controls");
+   const panel=id&&document.getElementById(id);
+   if(!panel)return;
+   event.preventDefault();
+   const opening=button.getAttribute("aria-expanded")!=="true";
+   button.setAttribute("aria-expanded",opening?"true":"false");
+   panel.hidden=!opening;
+   panel.style.display=opening?"block":"none";
+   const icon=button.querySelector("b");
+   if(icon)icon.textContent=opening?"−":"＋";
+ },true);
+
  const $=id=>document.getElementById(id);
  const studioMode=document.body.dataset.studioMode||"full";
  const input=$("fileInput"), tracksEl=$("tracks"), empty=$("empty"), seek=$("seek"), starterChannels=$("starterChannels");

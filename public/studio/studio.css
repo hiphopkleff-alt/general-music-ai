@@ -654,3 +654,13 @@ body[data-studio-mode="mixing"] .plugin-rack-open{padding:8px 10px;background:tr
 body[data-studio-mode="mixing"] .plugin-rack-remove{padding:6px 9px;border-left:1px solid #277c70;background:#172b38;color:#ffb9b9;font-size:16px}
 body[data-studio-mode="mixing"] .plugin-rack-empty{color:#8faabd;font-size:11px}
 body[data-studio-mode="mixing"] .plugin-save-button{display:block;width:100%;margin-top:12px;padding:11px;border:1px solid #35c99b;border-radius:8px;background:#12483d;color:#aaffdf;font-size:11px;font-weight:900;letter-spacing:.08em}
+
+/* CLEAN CHANNEL PLUGIN WORKFLOW */
+body[data-studio-mode="mixing"] .plugin-workflow{display:grid;gap:10px;margin-top:10px}
+body[data-studio-mode="mixing"] .plugin-picker-dropdown{padding:0;border:0;background:transparent}
+body[data-studio-mode="mixing"] .plugin-select-label{font-size:10px;letter-spacing:.1em}
+body[data-studio-mode="mixing"] .saved-plugin-menu{border:1px solid #315c72;border-radius:9px;background:#091b2b;overflow:hidden}
+body[data-studio-mode="mixing"] .saved-plugin-menu>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;color:#65ffc0;font-size:11px;font-weight:900;letter-spacing:.08em;cursor:pointer;list-style:none}
+body[data-studio-mode="mixing"] .saved-plugin-menu>summary::-webkit-details-marker{display:none}
+body[data-studio-mode="mixing"] .saved-plugin-menu>summary span{color:#8faabd;font-size:9px}
+body[data-studio-mode="mixing"] .saved-plugin-menu[open] .plugin-rack{padding:0 12px 12px}

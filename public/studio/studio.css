@@ -1053,3 +1053,89 @@ body[data-studio-mode="mixing"] .studio-main-heading h1{margin:0;color:#f0f8ff;f
 body[data-studio-mode="mixing"] .studio-foldout-body[hidden]{display:none!important}
 body[data-studio-mode="mixing"] .studio-foldout-body:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
 body[data-studio-mode="mixing"] .studio-foldout-trigger{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation}
+
+
+/* Studio foldouts: remove the shared frame line and allow the mixer to scroll across the full console. */
+body[data-studio-mode="mixing"] .workspace{
+  border:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  overflow:visible!important;
+}
+body[data-studio-mode="mixing"] .studio-foldout{
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  overflow:visible!important;
+}
+body[data-studio-mode="mixing"] .studio-foldout + .studio-foldout{margin-top:12px!important}
+body[data-studio-mode="mixing"] .studio-foldout-trigger{
+  border:0!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+}
+body[data-studio-mode="mixing"] #mixerChannelsBody,
+body[data-studio-mode="mixing"] .group-bus-section,
+body[data-studio-mode="mixing"] #groupBusMixer{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-x:contain;
+  touch-action:pan-x pan-y!important;
+  scrollbar-width:thin;
+  scrollbar-color:#35ffad #10263a;
+}
+body[data-studio-mode="mixing"] #groupBusMixer{padding:8px 4px 16px!important}
+body[data-studio-mode="mixing"] .bus-mixer-layout{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:stretch!important;
+  gap:9px!important;
+  width:max-content!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  overflow:visible!important;
+}
+body[data-studio-mode="mixing"] .bus-master-column,
+body[data-studio-mode="mixing"] .bus-channel-rack{
+  flex:0 0 78px!important;
+  width:78px!important;
+  min-width:78px!important;
+  max-width:78px!important;
+}
+body[data-studio-mode="mixing"] .bus-strip-column{
+  flex:0 0 auto!important;
+  width:max-content!important;
+  min-width:max-content!important;
+  max-width:none!important;
+}
+body[data-studio-mode="mixing"] .bus-strip-grid{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:stretch!important;
+  gap:7px!important;
+  width:max-content!important;
+  min-width:max-content!important;
+  overflow:visible!important;
+}
+body[data-studio-mode="mixing"] .bus-strip-grid .compact-bus{
+  flex:0 0 78px!important;
+  width:78px!important;
+  min-width:78px!important;
+  max-width:78px!important;
+}
+body[data-studio-mode="mixing"] .bus-channel-rack{
+  flex:0 0 78px!important;
+  width:78px!important;
+  min-width:78px!important;
+  max-width:78px!important;
+}
+@media(max-width:800px){
+  body[data-studio-mode="mixing"] #mixerChannelsBody{padding:0!important}
+  body[data-studio-mode="mixing"] #groupBusMixer{padding:8px 2px 18px!important}
+}

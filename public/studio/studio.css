@@ -549,3 +549,18 @@ body[data-studio-mode="mixing"] .starter-timeline.has-audio>.starter-playhead{to
  body[data-studio-mode="mixing"] .starter-loaded-tracks{padding-left:0!important}
  body[data-studio-mode="mixing"] .starter-channel-actions button{padding:5px 6px!important}
 }
+
+
+/* WAVEFORM VISIBILITY FIX · keep imported audio waveform visible in its channel */
+body[data-studio-mode="mixing"] .starter-loaded-tracks{display:block!important;min-width:0!important;overflow:visible!important}
+body[data-studio-mode="mixing"] .starter-loaded-tracks .track{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;width:100%!important;min-width:0!important;overflow:visible!important}
+body[data-studio-mode="mixing"] .starter-loaded-tracks .track canvas,
+body[data-studio-mode="mixing"] .starter-timeline .track canvas{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:100%!important;max-width:100%!important;height:66px!important;min-height:66px!important;
+ grid-column:1!important;grid-row:2!important;align-self:stretch!important;
+ background:repeating-linear-gradient(90deg,#0b2835 0,#0b2835 9.8%,#194354 10%)!important;
+ border:1px solid #236b69!important;border-radius:5px!important;
+}
+body[data-studio-mode="mixing"] .starter-timeline.has-audio{height:8px!important;min-height:8px!important}
+body[data-studio-mode="mixing"] .starter-loaded-tracks .track>div:last-child{grid-column:1!important;grid-row:3!important}

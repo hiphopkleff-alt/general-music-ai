@@ -339,7 +339,7 @@ $("importBtn").addEventListener("click",()=>input.click());$("recordBtn")?.addEv
   }));
   starterChannels.appendChild(row);refreshRecordArming();}
   starterNames.forEach(addStarterChannel);
-  $("addChannelBtn")?.addEventListener("click",()=>addStarterChannel("NEW AUDIO CHANNEL"));
+  $("addChannelBtn")?.addEventListener("click",()=>addStarterChannel("NEW AUDIO CHANNEL"));document.querySelectorAll("[data-add-routed-channel]").forEach(button=>button.addEventListener("click",()=>{const bus=button.dataset.addRoutedChannel;const label=bus==="Master"?"MASTER":bus.toUpperCase();addStarterChannel("NEW "+label+" CHANNEL",bus);renderGroupBusMixer();status("NEW CHANNEL CREATED · ROUTED TO "+label+" BUS")}));
   const dropZone=$("trackDropZone");
   if(dropZone){
     ["dragenter","dragover"].forEach(type=>dropZone.addEventListener(type,event=>{event.preventDefault();event.stopPropagation();dropZone.classList.add("is-dragging")}));

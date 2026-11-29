@@ -985,3 +985,43 @@ body[data-studio-mode="mixing"] .compact-bus-expand{width:100%;margin-top:3px;pa
  body[data-studio-mode="mixing"] .bus-strip-grid{overflow-x:auto!important;min-width:0!important}
 }
 @media(max-width:420px){body[data-studio-mode="mixing"] .compact-bus{flex-basis:72px;min-width:72px!important;width:72px;min-height:405px}}
+
+/* MATCH MASTER + CHANNEL RACK TO THE SAME STRIP DIMENSIONS AS CH1-CH10 */
+body[data-studio-mode="mixing"] .bus-mixer-layout{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:4px!important;width:100%;max-width:100%;overflow-x:auto!important;overflow-y:hidden!important;padding:3px 2px 10px;box-sizing:border-box}
+body[data-studio-mode="mixing"] .bus-master-column{flex:0 0 78px!important;width:78px!important;min-width:78px!important;max-width:78px!important;height:430px!important;min-height:430px!important;max-height:430px!important;position:relative!important;top:auto!important;box-sizing:border-box}
+body[data-studio-mode="mixing"] .bus-master-column .compact-master{display:flex;flex-direction:column;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;box-sizing:border-box;padding:5px 4px!important;overflow:hidden!important}
+body[data-studio-mode="mixing"] .bus-master-column .master-channel-heading{display:flex;flex:0 0 auto;min-width:0;width:100%;padding:5px 2px!important;min-height:48px;box-sizing:border-box;align-items:center;justify-content:center}
+body[data-studio-mode="mixing"] .master-channel-heading>div{display:flex;flex-direction:column;align-items:center;min-width:0;width:100%}
+body[data-studio-mode="mixing"] .master-channel-heading small{font-size:5px!important;line-height:1.1;text-align:center}
+body[data-studio-mode="mixing"] .master-channel-heading strong{font-size:10px!important;line-height:1.2}
+body[data-studio-mode="mixing"] .master-channel-heading span{font-size:5px!important;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+body[data-studio-mode="mixing"] .bus-master-column .live-peak-panel{display:flex!important;flex:1;min-height:0;flex-direction:column;align-items:center;gap:4px;padding:3px 1px!important;margin:2px 0;box-sizing:border-box;overflow:hidden}
+body[data-studio-mode="mixing"] .bus-master-column .live-peak-top{display:flex;flex-direction:column;align-items:center;gap:2px}
+body[data-studio-mode="mixing"] .bus-master-column .live-peak-top strong,body[data-studio-mode="mixing"] .bus-master-column .live-peak-top span{font-size:6px!important}
+body[data-studio-mode="mixing"] .bus-master-column .peak-stereo{display:flex;flex:0 0 178px;height:178px!important;gap:5px;justify-content:center}
+body[data-studio-mode="mixing"] .bus-master-column .peak-channel{width:15px;min-width:15px}
+body[data-studio-mode="mixing"] .bus-master-column .peak-scale{display:none!important}
+body[data-studio-mode="mixing"] .bus-master-column .peak-hold-row{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:5px!important}
+body[data-studio-mode="mixing"] .bus-master-column .peak-hold-row button{font-size:5px!important;padding:2px!important}
+body[data-studio-mode="mixing"] .bus-master-column .peak-volume-control{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:5px!important}
+body[data-studio-mode="mixing"] .bus-master-column .peak-volume-control input{writing-mode:vertical-lr;direction:rtl;width:15px!important;height:60px!important}
+body[data-studio-mode="mixing"] .bus-strip-column{flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;height:430px!important;min-height:430px!important;max-height:430px!important;overflow:visible!important}
+body[data-studio-mode="mixing"] .bus-strip-heading{display:none!important}
+body[data-studio-mode="mixing"] .bus-strip-grid{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:4px!important;width:auto!important;height:430px!important;min-width:0!important;padding:0!important;overflow:visible!important}
+body[data-studio-mode="mixing"] .bus-strip-grid .compact-bus{flex:0 0 78px!important;width:78px!important;min-width:78px!important;max-width:78px!important;height:430px!important;min-height:430px!important;max-height:430px!important;box-sizing:border-box!important}
+body[data-studio-mode="mixing"] .bus-channel-rack{flex:0 0 78px!important;width:78px!important;min-width:78px!important;max-width:78px!important;height:430px!important;min-height:430px!important;max-height:430px!important;position:relative!important;top:auto!important;overflow:hidden!important;box-sizing:border-box!important;padding:5px 4px!important}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-rack-head small{display:block;font-size:5px!important;line-height:1.1;overflow-wrap:anywhere}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-rack-head h3{font-size:8px!important;line-height:1.15;overflow-wrap:anywhere}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-rack-head p{font-size:6px!important;line-height:1.15}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-rack-mode{display:flex;flex-direction:column;gap:3px}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-rack-mode button,body[data-studio-mode="mixing"] .bus-channel-rack .bus-rack-auto button,body[data-studio-mode="mixing"] .bus-channel-rack .bus-rack-manual button{width:100%;min-width:0;padding:4px 2px!important;font-size:6px!important;line-height:1.1;white-space:normal;overflow-wrap:anywhere}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-rack-auto label,body[data-studio-mode="mixing"] .bus-channel-rack .bus-rack-manual label{display:flex;flex-direction:column;gap:3px;font-size:6px!important}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-rack-auto select,body[data-studio-mode="mixing"] .bus-channel-rack .bus-rack-manual select{width:100%;min-width:0;max-width:100%;font-size:6px!important}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-plugin-slots{max-height:170px;overflow-y:auto;overflow-x:hidden}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-plugin-slot{min-width:0;max-width:100%;padding:3px 2px!important}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-plugin-slot-head{display:flex;flex-wrap:wrap;gap:2px;min-width:0}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-plugin-slot-head strong{min-width:0;font-size:6px!important;overflow-wrap:anywhere}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-plugin-controls{display:flex!important;flex-direction:column!important;gap:4px!important;margin:0!important}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-plugin-controls label{display:flex;flex-direction:column;min-width:0;font-size:5px!important}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-plugin-controls input{width:100%;min-width:0}
+@media(max-width:900px){body[data-studio-mode="mixing"] .bus-mixer-layout{display:flex!important;flex-direction:row!important;align-items:stretch!important;overflow-x:auto!important;overflow-y:hidden!important}body[data-studio-mode="mixing"] .bus-master-column,body[data-studio-mode="mixing"] .bus-strip-column,body[data-studio-mode="mixing"] .bus-channel-rack{position:relative!important;top:auto!important}}

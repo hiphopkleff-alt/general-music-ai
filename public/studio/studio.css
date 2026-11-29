@@ -574,3 +574,9 @@ body[data-studio-mode="mixing"] .starter-loaded-tracks .track>.starter-playhead.
 /* Individual channel recording controls */
 body[data-studio-mode="mixing"] .starter-channel-actions [data-channel-record]{background:linear-gradient(135deg,#4a142b,#8e2045)!important;border:1px solid #ff5b8b!important;color:#fff!important;font-weight:900!important;box-shadow:0 0 10px #ff3b7833!important}
 body[data-studio-mode="mixing"] .starter-channel-actions [data-channel-record]:active{background:#b82b59!important}
+
+
+/* CLIP EDITING ACTIONS */
+body[data-studio-mode="mixing"] .clip-edit-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+body[data-studio-mode="mixing"] .clip-edit-actions button{border:1px solid #38d8ff;background:#102f40;color:#dffaff;border-radius:7px;padding:8px 11px;font-size:10px;font-weight:900;letter-spacing:.04em;cursor:pointer}
+body[data-studio-mode="mixing"] .clip-edit-actions button:active{background:#1c6370;transform:translateY(1px)}

@@ -637,3 +637,7 @@ body[data-studio-mode="mixing"] .group-bus-actions button.active{border-color:#6
 body[data-studio-mode="mixing"] .group-bus-empty{padding:12px;border:1px dashed #31566b;border-radius:8px;color:#91aabd;font-size:10px;line-height:1.5}
 body[data-studio-mode="mixing"] .group-route-label{display:grid;gap:7px;max-width:420px;color:#9fc1d9;font-size:10px;font-weight:900;letter-spacing:.08em}
 body[data-studio-mode="mixing"] .group-route-label select{padding:10px;border:1px solid #31516c;border-radius:7px;background:#071426;color:#fff}
+
+/* CLIP LOOP CONTROL */
+body[data-studio-mode="mixing"] .track-actions button.loop-toggle{border:1px solid #3a8c83;background:#103b3a;color:#a5ffe4}
+body[data-studio-mode="mixing"] .track-actions button.loop-toggle.active{background:#65ffc0;color:#06251d;border-color:#65ffc0;box-shadow:0 0 10px #35ffad55}

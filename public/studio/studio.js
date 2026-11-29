@@ -468,9 +468,13 @@ async function setBusOutput(name,target){
  target=target||"Master";
  if(target!=="Master"&&!BUS_GROUPS.includes(target))return;
  if(target===name||busRouteWouldCycle(name,target)){status("ROUTING BLOCKED · CYCLE DETECTED");renderGroupBusMixer();return}
- const s=groupSettings[name];s.outputBus=target;s.linkedToMaster=target==="Master";
- try{const b=await getGroupBus(name);b.gain.disconnect();b.gain.connect(b.meter);const dest=target==="Master"?(await getMasterBus()).input:(await getGroupBus(target)).input;b.gain.connect(dest);renderGroupBusMixer();status(BUS_SLOT[name]+" OUTPUT → "+(target==="Master"?"MASTER":BUS_SLOT[target]))}
- catch(e){console.error("Bus routing failed",e);status("BUS ROUTING ERROR")}
+ try{
+  const b=await getGroupBus(name);
+  const dest=target==="Master"?(await getMasterBus()).input:(await getGroupBus(target)).input;
+  groupSettings[name].outputBus=target;groupSettings[name].linkedToMaster=target==="Master";
+  b.gain.disconnect();b.gain.connect(b.meter);b.gain.connect(dest);
+  renderGroupBusMixer();status(BUS_SLOT[name]+" OUTPUT → "+(target==="Master"?"MASTER":BUS_SLOT[target]));
+ }catch(e){console.error("Bus routing failed",e);status("BUS ROUTING ERROR")}
 }
 async function getGroupBus(name){
  if(!BUS_GROUPS.includes(name))return{input:(await getMasterBus()).input};
@@ -491,27 +495,67 @@ function meterPanelMarkup(key,title,stereo,volume){
  return '<div class="live-peak-panel" data-meter-panel="'+key+'"><div class="live-peak-top"><strong>PEAK</strong><span data-meter-db="'+key+'">−∞ dBFS</span></div>'+channels+'<div class="peak-warning" data-meter-warning="'+key+'" hidden>CLIP</div><label class="peak-volume-control"><input type="range" aria-label="Output volume" min="0" max="1.5" step=".01" value="'+volume+'" data-meter-volume="'+key+'"></label></div>'
 }
 function renderBusChannelRack(){
- const host=$("busChannelRack");if(!host)return;const name=selectedBus,s=groupSettings[name],category=s.category||"",profiles=GROUP_PROFILES[category]||GROUP_PROFILES[category==="Piano / Keys"?"Instruments":"Vocals"],rack=s.pluginRack||[];
- host.innerHTML='<div class="bus-rack-head"><small>'+BUS_SLOT[name]+' · SELECTED BUS</small><h3>'+escapeHubText((category||"CHOOSE CATEGORY").toUpperCase())+'</h3><label class="bus-category-choice">CHOOSE<select id="busCategory"><option value="" '+(!category?"selected":"")+'>Choose category…</option>'+BUS_CATEGORIES.map(c=>'<option value="'+c+'" '+(c===category?"selected":"")+'>'+c+'</option>').join("")+'</select></label><label class="bus-output-choice">OUTPUT TO<select id="busOutput">'+['Master'].concat(BUS_GROUPS.filter(n=>n!==name)).map(n=>'<option value="'+n+'" '+((s.outputBus||"Master")===n?"selected":"")+'">'+(n==="Master"?"MASTER":BUS_SLOT[n])+'</option>').join("")+'</select></label></div><div class="bus-rack-mode"><button type="button" data-rack-mode="automatic" class="'+(s.mode!=="manual"?"active":"")+'">✦ AUTOMATIC</button><button type="button" data-rack-mode="manual" class="'+(s.mode==="manual"?"active":"")+'">＋ MANUAL</button></div><div class="bus-rack-auto" '+(s.mode==="manual"?"hidden":"")+'><label>PRESET<select id="busAutoPreset">'+Object.entries(profiles).map(([k,p])=>'<option value="'+k+'" '+(s.autoPreset===k?"selected":"")+'>'+p.label+'</option>').join("")+'</select></label><button type="button" data-bus-auto-load>LOAD</button></div><div class="bus-rack-manual" '+(s.mode!=="manual"?"hidden":"")+'><label>PLUGIN<select id="busManualPlugin"><option value="">Choose plugin…</option>'+BUS_PLUGIN_CATALOG.map(p=>'<option value="'+p.id+'">'+p.label+'</option>').join("")+'</select></label><button type="button" data-bus-plugin-add>＋ ADD</button></div><div class="bus-plugin-slots"><div class="bus-plugin-slots-title"><strong>PLUGIN CHAIN</strong><span>'+rack.length+' / 15</span></div>'+Array.from({length:15},(_,i)=>{const item=rack[i];return '<article class="bus-plugin-slot '+(item?"loaded":"empty")+'"><div class="bus-plugin-slot-head"><b>'+String(i+1).padStart(2,"0")+'</b><strong>'+(item?escapeHubText(item.label):"EMPTY")+'</strong>'+(item?'<button type="button" data-bus-plugin-remove="'+i+'">×</button>':"")+'</div>'+(item?busPluginControlMarkup(item,i,name):"")+'</article>'}).join("")+'</div>';
- host.querySelector("#busCategory").addEventListener("change",e=>{s.category=e.target.value;s.autoPreset="";renderGroupBusMixer();status(BUS_SLOT[name]+" CATEGORY · "+s.category.toUpperCase())});
- host.querySelector("#busOutput").addEventListener("change",e=>setBusOutput(name,e.target.value));
+ const host=$("busChannelRack");if(!host)return;
+ const name=selectedBus,s=groupSettings[name],category=s.category||"",profileKey=category==="Piano / Keys"?"Instruments":category;
+ const profiles=GROUP_PROFILES[profileKey]||GROUP_PROFILES.Vocals,rack=s.pluginRack||[];
+ host.innerHTML='<div class="bus-rack-head"><small>'+BUS_SLOT[name]+' · SELECTED BUS</small><h3>'+escapeHubText((category||"CATEGORY NOT SET").toUpperCase())+'</h3><p>Editing controls for '+BUS_SLOT[name]+' only. Set audio output on the bus strip.</p></div>'+
+ '<div class="bus-rack-mode"><button type="button" data-rack-mode="automatic" class="'+(s.mode!=="manual"?"active":"")+'">✦ AUTOMATIC</button><button type="button" data-rack-mode="manual" class="'+(s.mode==="manual"?"active":"")+'">＋ MANUAL</button></div>'+
+ '<div class="bus-rack-auto" '+(s.mode==="manual"?"hidden":"")+'><label>PRESET<select id="busAutoPreset">'+Object.entries(profiles).map(([k,p])=>'<option value="'+k+'" '+(s.autoPreset===k?"selected":"")+'>'+p.label+'</option>').join("")+'</select></label><button type="button" data-bus-auto-load>LOAD PRESET</button></div>'+
+ '<div class="bus-rack-manual" '+(s.mode!=="manual"?"hidden":"")+'><label>PLUGIN<select id="busManualPlugin"><option value="">Choose plugin…</option>'+BUS_PLUGIN_CATALOG.map(p=>'<option value="'+p.id+'">'+p.label+'</option>').join("")+'</select></label><button type="button" data-bus-plugin-add>＋ ADD</button></div>'+
+ '<div class="bus-plugin-slots"><div class="bus-plugin-slots-title"><strong>PLUGIN CHAIN · '+BUS_SLOT[name]+'</strong><span>'+rack.length+' / 15</span></div>'+Array.from({length:15},(_,i)=>{const item=rack[i];return '<article class="bus-plugin-slot '+(item?"loaded":"empty")+'"><div class="bus-plugin-slot-head"><b>'+String(i+1).padStart(2,"0")+'</b><strong>'+(item?escapeHubText(item.label):"EMPTY")+'</strong>'+(item?'<button type="button" data-bus-plugin-remove="'+i+'">×</button>':"")+'</div>'+(item?busPluginControlMarkup(item,i,name):'<small>Choose a plugin or load an automatic preset.</small>')+'</article>'}).join("")+'</div>';
  host.querySelectorAll("[data-rack-mode]").forEach(b=>b.addEventListener("click",()=>{s.mode=b.dataset.rackMode;renderBusChannelRack()}));
- host.querySelector("[data-bus-auto-load]")?.addEventListener("click",()=>{const key=host.querySelector("#busAutoPreset").value,p=profiles[key];if(!p)return;const ids=category==="Vocals"||category==="Vocal FX"?["isa","compressor","deesser","gate"]:category==="Drums"||category==="Percussion"||category==="Bass"?["isa","compressor","saturation"]:["isa","compressor"];s.pluginRack=ids.map(id=>({id,label:BUS_PLUGIN_CATALOG.find(x=>x.id===id).label,settings:busPluginDefaults(id)}));s.autoPreset=key;Object.assign(s,{low:p.low,mid:p.mid,high:p.high,compression:p.compression});applyGroupBusSettings(name);rebuildBusPluginChain(name);renderBusChannelRack();status(BUS_SLOT[name]+" PRESET LOADED")});
- host.querySelector("[data-bus-plugin-add]")?.addEventListener("click",()=>{const id=host.querySelector("#busManualPlugin").value;if(!id)return status("CHOOSE A PLUGIN");if(rack.length>=15)return status("PLUGIN RACK FULL");const def=BUS_PLUGIN_CATALOG.find(x=>x.id===id);s.pluginRack.push({id,label:def.label,settings:busPluginDefaults(id)});s.mode="manual";rebuildBusPluginChain(name);renderBusChannelRack()});
+ host.querySelector("[data-bus-auto-load]")?.addEventListener("click",()=>{
+  if(!category)return status("CHOOSE A CATEGORY ON "+BUS_SLOT[name]+" FIRST");
+  const key=host.querySelector("#busAutoPreset")?.value,p=profiles[key];if(!p)return;
+  const ids=category==="Vocals"||category==="Vocal FX"?["isa","compressor","deesser","gate"]:category==="Drums"||category==="Percussion"||category==="Bass"?["isa","compressor","saturation"]:["isa","compressor"];
+  s.pluginRack=ids.map(id=>({id,label:BUS_PLUGIN_CATALOG.find(x=>x.id===id).label,settings:busPluginDefaults(id)}));
+  s.autoPreset=key;Object.assign(s,{low:p.low,mid:p.mid,high:p.high,compression:p.compression});
+  applyGroupBusSettings(name);rebuildBusPluginChain(name);renderBusChannelRack();status(BUS_SLOT[name]+" PRESET LOADED · EDITABLE");
+ });
+ host.querySelector("[data-bus-plugin-add]")?.addEventListener("click",()=>{
+  const id=host.querySelector("#busManualPlugin")?.value;if(!id)return status("CHOOSE A PLUGIN");
+  if(rack.length>=15)return status("PLUGIN RACK FULL · 15 MAX");
+  const def=BUS_PLUGIN_CATALOG.find(x=>x.id===id);s.pluginRack.push({id,label:def.label,settings:busPluginDefaults(id)});
+  s.mode="manual";rebuildBusPluginChain(name);renderBusChannelRack();status(def.label.toUpperCase()+" ADDED TO "+BUS_SLOT[name]);
+ });
  host.querySelectorAll("[data-bus-plugin-remove]").forEach(b=>b.addEventListener("click",()=>{s.pluginRack.splice(Number(b.dataset.busPluginRemove),1);rebuildBusPluginChain(name);renderBusChannelRack()}));
- host.querySelectorAll("[data-bus-plugin-param]").forEach(el=>el.addEventListener("input",()=>{const i=Number(el.dataset.busPluginIndex),k=el.dataset.busPluginParam,v=Number(el.value);updateBusPlugin(name,i,k,v);const o=el.parentElement.querySelector("output");if(o)o.textContent=v+(k==="frequency"?" Hz":k==="low"||k==="mid"||k==="high"||k==="threshold"?" dB":"%")}));
+ host.querySelectorAll("[data-bus-plugin-param]").forEach(el=>el.addEventListener("input",()=>{
+  const i=Number(el.dataset.busPluginIndex),k=el.dataset.busPluginParam,v=Number(el.value);updateBusPlugin(name,i,k,v);
+  const o=el.parentElement.querySelector("output");if(o)o.textContent=v+(k==="frequency"?" Hz":k==="low"||k==="mid"||k==="high"||k==="threshold"?" dB":"%");
+ }));
 }
 function renderGroupBusMixer(){
  const host=$("groupBusMixer");if(!host)return;
- const lanes=[...(starterChannels?.querySelectorAll(".starter-channel")||[])],laneName=l=>l.querySelector(".starter-channel-label strong")?.textContent||"Audio Channel",clipsFor=n=>tracks.filter(t=>(t.group||"Master")===n);
+ const lanes=[...(starterChannels?.querySelectorAll(".starter-channel")||[])],laneName=l=>l.querySelector(".starter-channel-label strong")?.textContent||"Audio Channel";
  const masterRows=lanes.filter(l=>l.dataset.group==="Master").map(l=>'<div class="bus-linked-channel"><strong>'+escapeHubText(laneName(l))+'</strong></div>').join("");
  const master='<article class="master-channel-hub compact-master"><button type="button" class="master-channel-heading" data-master-hub-toggle><strong>MASTER</strong><b class="master-channel-badge">'+(masterSettings.expanded?"−":"＋")+'</b></button>'+(masterSettings.expanded?'<div class="master-channel-expanded">'+masterRows+'</div>':meterPanelMarkup("master","PEAK",true,masterSettings.volume))+'</article>';
- const buses=BUS_GROUPS.map(n=>{const s=groupSettings[n],slot=BUS_SLOT[n],dest=s.outputBus||"Master";return '<article class="group-bus-card compact-bus '+(selectedBus===n?"selected-bus":"")+'" data-group-card="'+n+'"><button type="button" class="group-bus-toggle" data-select-bus="'+n+'"><strong>'+slot+'</strong><small>'+escapeHubText(s.category||"CHOOSE")+'</small></button><div class="compact-bus-meter">'+meterPanelMarkup("bus-"+n,"PEAK",false,s.volume)+'</div><button type="button" class="compact-bus-expand" data-group-toggle="'+n+'">'+(s.expanded?"CLOSE":"OPEN")+'</button>'+(s.expanded?'<div class="group-bus-content"><div class="bus-linked-channel-list">'+(clipsFor(n).map(t=>'<div class="bus-linked-channel"><strong>'+escapeHubText(t.name)+'</strong></div>').join("")||'<small>No channels assigned.</small>')+'</div><small class="bus-destination-note">OUTPUT → '+(dest==="Master"?"MASTER":BUS_SLOT[dest])+'</small></div>':"")+'</article>'}).join("");
- host.innerHTML='<div class="bus-mixer-layout"><aside class="bus-master-column">'+master+'</aside><section class="bus-strip-column"><div class="bus-strip-grid">'+buses+'</div></section><aside id="busChannelRack" class="bus-channel-rack"></aside></div>';
+ const buses=BUS_GROUPS.map(n=>{
+  const s=groupSettings[n],slot=BUS_SLOT[n],dest=s.outputBus||"Master";
+  const categoryOptions='<option value="" '+(!s.category?"selected":"")+'>Choose category…</option>'+BUS_CATEGORIES.map(c=>'<option value="'+c+'" '+(s.category===c?"selected":"")+'>'+c+'</option>').join("");
+  const outputOptions=['Master'].concat(BUS_GROUPS.filter(other=>other!==n)).map(other=>'<option value="'+other+'" '+(dest===other?"selected":"")+'>'+(other==="Master"?"MASTER":BUS_SLOT[other])+'</option>').join("");
+  return '<article class="group-bus-card compact-bus '+(selectedBus===n?"selected-bus":"")+'" data-group-card="'+n+'">'+
+   '<button type="button" class="group-bus-toggle" data-select-bus="'+n+'"><strong>'+slot+'</strong><small>'+(s.category?escapeHubText(s.category):"CHOOSE CATEGORY")+'</small></button>'+
+   '<label class="bus-category-choice">CATEGORY<select data-bus-category="'+n+'">'+categoryOptions+'</select></label>'+
+   '<label class="bus-output-choice">OUTPUT TO<select data-bus-output="'+n+'">'+outputOptions+'</select></label>'+
+   '<div class="compact-bus-meter">'+meterPanelMarkup("bus-"+n,"PEAK",false,s.volume)+'</div>'+
+   '<button type="button" class="compact-bus-expand" data-group-toggle="'+n+'">'+(s.expanded?"CLOSE":"OPEN")+'</button>'+
+   (s.expanded?'<div class="group-bus-content"><div class="bus-linked-channel-list">'+(tracks.filter(t=>(t.group||"Master")===n).map(t=>'<div class="bus-linked-channel"><strong>'+escapeHubText(t.name)+'</strong></div>').join("")||'<small>No channels assigned.</small>')+'</div></div>':"")+
+  '</article>';
+ }).join("");
+ host.innerHTML='<div class="bus-mixer-layout"><aside class="bus-master-column">'+master+'</aside><section class="bus-strip-column"><div class="bus-strip-heading"><b>10 BUS STRIPS</b><small>SELECT A BUS · EDIT IT IN THE CHANNEL RACK</small></div><div class="bus-strip-grid">'+buses+'</div></section><aside id="busChannelRack" class="bus-channel-rack"></aside></div>';
  host.querySelector("[data-master-hub-toggle]")?.addEventListener("click",()=>{masterSettings.expanded=!masterSettings.expanded;renderGroupBusMixer()});
  host.querySelectorAll("[data-select-bus]").forEach(b=>b.addEventListener("click",()=>{selectedBus=b.dataset.selectBus;renderGroupBusMixer()}));
+ host.querySelectorAll("[data-bus-category]").forEach(el=>el.addEventListener("change",e=>{
+  e.stopPropagation();const n=el.dataset.busCategory;groupSettings[n].category=el.value;groupSettings[n].autoPreset="";
+  renderGroupBusMixer();status(BUS_SLOT[n]+" CATEGORY UPDATED");
+ }));
+ host.querySelectorAll("[data-bus-output]").forEach(el=>el.addEventListener("change",e=>{e.stopPropagation();setBusOutput(el.dataset.busOutput,el.value)}));
  host.querySelectorAll("[data-group-toggle]").forEach(b=>b.addEventListener("click",()=>{const n=b.dataset.groupToggle;groupSettings[n].expanded=!groupSettings[n].expanded;renderGroupBusMixer()}));
- host.querySelectorAll("[data-meter-volume]").forEach(el=>el.addEventListener("input",()=>{const key=el.dataset.meterVolume,v=Number(el.value);if(key==="master"){masterSettings.volume=v;applyMasterSettings()}else{groupSettings[key.slice(4)].volume=v;applyGroupBusSettings(key.slice(4))}}));
+ host.querySelectorAll("[data-meter-volume]").forEach(el=>el.addEventListener("input",()=>{
+  const key=el.dataset.meterVolume,v=Number(el.value);
+  if(key==="master"){masterSettings.volume=v;applyMasterSettings()}
+  else{const n=key.slice(4);groupSettings[n].volume=v;applyGroupBusSettings(n)}
+ }));
  renderBusChannelRack();
 }
 function updateLiveMeters(){

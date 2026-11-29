@@ -616,3 +616,24 @@ body[data-studio-mode="mixing"] .starter-loaded-tracks .track.arrangement-select
 .automation-point output{font-size:.72rem;color:#65ffc0}
 .automation-point button{border:1px solid rgba(255,100,100,.4);border-radius:7px;background:#351d29;color:#ffb2b2;font-size:1.1rem}
 @media(max-width:600px){.automation-point{grid-template-columns:1fr 1.4fr 30px;gap:6px;padding:7px}}
+
+/* PROFESSIONAL GROUP BUS ROUTING */
+body[data-studio-mode="mixing"] .group-bus-section{margin:14px 0 18px;padding:14px;border:1px solid #28516b;border-radius:13px;background:linear-gradient(145deg,#0b2134,#091827)}
+body[data-studio-mode="mixing"] .group-bus-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+body[data-studio-mode="mixing"] .group-bus-section-head small{color:#65ffc0;font-size:9px;font-weight:900;letter-spacing:.14em}
+body[data-studio-mode="mixing"] .group-bus-section-head h3{margin:4px 0;font-size:16px;color:#f3fbff}
+body[data-studio-mode="mixing"] .group-bus-section-head p{margin:0;color:#9db5c8;font-size:11px}
+body[data-studio-mode="mixing"] .group-bus-section-head>span{font-size:9px;color:#7ddfff;font-weight:900;white-space:nowrap}
+body[data-studio-mode="mixing"] .group-bus-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}
+body[data-studio-mode="mixing"] .group-bus-card{padding:11px;border:1px solid #2b6174;border-radius:9px;background:#071726}
+body[data-studio-mode="mixing"] .group-bus-title{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;color:#65ffc0;font-size:10px;font-weight:900}
+body[data-studio-mode="mixing"] .group-bus-title span{color:#8daec0;font-size:8px}
+body[data-studio-mode="mixing"] .group-bus-card label{display:grid;gap:7px;color:#b7d0df;font-size:9px;font-weight:800}
+body[data-studio-mode="mixing"] .group-bus-card output{color:#65ffc0}
+body[data-studio-mode="mixing"] .group-bus-card input{width:100%;accent-color:#38d8ff}
+body[data-studio-mode="mixing"] .group-bus-actions{display:flex;gap:7px;margin-top:10px}
+body[data-studio-mode="mixing"] .group-bus-actions button{flex:1;padding:7px;border:1px solid #315c72;border-radius:6px;background:#102b40;color:#d8f5ff;font-size:9px;font-weight:900}
+body[data-studio-mode="mixing"] .group-bus-actions button.active{border-color:#65ffc0;background:#124b43;color:#65ffc0}
+body[data-studio-mode="mixing"] .group-bus-empty{padding:12px;border:1px dashed #31566b;border-radius:8px;color:#91aabd;font-size:10px;line-height:1.5}
+body[data-studio-mode="mixing"] .group-route-label{display:grid;gap:7px;max-width:420px;color:#9fc1d9;font-size:10px;font-weight:900;letter-spacing:.08em}
+body[data-studio-mode="mixing"] .group-route-label select{padding:10px;border:1px solid #31516c;border-radius:7px;background:#071426;color:#fff}

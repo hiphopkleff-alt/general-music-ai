@@ -788,19 +788,3 @@ body[data-studio-mode="mixing"] .bus-channel-rack{max-height:76vh;overflow:auto;
 .bus-plugin-slots-title{display:flex;justify-content:space-between;margin:8px 0;color:#65ffc0;font-size:8px}.bus-plugin-slots{display:grid;gap:5px}.bus-plugin-slot{padding:6px;border:1px solid #28516a;border-radius:6px;background:#081a28}.bus-plugin-slot.empty{border-style:dashed;opacity:.72}.bus-plugin-slot-head{display:flex;align-items:center;gap:7px}.bus-plugin-slot-head>b,.bus-plugin-slot-head b{display:grid;place-items:center;width:21px;height:21px;border-radius:4px;background:#123d4d;color:#65ffc0;font-size:8px}.bus-plugin-slot-head strong{flex:1;color:#e9faff;font-size:9px}.bus-plugin-slot-head button{width:24px;height:24px;border:1px solid #754354;border-radius:5px;background:#351c2a;color:#ff9cac}.bus-plugin-slot>small{display:block;margin:5px 0 0 28px;color:#7999ad;font-size:7px}.bus-plugin-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:7px 0 0 28px}.bus-plugin-controls label{display:grid;gap:3px;color:#a9c6d8;font-size:7px;font-weight:800}.bus-plugin-controls output{color:#65ffc0}.bus-plugin-controls input{width:100%;accent-color:#38d8ff}
 @media(max-width:900px){body[data-studio-mode="mixing"] .bus-mixer-layout{grid-template-columns:100px minmax(260px,1fr)}body[data-studio-mode="mixing"] .bus-channel-rack{grid-column:1/-1;position:relative;top:auto;max-height:none}.bus-rack-mode{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){body[data-studio-mode="mixing"] .bus-mixer-layout{grid-template-columns:78px minmax(245px,1fr);overflow-x:auto}.bus-strip-grid{grid-template-columns:repeat(5,minmax(48px,1fr))!important}.compact-bus{padding:3px!important}.compact-bus .peak-single{height:66px}.compact-bus-meter .peak-volume-control{font-size:5px}.compact-bus .peak-hold-row{display:grid;gap:2px}.bus-channel-rack{min-width:250px}}
-
-/* FL Studio-style visual bus-to-master cable routing */
-.bus-mixer-layout{position:relative;isolation:isolate}
-.bus-routing-cables{position:absolute;inset:0;z-index:3;width:100%;height:100%;overflow:visible;pointer-events:none}
-.bus-routing-cable{fill:none;stroke:#35ffad;stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(0 0 5px #35ffad99);stroke-dasharray:7 5;animation:busCableFlow 1.4s linear infinite}
-@keyframes busCableFlow{to{stroke-dashoffset:-24}}
-.bus-route-port{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:31px;margin-top:7px;padding:4px 5px;border:1px solid #9a4050;border-radius:7px;background:#321923;color:#ff6d7e;font-size:16px;font-weight:1000;box-shadow:inset 0 0 10px #0008;cursor:pointer}
-.bus-route-port small{font-size:7px;letter-spacing:.8px}
-.bus-route-port.connected{border-color:#35ffad;background:#0b392e;color:#65ffc0;box-shadow:0 0 10px #35ffad55,inset 0 0 8px #35ffad22}
-.bus-route-port.route-armed{outline:2px solid #38d8ff;outline-offset:2px;animation:routeArmedPulse .8s ease-in-out infinite alternate}
-@keyframes routeArmedPulse{to{filter:brightness(1.7);box-shadow:0 0 14px #38d8ff}}
-.master-route-port{margin-top:9px}
-.group-route-port{margin-top:8px}
-.bus-strip-grid,.bus-master-column,.bus-strip-column{position:relative;z-index:4}
-.bus-routing-cables{z-index:3}
-.compact-bus{position:relative}

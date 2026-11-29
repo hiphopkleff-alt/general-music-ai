@@ -880,3 +880,30 @@ body[data-studio-mode="mixing"] .channel-edit-pop input[type="color"]{width:24px
 .channel-edit-pop{min-width:82px!important;padding:4px!important;gap:3px!important}
 .channel-edit-pop button,.channel-edit-pop label{padding:3px 4px!important;font-size:7px!important;font-weight:500!important;line-height:1.1!important}
 .channel-edit-pop input[type=color]{width:17px!important;height:15px!important}
+
+/* MOBILE MIXER FIT: keep every panel and control inside the mixer width. */
+body[data-studio-mode="mixing"] .group-bus-section,body[data-studio-mode="mixing"] .bus-mixer-layout,body[data-studio-mode="mixing"] .bus-master-column,body[data-studio-mode="mixing"] .bus-strip-column,body[data-studio-mode="mixing"] .bus-channel-rack{box-sizing:border-box;min-width:0;max-width:100%}
+@media(max-width:900px){
+body[data-studio-mode="mixing"] .bus-mixer-layout{display:grid;grid-template-columns:minmax(0,1fr)!important;width:100%;max-width:100%;gap:8px;overflow:visible!important}
+body[data-studio-mode="mixing"] .bus-master-column,body[data-studio-mode="mixing"] .bus-strip-column,body[data-studio-mode="mixing"] .bus-channel-rack{grid-column:1!important;grid-row:auto!important;width:100%;min-width:0!important;max-width:100%;position:relative!important;top:auto!important;max-height:none!important;overflow:visible!important}
+body[data-studio-mode="mixing"] .bus-strip-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))!important;width:100%;min-width:0!important;gap:4px}
+body[data-studio-mode="mixing"] .compact-bus{box-sizing:border-box;min-width:0!important;max-width:100%;padding:4px 3px!important;overflow:hidden}
+body[data-studio-mode="mixing"] .compact-bus .group-bus-toggle{min-width:0;padding:2px 1px!important;overflow:hidden}
+body[data-studio-mode="mixing"] .compact-bus .group-bus-toggle strong{display:block;min-width:0;font-size:7px!important;line-height:1.1;overflow-wrap:anywhere}
+body[data-studio-mode="mixing"] .compact-bus .group-bus-toggle small,body[data-studio-mode="mixing"] .compact-bus .group-bus-toggle>b{font-size:5px!important;line-height:1.1;overflow-wrap:anywhere}
+body[data-studio-mode="mixing"] .compact-bus-meter,body[data-studio-mode="mixing"] .compact-bus-meter *{min-width:0;max-width:100%;box-sizing:border-box}
+body[data-studio-mode="mixing"] .compact-bus .peak-single{height:48px!important}
+body[data-studio-mode="mixing"] .compact-bus .live-peak-panel{padding:2px!important;gap:2px!important}
+body[data-studio-mode="mixing"] .compact-bus .peak-volume-control{display:grid;grid-template-columns:1fr;gap:2px!important;font-size:5px!important}
+body[data-studio-mode="mixing"] .compact-bus .peak-volume-control input{width:100%;min-width:0}
+body[data-studio-mode="mixing"] .compact-bus-expand{min-width:0;padding:4px 1px!important;font-size:6px!important;white-space:normal;overflow-wrap:anywhere}
+body[data-studio-mode="mixing"] .bus-channel-rack{padding:7px!important}
+body[data-studio-mode="mixing"] .bus-rack-head h3{font-size:12px!important;overflow-wrap:anywhere}
+body[data-studio-mode="mixing"] .bus-rack-head p{font-size:8px!important;line-height:1.25!important}
+body[data-studio-mode="mixing"] .bus-plugin-slot,body[data-studio-mode="mixing"] .bus-rack-auto,body[data-studio-mode="mixing"] .bus-rack-manual{min-width:0;max-width:100%;box-sizing:border-box}
+body[data-studio-mode="mixing"] .bus-plugin-slot-head strong{min-width:0;overflow-wrap:anywhere;font-size:8px!important}
+body[data-studio-mode="mixing"] .bus-plugin-controls{margin-left:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body[data-studio-mode="mixing"] .bus-plugin-controls label{min-width:0;font-size:6px!important}
+body[data-studio-mode="mixing"] .bus-plugin-controls input{min-width:0;width:100%}
+}
+@media(max-width:380px){body[data-studio-mode="mixing"] .bus-strip-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px}body[data-studio-mode="mixing"] .compact-bus{padding:3px 2px!important}body[data-studio-mode="mixing"] .compact-bus .group-bus-toggle strong{font-size:6px!important}}

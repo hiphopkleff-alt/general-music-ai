@@ -677,3 +677,11 @@ button:active{transform:scale(.97);filter:brightness(1.35)}
 button.tap-feedback{animation:studioButtonTap .65s ease-out!important;position:relative;z-index:1}
 @keyframes studioButtonTap{0%{filter:brightness(1);box-shadow:0 0 0 0 rgba(56,216,255,0)}20%{filter:brightness(1.75);box-shadow:0 0 0 3px rgba(56,216,255,.85),0 0 22px rgba(56,216,255,.8)}55%{filter:brightness(1.35);box-shadow:0 0 0 5px rgba(53,255,173,.38),0 0 16px rgba(53,255,173,.55)}100%{filter:brightness(1);box-shadow:0 0 0 0 rgba(56,216,255,0)}}
 @media(prefers-reduced-motion:reduce){button.tap-feedback{animation:none!important;outline:2px solid var(--cyan);outline-offset:2px}}
+
+/* Bold, unmistakable automatic vocal preset feedback */
+body[data-studio-mode="mixing"] .automatic-plugin-summary{font-weight:900;font-size:12px;line-height:1.55;letter-spacing:.035em;border-width:2px;min-height:42px;display:flex;align-items:center}
+body[data-studio-mode="mixing"] .automatic-plugin-summary.is-working{border-color:#ffc857;background:#332b16;color:#ffe29a;animation:autoAnalyzePulse .8s ease-in-out infinite alternate}
+body[data-studio-mode="mixing"] .automatic-plugin-summary.is-success{border-color:#35ffad;background:#103b32;color:#aaffd9;box-shadow:0 0 18px rgba(53,255,173,.24)}
+body[data-studio-mode="mixing"] .saved-auto-label{display:grid;gap:6px;margin-top:9px;color:#9fd7e8;font-size:10px;font-weight:900;letter-spacing:.08em}
+body[data-studio-mode="mixing"] .saved-auto-label select{width:100%;min-height:42px;padding:9px;border:1px solid #35c99b;border-radius:8px;background:#091b2b;color:#baffdf;font-weight:800}
+@keyframes autoAnalyzePulse{from{box-shadow:0 0 4px rgba(255,200,87,.15)}to{box-shadow:0 0 20px rgba(255,200,87,.65)}}

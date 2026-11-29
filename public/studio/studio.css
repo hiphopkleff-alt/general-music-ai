@@ -788,3 +788,28 @@ body[data-studio-mode="mixing"] .bus-channel-rack{max-height:76vh;overflow:auto;
 .bus-plugin-slots-title{display:flex;justify-content:space-between;margin:8px 0;color:#65ffc0;font-size:8px}.bus-plugin-slots{display:grid;gap:5px}.bus-plugin-slot{padding:6px;border:1px solid #28516a;border-radius:6px;background:#081a28}.bus-plugin-slot.empty{border-style:dashed;opacity:.72}.bus-plugin-slot-head{display:flex;align-items:center;gap:7px}.bus-plugin-slot-head>b,.bus-plugin-slot-head b{display:grid;place-items:center;width:21px;height:21px;border-radius:4px;background:#123d4d;color:#65ffc0;font-size:8px}.bus-plugin-slot-head strong{flex:1;color:#e9faff;font-size:9px}.bus-plugin-slot-head button{width:24px;height:24px;border:1px solid #754354;border-radius:5px;background:#351c2a;color:#ff9cac}.bus-plugin-slot>small{display:block;margin:5px 0 0 28px;color:#7999ad;font-size:7px}.bus-plugin-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:7px 0 0 28px}.bus-plugin-controls label{display:grid;gap:3px;color:#a9c6d8;font-size:7px;font-weight:800}.bus-plugin-controls output{color:#65ffc0}.bus-plugin-controls input{width:100%;accent-color:#38d8ff}
 @media(max-width:900px){body[data-studio-mode="mixing"] .bus-mixer-layout{grid-template-columns:100px minmax(260px,1fr)}body[data-studio-mode="mixing"] .bus-channel-rack{grid-column:1/-1;position:relative;top:auto;max-height:none}.bus-rack-mode{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){body[data-studio-mode="mixing"] .bus-mixer-layout{grid-template-columns:78px minmax(245px,1fr);overflow-x:auto}.bus-strip-grid{grid-template-columns:repeat(5,minmax(48px,1fr))!important}.compact-bus{padding:3px!important}.compact-bus .peak-single{height:66px}.compact-bus-meter .peak-volume-control{font-size:5px}.compact-bus .peak-hold-row{display:grid;gap:2px}.bus-channel-rack{min-width:250px}}
+
+/* Ten independent bus strips with the plugin Channel Rack on the left */
+body[data-studio-mode="mixing"] .bus-mixer-layout{grid-template-columns:minmax(235px,1.05fr) minmax(105px,.48fr) minmax(310px,2.1fr);gap:10px;align-items:start}
+body[data-studio-mode="mixing"] .bus-channel-rack{grid-column:1;grid-row:1;position:sticky;top:78px;max-height:calc(100vh - 92px);overflow:auto}
+body[data-studio-mode="mixing"] .bus-master-column{grid-column:2;grid-row:1;position:sticky;top:78px}
+body[data-studio-mode="mixing"] .bus-strip-column{grid-column:3;grid-row:1;min-width:0}
+body[data-studio-mode="mixing"] .bus-strip-grid{grid-template-columns:repeat(10,minmax(54px,1fr));min-width:620px;overflow:visible}
+body[data-studio-mode="mixing"] .bus-strip-column{overflow-x:auto;padding-bottom:5px}
+.recording-channels-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 12px 7px;padding:10px 12px;border-left:3px solid #35ffad;background:#0b2634;border-radius:0 8px 8px 0}
+.recording-channels-heading strong{font-size:11px;letter-spacing:.8px;color:#eafff7}.recording-channels-heading small{font-size:8px;color:#65ffc0;font-weight:800}
+@media(max-width:900px){
+ body[data-studio-mode="mixing"] .bus-mixer-layout{grid-template-columns:minmax(0,1fr) 82px;grid-template-rows:auto auto}
+ body[data-studio-mode="mixing"] .bus-channel-rack{grid-column:1/-1;grid-row:1;position:relative;top:auto;max-height:none;overflow:visible}
+ body[data-studio-mode="mixing"] .bus-master-column{grid-column:2;grid-row:2;position:relative;top:auto}
+ body[data-studio-mode="mixing"] .bus-strip-column{grid-column:1;grid-row:2;overflow-x:auto}
+ body[data-studio-mode="mixing"] .bus-strip-grid{grid-template-columns:repeat(10,minmax(54px,1fr))!important;min-width:600px}
+}
+@media(max-width:560px){
+ body[data-studio-mode="mixing"] .bus-mixer-layout{grid-template-columns:minmax(0,1fr);overflow:visible}
+ body[data-studio-mode="mixing"] .bus-channel-rack{grid-column:1;grid-row:1;min-width:0}
+ body[data-studio-mode="mixing"] .bus-strip-column{grid-column:1;grid-row:2}
+ body[data-studio-mode="mixing"] .bus-master-column{grid-column:1;grid-row:3}
+ body[data-studio-mode="mixing"] .bus-strip-grid{min-width:600px!important}
+ .recording-channels-heading{align-items:flex-start;flex-direction:column}
+}

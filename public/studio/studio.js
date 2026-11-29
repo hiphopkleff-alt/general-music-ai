@@ -147,68 +147,26 @@
  function shouldPlay(t){return !t.muted&&(!tracks.some(x=>x.solo)||t.solo)}
  function applySoloState(){tracks.forEach(t=>{const row=tracksEl.querySelector('[data-id="'+t.id+'"]');if(row)row.classList.toggle("silent",!shouldPlay(t)||t.muted);if(t.nodes)t.nodes.gain.gain.setTargetAtTime(shouldPlay(t)?t.settings.volume:0,ctx.currentTime,.015)})}
  function applyLiveSettings(t){if(!t.nodes)return;const n=t.nodes,now=ctx.currentTime;n.gain.gain.setTargetAtTime(shouldPlay(t)?t.settings.volume:0,now,.02);n.pan.pan.setTargetAtTime(t.settings.pan,now,.02);n.low.gain.setTargetAtTime(t.settings.low,now,.02);n.mid.gain.setTargetAtTime(t.settings.mid,now,.02);n.high.gain.setTargetAtTime(t.settings.high,now,.02);n.deesser.gain.setTargetAtTime(-t.settings.deesser*.12,now,.03);n.compressor.threshold.setTargetAtTime(-10-t.settings.compressor*.45,now,.03);n.compressor.ratio.setTargetAtTime(1+t.settings.compressor*.17,now,.03);n.reverbWet.gain.setTargetAtTime(t.settings.reverb/100*.55,now,.03);n.delayWet.gain.setTargetAtTime(t.settings.delay/100*.45,now,.03);n.delayFeedback.gain.setTargetAtTime(Math.min(.55,t.settings.delay/180),now,.03)}
- async function play(){if(!tracks.length)return;clearInterval(timer);const ac=audioContext();try{await ac.resume();await getMasterBus();stopSources();playing=true;startedAt=ac.currentTime-pausedAt;sources=[];for(const t of tracks){const end=trackEnd(t);if(pausedAt>=end)continue;const source=ac.createBufferSource();source.buffer=t.buffer;t.nodes=await chain(t);source.connect(t.nodes.low);const delay=Math.max(0,t.offset-pausedAt),from=t.trimStart+Math.max(0,pausedAt-t.offset),remain=Math.max(0,t.trimEnd-from);if(remain>0)source.start(ac.currentTime+delay,from,remain);sources.push(source)}applySoloState();sourceEnded();status("PLAYING · LIVE MIX");updateTransport();timer=setInterval(updateTransport,100)}catch(e){playing=false;status("LIMITER INITIALIZATION FAILED");console.error(e);alert("Could not initialize the professional limiter: "+e.message)}}
- function sourceEnded(){const max=duration; if(pausedAt>=max){stop();return}}
- function stopSources(){sources.forEach(s=>{try{s.stop()}catch(e){}try{s.disconnect()}catch(e){}});sources=[];tracks.forEach(t=>{if(t.nodes){try{t.nodes.low.disconnect()}catch(e){}t.nodes=null}})}
- function pause(){if(!playing)return;pausedAt=currentTime();playing=false;clearInterval(timer);stopSources();status("PAUSED");updateTransport()}
- function stop(){playing=false;clearInterval(timer);stopSources();pausedAt=0;status(tracks.length?"SESSION READY · "+tracks.length+" TRACKS":"NO PROJECT LOADED");updateTransport()}
- try{initMasterUI();}catch(masterInitError){console.error("Mastering UI initialization error:",masterInitError);const fallback=document.createElement("div");fallback.className="mastering-init-error";fallback.textContent="MASTERING CHANNEL COULD NOT INITIALIZE · "+(masterInitError.message||"Please reload Studio");const main=document.querySelector("main");if(main)main.prepend(fallback);}setTimeout(()=>{if(!document.getElementById("masteringChannelShell")){try{initMasterUI();}catch(retryError){console.error("Mastering UI retry failed:",retryError);}}},350);setInterval(updateMasterMeter,100);window.GTStudio={getTracks:()=>tracks,render,status,stop,isPlaying:()=>playing};
+ async function play(){if(!tracks.length&&!armedChannelId)return;clearInterval(timer);const ac=audioContext();try{await ac.resume();if(armedChannelId&&(!mediaRecorder||mediaRecorder.state==="inactive"))await startArmedRecording();if(mediaRecorder&&mediaRecorder.state==="paused")mediaRecorder.resume();if(tracks.length){await getMasterBus();stopSources();sources=[];for(const t of tracks){const end=trackEnd(t);if(pausedAt>=end)continue;const source=ac.createBufferSource();source.buffer=t.buffer;t.nodes=await chain(t);source.connect(t.nodes.low);const delay=Math.max(0,t.offset-pausedAt),from=t.trimStart+Math.max(0,pausedAt-t.offset),remain=Math.max(0,t.trimEnd-from);if(remain>0)source.start(ac.currentTime+delay,from,remain);sources.push(source)}applySoloState()}playing=true;startedAt=ac.currentTime-pausedAt;status(armedChannelId?"RECORDING · "+channelName(armedChannelId):"PLAYING · LIVE MIX");updateTransport();timer=setInterval(updateTransport,100)}catch(e){playing=false;console.error(e);status("PLAYBACK / RECORDING INITIALIZATION FAILED");alert("Could not start playback or recording: "+e.message)}}
+function sourceEnded(){const max=duration;if(playing&&max>0&&currentTime()>=max)stop()}
+function stopSources(){sources.forEach(s=>{try{s.stop()}catch(e){}try{s.disconnect()}catch(e){}});sources=[];tracks.forEach(t=>{if(t.nodes){try{t.nodes.low.disconnect()}catch(e){}t.nodes=null}})}
+function pause(){if(!playing)return;pausedAt=currentTime();playing=false;clearInterval(timer);if(mediaRecorder&&mediaRecorder.state==="recording")mediaRecorder.pause();stopSources();status("PAUSED");updateTransport()}
+function stop(){playing=false;clearInterval(timer);stopSources();pausedAt=0;if(mediaRecorder&&mediaRecorder.state!=="inactive"){recordingFinalizing=true;mediaRecorder.stop()}status(tracks.length?"SESSION READY · "+tracks.length+" TRACKS":"NO PROJECT LOADED");updateTransport()}
+try{initMasterUI();}catch(masterInitError){console.error("Mastering UI initialization error:",masterInitError);const fallback=document.createElement("div");fallback.className="mastering-init-error";fallback.textContent="MASTERING CHANNEL COULD NOT INITIALIZE · "+(masterInitError.message||"Please reload Studio");const main=document.querySelector("main");if(main)main.prepend(fallback);}setTimeout(()=>{if(!document.getElementById("masteringChannelShell")){try{initMasterUI();}catch(retryError){console.error("Mastering UI retry failed:",retryError);}}},350);setInterval(updateMasterMeter,100);window.GTStudio={getTracks:()=>tracks,render,status,stop,isPlaying:()=>playing};
  $("playBtn").addEventListener("click",play);$("pauseBtn").addEventListener("click",pause);$("stopBtn").addEventListener("click",stop);
  seek.addEventListener("input",()=>{pausedAt=duration*Number(seek.value)/1000;updateTransport();if(playing)play()});
 
- let micStream=null,mediaRecorder=null,recordedChunks=[],recordingChannelId=null,recordingButton=null;
- async function toggleRecording(targetChannelId=null,targetButton=null){
-  const globalButton=$("recordBtn"),label=$("recordStatus");
-  if(mediaRecorder&&mediaRecorder.state==="recording"){
-   const activeButton=recordingButton||globalButton;
-   if(activeButton){activeButton.disabled=true;activeButton.textContent="SAVING…"}
-   if(globalButton&&globalButton!==activeButton){globalButton.disabled=true;globalButton.textContent="SAVING…"}
-   mediaRecorder.stop();return;
-  }
-  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){alert("Microphone recording is not supported in this browser. Please use a recent Chrome browser.");return}
-  const button=targetButton||globalButton;
-  try{
-   micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-   recordingChannelId=targetChannelId;recordingButton=button;recordedChunks=[];
-   const mime=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(type=>MediaRecorder.isTypeSupported(type));
-   mediaRecorder=new MediaRecorder(micStream,mime?{mimeType:mime}:undefined);
-   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data)};
-   mediaRecorder.onerror=e=>{console.error("Microphone recording failed",e);alert("Recording failed. Please check microphone permission and try again.")};
-   mediaRecorder.onstop=async()=>{
-    const destinationChannelId=recordingChannelId;
-    try{
-     const type=mediaRecorder.mimeType||"audio/webm",blob=new Blob(recordedChunks,{type});
-     if(blob.size){
-      const ext=type.includes("ogg")?"ogg":"webm",file=new File([blob],"Recording-"+new Date().toISOString().replace(/[:.]/g,"-")+"."+ext,{type});
-      await importFiles([file],destinationChannelId);
-      status(destinationChannelId?"CHANNEL RECORDING ADDED":"RECORDING ADDED TO MIXER");
-     }else{alert("No audio was captured. Please try recording again.")}
-    }catch(err){alert("Could not add recording: "+err.message)}
-    finally{
-     micStream?.getTracks().forEach(t=>t.stop());micStream=null;recordedChunks=[];
-     if(globalButton){globalButton.disabled=false;globalButton.textContent="● RECORD"}
-     if(recordingButton&&recordingButton!==globalButton){recordingButton.disabled=false;recordingButton.textContent="● REC"}
-     if(label)label.textContent="MIC READY";
-     recordingChannelId=null;recordingButton=null;
-    }
-   };
-   mediaRecorder.start(250);
-   if(button)button.textContent=targetChannelId?"■ STOP":"■ STOP RECORDING";
-   if(globalButton&&globalButton!==button)globalButton.textContent="■ STOP RECORDING";
-   if(label)label.textContent=targetChannelId?"RECORDING · CHANNEL "+(Number(targetChannelId.replace("starter-",""))||""):"RECORDING · MICROPHONE ACTIVE";
-   status(targetChannelId?"RECORDING INTO SELECTED CHANNEL":"RECORDING IN PROGRESS");
-  }catch(err){
-   micStream?.getTracks().forEach(t=>t.stop());micStream=null;recordingChannelId=null;recordingButton=null;
-   if(button){button.disabled=false;button.textContent=targetChannelId?"● REC":"● RECORD"}
-   if(globalButton){globalButton.disabled=false;globalButton.textContent="● RECORD"}
-   alert("Microphone access was not granted: "+err.message);
-  }
- }
-  $("importBtn").addEventListener("click",()=>input.click());$("recordBtn")?.addEventListener("click",toggleRecording);$("emptyImport")?.addEventListener("click",()=>input.click());input.addEventListener("change",()=>{importFiles([...input.files],pendingChannelId);pendingChannelId=null;input.value=""});
+ let micStream=null,mediaRecorder=null,recordedChunks=[],recordingChannelId=null,recordingButton=null,armedChannelId=null,lastRecordedChannelIndex=-1,recordingFinalizing=false;
+ function channelName(id){const lane=starterChannels?.querySelector('[data-channel-id="'+id+'"]');return lane?.querySelector(".starter-channel-label strong")?.textContent||"SELECTED CHANNEL"}
+function refreshRecordArming(){starterChannels?.querySelectorAll(".starter-channel").forEach(lane=>{const b=lane.querySelector("[data-channel-record]"),active=lane.dataset.channelId===armedChannelId;if(b){b.classList.toggle("active",active);b.textContent=active?"● ARMED":"● REC"}});const global=$("recordBtn");if(global){global.textContent=armedChannelId?"● "+channelName(armedChannelId)+" ARMED":"● ARM NEXT CHANNEL";global.classList.toggle("active",!!armedChannelId)}const label=$("recordStatus");if(label&&!mediaRecorder)label.textContent=armedChannelId?"READY · "+channelName(armedChannelId)+" SELECTED":"MIC READY"}
+function armChannel(id){if(mediaRecorder&&mediaRecorder.state!=="inactive"){status("STOP THE CURRENT RECORDING BEFORE ARMING ANOTHER CHANNEL");return}if(!id)return;armedChannelId=id;refreshRecordArming();status("RECORDING ARMED · "+channelName(id)+" · PRESS PLAY TO RECORD")}
+function armNextChannel(){const lanes=[...(starterChannels?.querySelectorAll(".starter-channel")||[])];if(!lanes.length)return;let index=lanes.findIndex(l=>l.dataset.channelId===armedChannelId);if(index<0)index=lastRecordedChannelIndex;armChannel(lanes[(index+1)%lanes.length].dataset.channelId)}
+async function startArmedRecording(){if(!armedChannelId||mediaRecorder&&mediaRecorder.state!=="inactive")return;if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined")throw new Error("Microphone recording is not supported in this browser.");micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});recordingChannelId=armedChannelId;recordedChunks=[];const mime=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(type=>MediaRecorder.isTypeSupported(type));mediaRecorder=new MediaRecorder(micStream,mime?{mimeType:mime}:undefined);mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data)};mediaRecorder.onerror=e=>{console.error("Microphone recording failed",e);status("RECORDING ERROR · CHECK MICROPHONE PERMISSION")};mediaRecorder.onstop=async()=>{const destination=recordingChannelId,lanes=[...(starterChannels?.querySelectorAll(".starter-channel")||[])];try{const type=mediaRecorder.mimeType||"audio/webm",blob=new Blob(recordedChunks,{type});if(blob.size&&destination){const ext=type.includes("ogg")?"ogg":"webm",file=new File([blob],"Recording-"+new Date().toISOString().replace(/[:.]/g,"-")+"."+ext,{type});await importFiles([file],destination);lastRecordedChannelIndex=lanes.findIndex(l=>l.dataset.channelId===destination);status("RECORDING SAVED · "+channelName(destination))}}catch(err){console.error(err);alert("Could not save the recording: "+err.message)}finally{micStream?.getTracks().forEach(t=>t.stop());micStream=null;recordedChunks=[];recordingChannelId=null;recordingFinalizing=false;mediaRecorder=null;armedChannelId=null;refreshRecordArming();const global=$("recordBtn");if(global)global.disabled=false;const label=$("recordStatus");if(label)label.textContent="MIC READY"}};mediaRecorder.start(250);const label=$("recordStatus");if(label)label.textContent="RECORDING · "+channelName(recordingChannelId);status("RECORDING · "+channelName(recordingChannelId))}
+$("importBtn").addEventListener("click",()=>input.click());$("recordBtn")?.addEventListener("click",armNextChannel);$("emptyImport")?.addEventListener("click",()=>input.click());input.addEventListener("change",()=>{importFiles([...input.files],pendingChannelId);pendingChannelId=null;input.value=""});
   // Expandable channel workflow: every selected or dropped audio file becomes its own track.
   const starterNames=["LEAD VOCAL","BACKING VOCALS","ADLIBS","HARMONIES","DRUMS","BASS","KEYS / PIANO","INSTRUMENTS"];
   function addStarterChannel(name){if(!starterChannels)return;const n=starterChannels.children.length+1;const row=document.createElement("div");row.className="starter-channel";row.dataset.channelId="starter-"+n;row.innerHTML='<div class="starter-channel-info"><span class="starter-channel-number"></span><div class="starter-channel-label"><strong></strong><small>READY · NO AUDIO LOADED</small></div><div class="starter-channel-actions"><button type="button" data-empty-import>＋ LOAD AUDIO</button><button type="button" data-channel-record>● REC</button><button type="button" data-channel-action="mute" disabled>MUTE</button><button type="button" data-channel-action="solo" disabled>SOLO</button><button type="button" data-channel-action="remove" disabled>REMOVE</button></div></div><div class="starter-timeline"></div><div class="starter-loaded-tracks"></div>';row.querySelector(".starter-channel-number").textContent=String(n).padStart(2,"0");row.querySelector("strong").textContent=name||("AUDIO CHANNEL "+n);row.querySelector("[data-empty-import]").addEventListener("click",()=>{pendingChannelId=row.dataset.channelId;input.click()});
-  row.querySelector("[data-channel-record]").addEventListener("click",event=>toggleRecording(row.dataset.channelId,event.currentTarget));
+  row.querySelector("[data-channel-record]").addEventListener("click",()=>armChannel(row.dataset.channelId));
   row.querySelectorAll("[data-channel-action]").forEach(button=>button.addEventListener("click",()=>{
    const action=button.dataset.channelAction,items=tracks.filter(t=>t.channelId===row.dataset.channelId);
    if(!items.length)return;
@@ -216,7 +174,7 @@
    if(action==="mute"){const next=!items.every(t=>t.muted);items.forEach(t=>t.muted=next);button.classList.toggle("active",next);button.textContent=next?"UNMUTE":"MUTE";applySoloState();return}
    if(action==="solo"){const next=!items.every(t=>t.solo);items.forEach(t=>t.solo=next);button.classList.toggle("active",next);button.textContent=next?"UNSOLO":"SOLO";applySoloState()}
   }));
-  starterChannels.appendChild(row);}
+  starterChannels.appendChild(row);refreshRecordArming();}
   starterNames.forEach(addStarterChannel);
   $("addChannelBtn")?.addEventListener("click",()=>addStarterChannel("NEW AUDIO CHANNEL"));
   const dropZone=$("trackDropZone");

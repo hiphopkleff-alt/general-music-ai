@@ -564,3 +564,9 @@ body[data-studio-mode="mixing"] .starter-timeline .track canvas{
 }
 body[data-studio-mode="mixing"] .starter-timeline.has-audio{height:8px!important;min-height:8px!important}
 body[data-studio-mode="mixing"] .starter-loaded-tracks .track>div:last-child{grid-column:1!important;grid-row:3!important}
+
+
+/* WAVEFORM / PLAYHEAD ALIGNMENT · place the moving line directly over each audio waveform */
+body[data-studio-mode="mixing"] .starter-loaded-tracks .track{position:relative!important;overflow:hidden!important}
+body[data-studio-mode="mixing"] .starter-loaded-tracks .track>.starter-playhead{position:absolute!important;z-index:8!important;top:0;bottom:auto!important;width:2px!important;background:#fff!important;box-shadow:0 0 5px #fff,0 0 12px #38d8ff!important;pointer-events:none!important;transform:translateX(-1px)!important}
+body[data-studio-mode="mixing"] .starter-loaded-tracks .track>.starter-playhead.is-visible{display:block!important;opacity:1!important}

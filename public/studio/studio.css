@@ -1045,3 +1045,11 @@ body[data-studio-mode="mixing"] .studio-foldout-body .recording-channels-heading
 body[data-studio-mode="mixing"] .studio-foldout-body .group-bus-section{margin:0;border:0;padding:0;background:transparent}
 body[data-studio-mode="mixing"] .studio-foldout-body .group-bus-section-head p{display:none}
 body[data-studio-mode="mixing"] .mastering-stage{display:none!important}
+
+/* Main Professional Studio title and reliable foldout visibility */
+body[data-studio-mode="mixing"] .studio-main-heading{display:flex;flex-direction:column;gap:4px;margin:8px 0 12px;padding:0 2px}
+body[data-studio-mode="mixing"] .studio-main-heading small{font-size:8px;letter-spacing:1.2px;color:#55d9d4;font-weight:800}
+body[data-studio-mode="mixing"] .studio-main-heading h1{margin:0;color:#f0f8ff;font-size:clamp(18px,4vw,25px);line-height:1.15;font-weight:900;letter-spacing:.4px}
+body[data-studio-mode="mixing"] .studio-foldout-body[hidden]{display:none!important}
+body[data-studio-mode="mixing"] .studio-foldout-body:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
+body[data-studio-mode="mixing"] .studio-foldout-trigger{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation}

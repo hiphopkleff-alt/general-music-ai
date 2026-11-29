@@ -669,3 +669,11 @@ body[data-studio-mode="mixing"] .saved-plugin-menu[open] .plugin-rack{padding:0 
 body[data-studio-mode="mixing"] .automatic-plugin-tools,body[data-studio-mode="mixing"] .automatic-plugin-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}body[data-studio-mode="mixing"] .automatic-plugin-tools button,body[data-studio-mode="mixing"] .automatic-plugin-actions button{flex:1 1 125px;min-height:34px;padding:8px;border:1px solid #287d83;border-radius:7px;background:#103747;color:#dffaff;font-size:9px;font-weight:900}body[data-studio-mode="mixing"] .automatic-plugin-tools button:first-child{border-color:#36d9ad;background:#12483d;color:#b8ffe8}body[data-studio-mode="mixing"] .automatic-plugin-summary{margin-top:8px;padding:10px;border:1px solid #2b6574;border-radius:8px;background:#071b2a;color:#a9d9e7;font-size:10px;line-height:1.55}body[data-studio-mode="mixing"] .automatic-plugin-actions button[data-auto-remove]{border-color:#8b4557;background:#351d2a;color:#ffc2cd}
 
 body[data-studio-mode="mixing"] .plugin-panel[data-panel="denoise"],body[data-studio-mode="mixing"] .plugin-panel[data-panel="gate"],body[data-studio-mode="mixing"] .plugin-panel[data-panel="declick"],body[data-studio-mode="mixing"] .plugin-panel[data-panel="hpf"],body[data-studio-mode="mixing"] .plugin-panel[data-panel="air"]{border-color:#327f78;background:linear-gradient(145deg,#102b32,#0a1c2b)}
+
+
+/* Clear visual confirmation whenever a studio button is tapped */
+button{transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+button:active{transform:scale(.97);filter:brightness(1.35)}
+button.tap-feedback{animation:studioButtonTap .65s ease-out!important;position:relative;z-index:1}
+@keyframes studioButtonTap{0%{filter:brightness(1);box-shadow:0 0 0 0 rgba(56,216,255,0)}20%{filter:brightness(1.75);box-shadow:0 0 0 3px rgba(56,216,255,.85),0 0 22px rgba(56,216,255,.8)}55%{filter:brightness(1.35);box-shadow:0 0 0 5px rgba(53,255,173,.38),0 0 16px rgba(53,255,173,.55)}100%{filter:brightness(1);box-shadow:0 0 0 0 rgba(56,216,255,0)}}
+@media(prefers-reduced-motion:reduce){button.tap-feedback{animation:none!important;outline:2px solid var(--cyan);outline-offset:2px}}

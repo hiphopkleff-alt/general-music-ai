@@ -592,3 +592,16 @@ body[data-studio-mode="mixing"] .wave-edit-overlay .trim-handle:after{content:""
 body[data-studio-mode="mixing"] .wave-edit-overlay .trim-start{left:0}
 body[data-studio-mode="mixing"] .wave-edit-overlay .trim-end{left:100%}
 body[data-studio-mode="mixing"] .starter-loaded-tracks .track.wave-dragging{outline:1px solid #ffc857;outline-offset:2px}
+
+
+/* PROFESSIONAL CLIP ARRANGEMENT · MULTIPLE EDITABLE CLIPS PER CHANNEL */
+body[data-studio-mode="mixing"] .arrangement-lane{grid-column:1/-1;position:relative;display:block;min-height:48px;margin:2px 0 8px 34px;border:1px solid #286078;border-radius:7px;overflow:hidden;background-color:#071a2a;background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#24465a calc(10% - 1px),#24465a 10%);background-size:100% 100%}
+body[data-studio-mode="mixing"] .arrangement-lane[hidden]{display:none}
+body[data-studio-mode="mixing"] .arrangement-lane:before{content:"CLIP ARRANGEMENT · DRAG BLOCKS TO POSITION";position:absolute;left:7px;top:3px;z-index:1;color:#7195a9;font-size:7px;font-weight:900;letter-spacing:.08em;pointer-events:none}
+body[data-studio-mode="mixing"] .arrangement-clip{position:absolute;top:17px;bottom:4px;min-width:18px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:3px 6px;border:1px solid #52e2c0;border-radius:5px;background:linear-gradient(135deg,#126b62,#164b69);color:#f0fffc;text-align:left;touch-action:none;cursor:grab;box-shadow:0 0 9px #35ffad22}
+body[data-studio-mode="mixing"] .arrangement-clip:nth-child(even){background:linear-gradient(135deg,#175b83,#333d78);border-color:#63cfff}
+body[data-studio-mode="mixing"] .arrangement-clip.is-dragging{cursor:grabbing;z-index:5;filter:brightness(1.25);border-color:#fff}
+body[data-studio-mode="mixing"] .arrangement-clip-name{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;font-weight:900}
+body[data-studio-mode="mixing"] .arrangement-clip small{font-size:7px;color:#c6f4ff;white-space:nowrap}
+body[data-studio-mode="mixing"] .starter-loaded-tracks .track.arrangement-selected{outline:2px solid #ffc857;outline-offset:2px}
+@media(max-width:650px){body[data-studio-mode="mixing"] .arrangement-lane{margin-left:0;min-height:44px}body[data-studio-mode="mixing"] .arrangement-clip{padding:2px 4px}}

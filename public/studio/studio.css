@@ -580,3 +580,15 @@ body[data-studio-mode="mixing"] .starter-channel-actions [data-channel-record]:a
 body[data-studio-mode="mixing"] .clip-edit-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
 body[data-studio-mode="mixing"] .clip-edit-actions button{border:1px solid #38d8ff;background:#102f40;color:#dffaff;border-radius:7px;padding:8px 11px;font-size:10px;font-weight:900;letter-spacing:.04em;cursor:pointer}
 body[data-studio-mode="mixing"] .clip-edit-actions button:active{background:#1c6370;transform:translateY(1px)}
+
+
+/* DIRECT WAVEFORM EDITING · DRAG CLIP + TRIM HANDLES */
+body[data-studio-mode="mixing"] .starter-loaded-tracks .track{touch-action:pan-y!important}
+body[data-studio-mode="mixing"] .starter-loaded-tracks .track canvas{cursor:grab!important;touch-action:pan-y!important}
+body[data-studio-mode="mixing"] .starter-loaded-tracks .track.wave-dragging canvas{cursor:grabbing!important}
+body[data-studio-mode="mixing"] .wave-edit-overlay{position:absolute;z-index:10;pointer-events:none;overflow:visible}
+body[data-studio-mode="mixing"] .wave-edit-overlay .trim-handle{position:absolute;top:0;bottom:0;width:13px;transform:translateX(-50%);pointer-events:auto;touch-action:none;cursor:ew-resize;background:linear-gradient(90deg,#ffe38a99,#ffbf3b);border:1px solid #fff1b0;box-shadow:0 0 8px #ffca4a99;border-radius:4px}
+body[data-studio-mode="mixing"] .wave-edit-overlay .trim-handle:after{content:"";position:absolute;left:5px;top:0;bottom:0;width:2px;background:#fff8d9;box-shadow:0 0 4px #fff}
+body[data-studio-mode="mixing"] .wave-edit-overlay .trim-start{left:0}
+body[data-studio-mode="mixing"] .wave-edit-overlay .trim-end{left:100%}
+body[data-studio-mode="mixing"] .starter-loaded-tracks .track.wave-dragging{outline:1px solid #ffc857;outline-offset:2px}

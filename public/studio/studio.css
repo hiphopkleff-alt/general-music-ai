@@ -605,3 +605,14 @@ body[data-studio-mode="mixing"] .arrangement-clip-name{display:block;max-width:1
 body[data-studio-mode="mixing"] .arrangement-clip small{font-size:7px;color:#c6f4ff;white-space:nowrap}
 body[data-studio-mode="mixing"] .starter-loaded-tracks .track.arrangement-selected{outline:2px solid #ffc857;outline-offset:2px}
 @media(max-width:650px){body[data-studio-mode="mixing"] .arrangement-lane{margin-left:0;min-height:44px}body[data-studio-mode="mixing"] .arrangement-clip{padding:2px 4px}}
+
+/* Clip volume automation */
+.automation-help{font-size:.82rem;line-height:1.5;color:#a9bfd5;margin:8px 0 12px}
+.automation-points{display:grid;gap:8px;margin-top:10px}
+.automation-point{display:grid;grid-template-columns:minmax(72px,.7fr) minmax(130px,1.4fr) 34px;gap:9px;align-items:center;padding:9px;border:1px solid rgba(56,216,255,.2);border-radius:10px;background:rgba(5,18,34,.72)}
+.automation-point label{display:grid;gap:5px;font-size:.65rem;letter-spacing:.08em;color:#9fc1d9}
+.automation-point input[type=number]{width:100%;min-width:0;padding:7px;border:1px solid #31516c;border-radius:6px;background:#071426;color:#fff}
+.automation-point input[type=range]{width:100%;accent-color:#38d8ff}
+.automation-point output{font-size:.72rem;color:#65ffc0}
+.automation-point button{border:1px solid rgba(255,100,100,.4);border-radius:7px;background:#351d29;color:#ffb2b2;font-size:1.1rem}
+@media(max-width:600px){.automation-point{grid-template-columns:1fr 1.4fr 30px;gap:6px;padding:7px}}

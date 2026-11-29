@@ -156,12 +156,59 @@
  $("playBtn").addEventListener("click",play);$("pauseBtn").addEventListener("click",pause);$("stopBtn").addEventListener("click",stop);
  seek.addEventListener("input",()=>{pausedAt=duration*Number(seek.value)/1000;updateTransport();if(playing)play()});
 
- let micStream=null,mediaRecorder=null,recordedChunks=[];
- async function toggleRecording(){const button=$("recordBtn"),label=$("recordStatus");if(!button)return;if(mediaRecorder&&mediaRecorder.state==="recording"){button.disabled=true;button.textContent="SAVING…";mediaRecorder.stop();return}if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){alert("Microphone recording is not supported in this browser. Please use a recent Chrome browser.");return}try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});recordedChunks=[];const mime=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(type=>MediaRecorder.isTypeSupported(type));mediaRecorder=new MediaRecorder(micStream,mime?{mimeType:mime}:undefined);mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data)};mediaRecorder.onerror=e=>{console.error("Microphone recording failed",e);alert("Recording failed. Please check microphone permission and try again.")};mediaRecorder.onstop=async()=>{try{const type=mediaRecorder.mimeType||"audio/webm",blob=new Blob(recordedChunks,{type});if(blob.size){const ext=type.includes("ogg")?"ogg":"webm",file=new File([blob],"Recording-"+new Date().toISOString().replace(/[:.]/g,"-")+"."+ext,{type});await importFiles([file]);status("RECORDING ADDED TO MIXER · "+file.name)}else{alert("No audio was captured. Please try recording again.")}}catch(err){alert("Could not add recording: "+err.message)}finally{micStream?.getTracks().forEach(t=>t.stop());micStream=null;recordedChunks=[];button.disabled=false;button.textContent="● RECORD";if(label)label.textContent="MIC READY"}};mediaRecorder.start(250);button.textContent="■ STOP RECORDING";if(label)label.textContent="RECORDING · MICROPHONE ACTIVE";status("RECORDING IN PROGRESS")}catch(err){micStream?.getTracks().forEach(t=>t.stop());micStream=null;alert("Microphone access was not granted: "+err.message)}}
+ let micStream=null,mediaRecorder=null,recordedChunks=[],recordingChannelId=null,recordingButton=null;
+ async function toggleRecording(targetChannelId=null,targetButton=null){
+  const globalButton=$("recordBtn"),label=$("recordStatus");
+  if(mediaRecorder&&mediaRecorder.state==="recording"){
+   const activeButton=recordingButton||globalButton;
+   if(activeButton){activeButton.disabled=true;activeButton.textContent="SAVING…"}
+   if(globalButton&&globalButton!==activeButton){globalButton.disabled=true;globalButton.textContent="SAVING…"}
+   mediaRecorder.stop();return;
+  }
+  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){alert("Microphone recording is not supported in this browser. Please use a recent Chrome browser.");return}
+  const button=targetButton||globalButton;
+  try{
+   micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+   recordingChannelId=targetChannelId;recordingButton=button;recordedChunks=[];
+   const mime=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(type=>MediaRecorder.isTypeSupported(type));
+   mediaRecorder=new MediaRecorder(micStream,mime?{mimeType:mime}:undefined);
+   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data)};
+   mediaRecorder.onerror=e=>{console.error("Microphone recording failed",e);alert("Recording failed. Please check microphone permission and try again.")};
+   mediaRecorder.onstop=async()=>{
+    const destinationChannelId=recordingChannelId;
+    try{
+     const type=mediaRecorder.mimeType||"audio/webm",blob=new Blob(recordedChunks,{type});
+     if(blob.size){
+      const ext=type.includes("ogg")?"ogg":"webm",file=new File([blob],"Recording-"+new Date().toISOString().replace(/[:.]/g,"-")+"."+ext,{type});
+      await importFiles([file],destinationChannelId);
+      status(destinationChannelId?"CHANNEL RECORDING ADDED":"RECORDING ADDED TO MIXER");
+     }else{alert("No audio was captured. Please try recording again.")}
+    }catch(err){alert("Could not add recording: "+err.message)}
+    finally{
+     micStream?.getTracks().forEach(t=>t.stop());micStream=null;recordedChunks=[];
+     if(globalButton){globalButton.disabled=false;globalButton.textContent="● RECORD"}
+     if(recordingButton){recordingButton.disabled=false;recordingButton.textContent="● REC"}
+     if(label)label.textContent="MIC READY";
+     recordingChannelId=null;recordingButton=null;
+    }
+   };
+   mediaRecorder.start(250);
+   if(button)button.textContent=targetChannelId?"■ STOP":"■ STOP RECORDING";
+   if(globalButton&&globalButton!==button)globalButton.textContent="■ STOP RECORDING";
+   if(label)label.textContent=targetChannelId?"RECORDING · CHANNEL "+(Number(targetChannelId.replace("starter-",""))||""):"RECORDING · MICROPHONE ACTIVE";
+   status(targetChannelId?"RECORDING INTO SELECTED CHANNEL":"RECORDING IN PROGRESS");
+  }catch(err){
+   micStream?.getTracks().forEach(t=>t.stop());micStream=null;recordingChannelId=null;recordingButton=null;
+   if(button){button.disabled=false;button.textContent=targetChannelId?"● REC":"● RECORD"}
+   if(globalButton){globalButton.disabled=false;globalButton.textContent="● RECORD"}
+   alert("Microphone access was not granted: "+err.message);
+  }
+ }
   $("importBtn").addEventListener("click",()=>input.click());$("recordBtn")?.addEventListener("click",toggleRecording);$("emptyImport")?.addEventListener("click",()=>input.click());input.addEventListener("change",()=>{importFiles([...input.files],pendingChannelId);pendingChannelId=null;input.value=""});
   // Expandable channel workflow: every selected or dropped audio file becomes its own track.
   const starterNames=["LEAD VOCAL","BACKING VOCALS","ADLIBS","HARMONIES","DRUMS","BASS","KEYS / PIANO","INSTRUMENTS"];
-  function addStarterChannel(name){if(!starterChannels)return;const n=starterChannels.children.length+1;const row=document.createElement("div");row.className="starter-channel";row.dataset.channelId="starter-"+n;row.innerHTML='<div class="starter-channel-info"><span class="starter-channel-number"></span><div class="starter-channel-label"><strong></strong><small>READY · NO AUDIO LOADED</small></div><div class="starter-channel-actions"><button type="button" data-empty-import>＋ LOAD AUDIO</button><button type="button" data-channel-action="mute" disabled>MUTE</button><button type="button" data-channel-action="solo" disabled>SOLO</button><button type="button" data-channel-action="remove" disabled>REMOVE</button></div></div><div class="starter-timeline"></div><div class="starter-loaded-tracks"></div>';row.querySelector(".starter-channel-number").textContent=String(n).padStart(2,"0");row.querySelector("strong").textContent=name||("AUDIO CHANNEL "+n);row.querySelector("[data-empty-import]").addEventListener("click",()=>{pendingChannelId=row.dataset.channelId;input.click()});
+  function addStarterChannel(name){if(!starterChannels)return;const n=starterChannels.children.length+1;const row=document.createElement("div");row.className="starter-channel";row.dataset.channelId="starter-"+n;row.innerHTML='<div class="starter-channel-info"><span class="starter-channel-number"></span><div class="starter-channel-label"><strong></strong><small>READY · NO AUDIO LOADED</small></div><div class="starter-channel-actions"><button type="button" data-empty-import>＋ LOAD AUDIO</button><button type="button" data-channel-record>● REC</button><button type="button" data-channel-action="mute" disabled>MUTE</button><button type="button" data-channel-action="solo" disabled>SOLO</button><button type="button" data-channel-action="remove" disabled>REMOVE</button></div></div><div class="starter-timeline"></div><div class="starter-loaded-tracks"></div>';row.querySelector(".starter-channel-number").textContent=String(n).padStart(2,"0");row.querySelector("strong").textContent=name||("AUDIO CHANNEL "+n);row.querySelector("[data-empty-import]").addEventListener("click",()=>{pendingChannelId=row.dataset.channelId;input.click()});
+  row.querySelector("[data-channel-record]").addEventListener("click",event=>toggleRecording(row.dataset.channelId,event.currentTarget));
   row.querySelectorAll("[data-channel-action]").forEach(button=>button.addEventListener("click",()=>{
    const action=button.dataset.channelAction,items=tracks.filter(t=>t.channelId===row.dataset.channelId);
    if(!items.length)return;

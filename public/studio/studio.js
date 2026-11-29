@@ -187,7 +187,7 @@
     finally{
      micStream?.getTracks().forEach(t=>t.stop());micStream=null;recordedChunks=[];
      if(globalButton){globalButton.disabled=false;globalButton.textContent="● RECORD"}
-     if(recordingButton){recordingButton.disabled=false;recordingButton.textContent="● REC"}
+     if(recordingButton&&recordingButton!==globalButton){recordingButton.disabled=false;recordingButton.textContent="● REC"}
      if(label)label.textContent="MIC READY";
      recordingChannelId=null;recordingButton=null;
     }

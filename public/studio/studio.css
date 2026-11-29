@@ -841,3 +841,16 @@ body[data-studio-mode="mixing"] .bus-category-choice select,body[data-studio-mod
 body[data-studio-mode="mixing"] .bus-destination-note{display:block;color:#65ffc0;font-size:7px;margin-top:4px}
 @media(max-width:900px){body[data-studio-mode="mixing"] .bus-mixer-layout{grid-template-columns:60px minmax(480px,1fr) 220px;overflow-x:auto}body[data-studio-mode="mixing"] .bus-master-column{grid-column:1;grid-row:1}body[data-studio-mode="mixing"] .bus-strip-column{grid-column:2;grid-row:1}body[data-studio-mode="mixing"] .bus-channel-rack{grid-column:3;grid-row:1;position:relative;top:auto;max-height:none}}
 @media(max-width:560px){body[data-studio-mode="mixing"] .bus-mixer-layout{grid-template-columns:55px minmax(480px,1fr) 205px;overflow-x:auto}body[data-studio-mode="mixing"] .bus-strip-grid{grid-template-columns:repeat(10,minmax(45px,1fr));min-width:480px}body[data-studio-mode="mixing"] .bus-channel-rack{min-width:205px}}
+
+/* Independent per-bus selectors and a single selection-following Channel Rack. */
+body[data-studio-mode="mixing"] .bus-mixer-layout{grid-template-columns:70px minmax(480px,1fr) minmax(220px,270px);align-items:start;gap:10px}
+body[data-studio-mode="mixing"] .bus-master-column{grid-column:1}
+body[data-studio-mode="mixing"] .bus-strip-column{grid-column:2}
+body[data-studio-mode="mixing"] .bus-channel-rack{grid-column:3;grid-row:1;position:sticky;top:8px;max-height:78vh;overflow:auto}
+body[data-studio-mode="mixing"] .compact-bus.selected-bus{outline:2px solid #38d8ff;box-shadow:0 0 14px #258cff55}
+body[data-studio-mode="mixing"] .compact-bus .group-bus-toggle{width:100%;cursor:pointer}
+body[data-studio-mode="mixing"] .compact-bus .bus-category-choice,body[data-studio-mode="mixing"] .compact-bus .bus-output-choice{display:grid;gap:3px;margin:5px 0;color:#9ec4d6;font-size:8px;font-weight:800}
+body[data-studio-mode="mixing"] .compact-bus .bus-category-choice select,body[data-studio-mode="mixing"] .compact-bus .bus-output-choice select{width:100%;min-width:0;background:#071426;color:#eaffff;border:1px solid #31566b;border-radius:5px;padding:5px 3px;font-size:8px}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-rack-head p{font-size:11px;line-height:1.4;color:#9ec4d6}
+body[data-studio-mode="mixing"] .bus-channel-rack .bus-rack-head h3{color:#65ffc0}
+@media(max-width:900px){body[data-studio-mode="mixing"] .bus-mixer-layout{grid-template-columns:55px minmax(480px,1fr) 210px;overflow-x:auto}body[data-studio-mode="mixing"] .bus-channel-rack{position:relative;top:auto;max-height:none}}

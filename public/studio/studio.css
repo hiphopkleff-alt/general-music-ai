@@ -1075,7 +1075,6 @@ body[data-studio-mode="mixing"] .studio-foldout-trigger{
   border-radius:10px!important;
   box-shadow:none!important;
 }
-body[data-studio-mode="mixing"] #mixerChannelsBody,
 body[data-studio-mode="mixing"] .group-bus-section,
 body[data-studio-mode="mixing"] #groupBusMixer{
   display:block!important;

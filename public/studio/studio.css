@@ -1745,3 +1745,34 @@ body[data-studio-mode="mixing"] #audioChannelsBody .right-area .segment{
 body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{
   grid-template-columns:120px minmax(0,1fr)!important;
 }
+
+
+/* Compact left channel controls to 80px and scale their labels to fit cleanly. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{
+  grid-template-columns:80px minmax(0,1fr)!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info{
+  padding-left:3px!important;padding-right:3px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-number{
+  font-size:7px!important;padding:0 2px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-label strong,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info strong{
+  font-size:8px!important;line-height:11px!important;letter-spacing:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions{
+  gap:1px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions button{
+  padding:1px 2px!important;font-size:7px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{
+  padding-left:3px!important;padding-right:3px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing label{
+  gap:2px!important;font-size:7px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing select{
+  font-size:7px!important;padding-left:1px!important;padding-right:1px!important;
+}

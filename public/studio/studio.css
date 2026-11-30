@@ -1138,3 +1138,50 @@ body[data-studio-mode="mixing"] .bus-channel-rack{
   body[data-studio-mode="mixing"] #mixerChannelsBody{padding:0!important}
   body[data-studio-mode="mixing"] #groupBusMixer{padding:8px 2px 18px!important}
 }
+
+
+/* 50-channel mixer: fixed Master left, scrollable channel bank centre, fixed Channel Rack right. */
+body[data-studio-mode="mixing"] .studio-foldout-body .group-bus-section,
+body[data-studio-mode="mixing"] #groupBusMixer{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+body[data-studio-mode="mixing"] .bus-mixer-layout{
+  display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
+  gap:5px!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+body[data-studio-mode="mixing"] .bus-master-column{
+  order:1!important;position:relative!important;top:auto!important;
+  flex:0 0 78px!important;width:78px!important;min-width:78px!important;max-width:78px!important;
+}
+body[data-studio-mode="mixing"] .bus-strip-column{
+  order:2!important;position:relative!important;top:auto!important;
+  flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;
+  height:430px!important;min-height:430px!important;max-height:430px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important;
+  touch-action:pan-x pan-y!important;scrollbar-width:thin;scrollbar-color:#35ffad #10263a;
+  box-sizing:border-box!important;
+}
+body[data-studio-mode="mixing"] .bus-strip-grid{
+  display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
+  gap:5px!important;width:max-content!important;min-width:max-content!important;
+  height:430px!important;overflow:visible!important;
+}
+body[data-studio-mode="mixing"] .bus-strip-grid .compact-bus{
+  flex:0 0 78px!important;width:78px!important;min-width:78px!important;max-width:78px!important;
+  height:430px!important;min-height:430px!important;max-height:430px!important;
+}
+body[data-studio-mode="mixing"] .bus-channel-rack{
+  order:3!important;position:relative!important;top:auto!important;
+  flex:0 0 78px!important;width:78px!important;min-width:78px!important;max-width:78px!important;
+  height:430px!important;min-height:430px!important;max-height:430px!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+@media(max-width:900px){
+ body[data-studio-mode="mixing"] .bus-mixer-layout{display:flex!important;flex-flow:row nowrap!important;width:100%!important;min-width:0!important;overflow:hidden!important}
+ body[data-studio-mode="mixing"] .bus-master-column{order:1!important;flex:0 0 68px!important;width:68px!important;min-width:68px!important;max-width:68px!important}
+ body[data-studio-mode="mixing"] .bus-strip-column{order:2!important;flex:1 1 0!important;width:0!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important}
+ body[data-studio-mode="mixing"] .bus-channel-rack{order:3!important;flex:0 0 68px!important;width:68px!important;min-width:68px!important;max-width:68px!important}
+}

@@ -1717,3 +1717,22 @@ body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel button{f
 @media(max-width:800px){
  body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{width:900px!important;min-width:900px!important}
 }
+
+
+/* Keep the channel routing control in the left 220px column beneath channel actions. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{
+ grid-template-columns:220px 680px!important;grid-template-rows:112px 38px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info{
+ grid-column:1!important;grid-row:1!important;height:112px!important;
+ grid-template-rows:30px 30px 52px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions{
+ grid-column:1!important;grid-row:3!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{
+ grid-column:1!important;grid-row:2!important;height:38px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area{
+ grid-column:2!important;grid-row:1 / span 2!important;height:150px!important;
+}

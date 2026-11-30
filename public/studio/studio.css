@@ -1736,3 +1736,36 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{
 body[data-studio-mode="mixing"] #audioChannelsBody .right-area{
  grid-column:2!important;grid-row:1 / span 2!important;height:150px!important;
 }
+
+/* Audio-channel layout refinement: preserve the lane, with one divider only. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel::after{
+ content:none!important;display:none!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info{
+ border-right:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area{
+ border:0!important;
+ background:transparent!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .upper{
+ background:transparent!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .long-line{
+ height:1px!important;
+ background:#28566a!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .down-row{
+ background:transparent!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .segment{
+ border:0!important;
+ background:transparent!important;
+ color:#b9d2e8!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .segment+.segment{
+ border-left:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .segment[aria-expanded="true"]{
+ color:#38d8ff!important;
+}

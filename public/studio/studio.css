@@ -1776,3 +1776,20 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing labe
 body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing select{
   font-size:7px!important;padding-left:1px!important;padding-right:1px!important;
 }
+
+
+/* User-requested compact channel controls: channel label 5px, IMPORT 20px, OUTPUT select 50px. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-label strong,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info strong{
+  font-size:5px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions [data-empty-import]{
+  box-sizing:border-box!important;
+  width:20px!important;min-width:20px!important;max-width:20px!important;
+  flex:0 0 20px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing select{
+  box-sizing:border-box!important;
+  width:50px!important;min-width:50px!important;max-width:50px!important;
+  flex:0 0 50px!important;
+}

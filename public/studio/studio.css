@@ -1715,3 +1715,27 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing sele
   width:100%!important;min-width:0!important;max-width:none!important;
   height:13px!important;margin:0!important;align-self:center!important;
 }
+
+
+/* Compact the channel-control band without changing control sizes or clipping the waveform. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{
+  grid-template-rows:32px 16px!important;
+  height:54px!important;min-height:54px!important;max-height:54px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info{
+  height:32px!important;min-height:32px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{
+  height:16px!important;min-height:16px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area{
+  height:48px!important;min-height:48px!important;
+  grid-template-rows:28px 2px 18px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .upper{
+  height:28px!important;min-height:28px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .down-row,
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .segment{
+  height:18px!important;min-height:18px!important;
+}

@@ -1628,3 +1628,28 @@ body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel[hidden]{
  .channel-tools-head{font-size:9px}
 }
 
+/* Extra-small channel tools card: deliberately reduce the whole card footprint. */
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel{
+ width:min(360px,calc(100vw - 24px))!important;
+ max-height:280px!important;
+ padding:5px 6px!important;
+ grid-template-columns:1fr!important;
+ gap:4px!important;
+ border-radius:5px!important;
+ box-shadow:0 5px 14px #0008!important;
+}
+.channel-tools-head{font-size:8px!important;margin-bottom:0!important}
+.channel-tools-panel section{padding:4px!important;gap:3px!important}
+.channel-tools-panel section>b{font-size:7px!important}
+.channel-tools-panel label{font-size:7px!important;gap:1px 4px!important}
+.channel-tools-panel label input{height:9px!important}
+.channel-tools-panel label output,.channel-analysis-result,.channel-tools-panel section small{font-size:7px!important}
+.channel-tools-panel select{padding:2px!important;font-size:7px!important}
+.channel-tools-panel [data-channel-analyze],.channel-tools-panel [data-channel-normalize]{min-height:18px!important;font-size:7px!important;padding:2px 5px!important}
+@media(max-width:620px){
+ body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel{
+  width:min(310px,calc(100vw - 20px))!important;
+  max-height:240px!important;
+  padding:4px!important;
+ }
+}

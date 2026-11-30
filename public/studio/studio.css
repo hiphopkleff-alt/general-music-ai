@@ -1605,3 +1605,23 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel::after{
  background:#28566a!important;pointer-events:none!important;z-index:5!important;
 }
 
+
+
+/* Per-channel cleanup panel: floating overlay keeps the established 900x120 lane geometry intact. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{position:relative!important;overflow:visible!important;z-index:1}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel:has(.channel-tools-panel:not([hidden])){z-index:30}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{position:relative!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-trigger,
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel button{background:#103b3b!important;color:#baffdf!important;border:1px solid #35ffad!important;border-radius:5px!important;padding:4px 7px!important;font-size:9px!important;font-weight:800!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel{position:absolute!important;left:0!important;top:calc(100% + 3px)!important;width:min(390px,calc(100vw - 32px))!important;max-height:min(72vh,620px)!important;overflow:auto!important;z-index:1000!important;box-sizing:border-box!important;padding:12px!important;border:1px solid #35ffad!important;border-radius:10px!important;background:linear-gradient(155deg,#0b2634,#071522)!important;box-shadow:0 14px 35px #000b!important;color:#e8f5f7!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel[hidden]{display:none!important}
+.channel-tools-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#7dffd0;font-size:12px;letter-spacing:.7px}
+.channel-tools-panel section{display:grid;gap:7px;padding:9px 0;border-top:1px solid #28566a}
+.channel-tools-panel section>b{font-size:10px;color:#38d8ff;letter-spacing:.8px}
+.channel-tools-panel label{display:grid;grid-template-columns:1fr auto;gap:3px 8px;font-size:11px;color:#d6eaf0}
+.channel-tools-panel label input{grid-column:1/-1;width:100%;accent-color:#35ffad}
+.channel-tools-panel label output{color:#7dffd0}
+.channel-tools-panel select{background:#0b2634;color:#e8f5f7;border:1px solid #28566a;border-radius:5px;padding:6px}
+.channel-tools-panel [data-channel-analyze],.channel-tools-panel [data-channel-normalize]{min-height:32px}
+.channel-analysis-result,.channel-tools-panel section small{font-size:10px;line-height:1.5;color:#a9c8d4;overflow-wrap:anywhere}
+

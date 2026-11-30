@@ -1739,3 +1739,9 @@ body[data-studio-mode="mixing"] #audioChannelsBody .right-area .down-row,
 body[data-studio-mode="mixing"] #audioChannelsBody .right-area .segment{
   height:18px!important;min-height:18px!important;
 }
+
+
+/* Set only the left channel-control panel to 120px; keep the overall channel width unchanged. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{
+  grid-template-columns:120px minmax(0,1fr)!important;
+}

@@ -1568,3 +1568,30 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-loaded-tracks .track
  body[data-studio-mode="mixing"] #audioChannelsBody .starter-channels{overflow-x:auto!important;}
 }
 
+/* Audio channel surface uses the same dark mixer background; preserve 900x120 geometry. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{
+ background:linear-gradient(155deg,#0b2634,#071522)!important;
+ border-color:#28566a!important;color:#e8f5f7!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-number,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-label,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{
+ background:transparent!important;color:#e8f5f7!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-label strong{
+ color:#e8f5f7!important;outline:none!important;cursor:text!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-label strong:focus{
+ outline:1px dashed #35ffad!important;outline-offset:2px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing label{color:#e8f5f7!important;}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing select{
+ background:#0b2634!important;color:#e8f5f7!important;border-color:#28566a!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions button{
+ background:#0b2634!important;color:#e8f5f7!important;border-color:#35ffad!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-timeline{
+ background:linear-gradient(155deg,#0b2634,#071522)!important;border-left-color:#28566a!important;
+}
+

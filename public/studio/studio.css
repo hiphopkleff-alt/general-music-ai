@@ -1595,3 +1595,13 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-timeline{
  background:linear-gradient(155deg,#0b2634,#071522)!important;border-left-color:#28566a!important;
 }
 
+/* Subtle separator directly beneath the waveform lane, aligned to the same channel layer. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{
+ position:relative!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel::after{
+ content:""!important;position:absolute!important;
+ left:220px!important;right:0!important;bottom:0!important;height:1px!important;
+ background:#28566a!important;pointer-events:none!important;z-index:5!important;
+}
+

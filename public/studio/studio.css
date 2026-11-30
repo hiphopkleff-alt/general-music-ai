@@ -1793,3 +1793,34 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing sele
   width:50px!important;min-width:50px!important;max-width:50px!important;
   flex:0 0 50px!important;
 }
+
+
+/* Exact 13px channel-control boxes requested. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions button{
+  box-sizing:border-box!important;
+  width:13px!important;min-width:13px!important;max-width:13px!important;
+  height:13px!important;min-height:13px!important;max-height:13px!important;
+  flex:0 0 13px!important;
+  padding:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions button:not([data-empty-import]){
+  font-size:7px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions button:first-child:not([data-empty-import]){
+  font-size:5px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions [data-empty-import]{
+  box-sizing:border-box!important;
+  width:22px!important;min-width:22px!important;max-width:22px!important;
+  height:13px!important;min-height:13px!important;max-height:13px!important;
+  flex:0 0 22px!important;padding:0!important;
+  font-size:5px!important;line-height:11px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing select{
+  box-sizing:border-box!important;
+  width:22px!important;min-width:22px!important;max-width:22px!important;
+  height:13px!important;min-height:13px!important;max-height:13px!important;
+  flex:0 0 22px!important;padding:0 1px!important;
+}

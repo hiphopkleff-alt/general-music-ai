@@ -1354,3 +1354,18 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-loaded-tracks .plugi
  body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions{gap:3px!important}
  body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions button{min-height:21px!important;height:21px!important;padding:2px 5px!important}
 }
+
+
+/* Remove the blue inner timeline panel from Audio Channels only. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-timeline{
+ background:transparent!important;
+ background-image:none!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-timeline.has-audio{
+ background:transparent!important;
+ background-image:none!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+}

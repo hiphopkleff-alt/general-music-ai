@@ -1369,3 +1369,9 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-timeline.has-audio{
  border-color:transparent!important;
  box-shadow:none!important;
 }
+
+/* Tighten only the gap between each Audio Channel name and its LOAD/REC controls. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info{gap:1px!important;}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-label{margin:0!important;padding:0!important;line-height:1!important;}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-label strong{margin:0!important;padding:0!important;line-height:1.05!important;}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions{margin-top:-2px!important;}

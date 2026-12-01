@@ -2497,3 +2497,18 @@ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-clea
 body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="normalize"] [data-normalize-result][hidden]{
   display:none!important;
 }
+
+
+/* Live recording waveform: keep the complete waveform centred above the fixed divider. */
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .starter-timeline.is-recording{
+ height:28px!important;min-height:28px!important;max-height:28px!important;
+ inset:0 0 auto 0!important;overflow-x:auto!important;overflow-y:hidden!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .starter-timeline.is-recording .live-recording-wave{
+ height:100%!important;min-height:0!important;max-height:100%!important;
+ overflow:hidden!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .starter-timeline.is-recording .live-recording-wave canvas{
+ height:28px!important;min-height:28px!important;max-height:28px!important;
+ vertical-align:middle!important;
+}

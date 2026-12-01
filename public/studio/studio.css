@@ -2588,3 +2588,32 @@ body[data-studio-mode="mixing"] #audioChannelsBody .right-area .down-row,
 body[data-studio-mode="mixing"] #audioChannelsBody .right-area .segment{
  border-bottom:0!important;
 }
+
+
+/* Keep imported audio waveforms fully inside the upper channel lane, above the divider. */
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .starter-loaded-tracks .track{
+ display:block!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ height:34px!important;
+ min-height:34px!important;
+ max-height:34px!important;
+ margin:0!important;
+ padding:0!important;
+ gap:0!important;
+ overflow:hidden!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .starter-loaded-tracks .track .track-name{
+ display:none!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .starter-loaded-tracks .track canvas{
+ display:block!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ height:28px!important;
+ min-height:28px!important;
+ max-height:28px!important;
+ margin:3px 0!important;
+ padding:0!important;
+ vertical-align:top!important;
+}

@@ -1857,6 +1857,25 @@ body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel input[ty
  height:4px!important;min-height:4px!important;max-height:4px!important;
  padding:0!important;margin:0!important;appearance:none!important;-webkit-appearance:none!important;
 }
+/* Smaller slider thumb and percentage readout for clearer compact controls. */
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel input[type="range"]::-webkit-slider-runnable-track{
+ height:2px!important;border-radius:2px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel input[type="range"]::-webkit-slider-thumb{
+ -webkit-appearance:none!important;appearance:none!important;
+ width:5px!important;height:5px!important;margin-top:-1.5px!important;
+ border-radius:50%!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel input[type="range"]::-moz-range-track{
+ height:2px!important;border-radius:2px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel input[type="range"]::-moz-range-thumb{
+ width:5px!important;height:5px!important;border:0!important;border-radius:50%!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel output[data-tool-value]{
+ display:inline-block!important;font-size:4px!important;line-height:1!important;
+ min-width:15px!important;width:auto!important;padding:0!important;margin:0 1px!important;
+}
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel button{
  font-size:5px!important;line-height:1!important;
  min-height:12px!important;padding:1px 3px!important;

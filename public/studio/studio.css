@@ -2490,3 +2490,10 @@ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-clea
   margin:1px 0 1px 9px!important;
   padding:0!important;
 }
+
+
+/* Keep Analyze and Normalize result text hidden until their action is run. */
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="analyze"] .channel-analysis-result[hidden],
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="normalize"] [data-normalize-result][hidden]{
+  display:none!important;
+}

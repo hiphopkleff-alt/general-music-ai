@@ -1868,3 +1868,43 @@ body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel button{
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel .channel-tools-head{display:flex!important;align-items:flex-start!important;justify-content:flex-end!important;position:absolute!important;top:1px!important;right:1px!important;left:auto!important;width:auto!important;height:12px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;z-index:5!important;}
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel .channel-tools-head [data-tools-close]{position:static!important;display:flex!important;align-items:center!important;justify-content:center!important;width:10px!important;height:10px!important;min-height:10px!important;padding:0!important;margin:0!important;font-size:9px!important;line-height:9px!important;}
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel .channel-tools-head strong{display:none!important;}
+
+
+/* Voice cleanup controls: compact table/grid with every processor visible together. */
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel.voice-cleanup-open{
+ width:430px!important;min-width:430px!important;max-width:430px!important;
+ height:190px!important;min-height:190px!important;max-height:190px!important;
+ overflow:visible!important;padding:8px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-grid>b{
+ display:block!important;font-size:10px!important;font-weight:800!important;
+ letter-spacing:.35px!important;margin:0 0 7px!important;padding:0 0 5px!important;
+ border-bottom:1px solid #07965f!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-controls{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:6px!important;align-items:stretch!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-controls>label{
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+ min-width:0!important;margin:0!important;padding:5px!important;gap:4px!important;
+ border:1px solid #b6dfce!important;border-radius:3px!important;background:#f3fbf7!important;
+ color:#075b3d!important;font-size:8px!important;line-height:1.15!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-control{
+ display:flex!important;align-items:center!important;gap:4px!important;width:100%!important;min-width:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-control input[type="range"]{
+ flex:1 1 auto!important;width:100%!important;min-width:0!important;max-width:none!important;
+ height:6px!important;min-height:6px!important;max-height:6px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-control output{
+ flex:0 0 auto!important;min-width:23px!important;text-align:right!important;
+ font-size:8px!important;font-weight:700!important;color:#075b3d!important;
+}
+@media(max-width:460px){
+ body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel.voice-cleanup-open{
+  width:calc(100vw - 24px)!important;min-width:0!important;max-width:430px!important;
+ }
+ body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}

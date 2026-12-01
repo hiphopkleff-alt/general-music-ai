@@ -1979,3 +1979,39 @@ body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-control output
  }
  body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-controls>label{width:100%!important;}
 }
+
+/* Voice cleanup inline labels and compact draggable thumbs */
+body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-controls>label{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:flex-start!important;gap:3px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-controls>label>span{
+ flex:0 0 38px!important;width:38px!important;max-width:38px!important;
+ min-width:0!important;white-space:nowrap!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-control{
+ flex:1 1 auto!important;width:auto!important;min-width:0!important;
+ gap:2px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-control input[type="range"]{
+ appearance:none!important;-webkit-appearance:none!important;
+ flex:1 1 auto!important;min-width:0!important;width:1px!important;
+ height:1px!important;min-height:1px!important;max-height:1px!important;
+ background:#159b68!important;border:0!important;border-radius:2px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-control input[type="range"]::-webkit-slider-runnable-track{
+ height:1px!important;background:#159b68!important;border:0!important;border-radius:2px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-control input[type="range"]::-webkit-slider-thumb{
+ appearance:none!important;-webkit-appearance:none!important;
+ width:4px!important;height:4px!important;margin-top:-1.5px!important;
+ border:0!important;border-radius:50%!important;background:#075b3d!important;
+ box-shadow:0 0 0 1px #f3fbf7!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-control input[type="range"]::-moz-range-track{
+ height:1px!important;background:#159b68!important;border:0!important;border-radius:2px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-control input[type="range"]::-moz-range-thumb{
+ width:4px!important;height:4px!important;border:0!important;
+ border-radius:50%!important;background:#075b3d!important;
+}

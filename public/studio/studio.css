@@ -1826,24 +1826,15 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing sele
 }
 
 
-/* Audio-tool popup: 200px wide and 150px high. */
-@supports selector(.starter-channel:has(.channel-tools-panel:not([hidden]))){
- body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel:has(.channel-tools-panel:not([hidden])){
-  height:232px!important;min-height:232px!important;max-height:232px!important;
- }
- body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel:has(.channel-tools-panel:not([hidden])) .right-area{
-  height:226px!important;min-height:226px!important;max-height:226px!important;
-  grid-template-rows:minmax(0,1fr) 2px 18px!important;
- }
- body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel:has(.channel-tools-panel:not([hidden])) .channel-tools-panel{
-  top:2px!important;left:2px!important;right:auto!important;
-  width:200px!important;min-width:200px!important;max-width:200px!important;
-  height:150px!important;min-height:150px!important;max-height:150px!important;
-  box-sizing:border-box!important;bottom:auto!important;
-  padding:3px 4px!important;border:1px solid #00965e!important;
-  border-radius:3px!important;box-shadow:0 1px 4px #0002!important;
-  overflow:auto!important;
- }
+/* Audio-tool popups overlay the channel without resizing or moving it. */
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel{
+ position:absolute!important;top:2px!important;left:2px!important;right:auto!important;
+ width:360px!important;min-width:360px!important;max-width:360px!important;
+ height:150px!important;min-height:150px!important;max-height:150px!important;
+ box-sizing:border-box!important;bottom:auto!important;
+ padding:3px 4px!important;border:1px solid #00965e!important;
+ border-radius:3px!important;box-shadow:0 1px 4px #0002!important;
+ overflow:auto!important;z-index:30!important;
 }
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel section{
  padding:1px!important;margin:0!important;gap:1px!important;

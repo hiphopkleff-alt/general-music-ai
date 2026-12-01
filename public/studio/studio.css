@@ -2992,7 +2992,7 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channels{display:fle
 body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{
  position:relative!important;display:grid!important;grid-template-columns:calc(60px * var(--channel-fit-scale,1)) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:0!important;box-sizing:border-box!important;
  width:var(--channel-width,560px)!important;min-width:180px!important;max-width:1400px!important;height:var(--channel-height,60px)!important;min-height:40px!important;max-height:240px!important;
- flex:0 0 auto!important;padding:0!important;margin:0 0 7px!important;border:1px solid rgba(150,175,195,.42)!important;border-left:1px solid rgba(150,175,195,.42)!important;border-radius:2px!important;box-shadow:none!important;background:#f7f9fb!important;overflow:visible!important;isolation:isolate!important
+ flex:0 0 auto!important;padding:0!important;margin:0 0 7px!important;border:1px solid rgba(150,175,195,.42)!important;border-left:1px solid rgba(150,175,195,.42)!important;border-radius:2px!important;box-shadow:none!important;overflow:visible!important;isolation:isolate!important
 }
 body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-label,body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions,body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{transform:scale(var(--channel-fit-scale,1))!important;transform-origin:top left!important}
 body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-label{left:calc(3px * var(--channel-fit-scale,1))!important;top:calc(1px * var(--channel-fit-scale,1))!important}

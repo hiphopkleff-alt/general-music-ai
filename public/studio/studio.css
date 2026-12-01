@@ -2416,3 +2416,27 @@ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-o
  align-items:center!important;justify-content:flex-end!important;overflow:hidden!important;
  color:#102a35!important;font-size:4px!important;line-height:1!important;white-space:nowrap!important;
 }
+
+
+/* Keep Analyze and Normalize controls inside the floating popup border.
+   Deliberately scoped: Voice Cleanup layout is not changed. */
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="analyze"],
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="normalize"]{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  padding-right:18px!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="analyze"]>*,
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="normalize"]>*{
+  box-sizing:border-box!important;
+  max-width:100%!important;
+  min-width:0!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="analyze"] .channel-analysis-result,
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="normalize"] small{
+  overflow-wrap:anywhere!important;
+  white-space:normal!important;
+}

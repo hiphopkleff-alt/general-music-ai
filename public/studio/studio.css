@@ -2855,3 +2855,33 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing labe
   display:block!important;flex:0 0 19px!important;width:19px!important;min-width:19px!important;
   max-width:19px!important;height:11px!important;margin:0!important;padding:0!important;
 }
+
+
+/* Temporary row numbering only: 1, 2, 3, 4 inside the compact channel panel. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{
+  counter-reset: channel-panel-row;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{
+  counter-increment: channel-panel-row;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info::before{
+  content:"1";
+  position:absolute!important;left:1px!important;top:1px!important;
+  z-index:10!important;color:#0a4d2e!important;font:700 7px/1 Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions::before{
+  content:"2";
+  position:absolute!important;left:-8px!important;top:2px!important;
+  color:#0a4d2e!important;font:700 7px/1 Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-mix-row::before{
+  content:"3";
+  display:inline-block!important;flex:0 0 6px!important;width:6px!important;
+  color:#0a4d2e!important;font:700 7px/1 Arial,sans-serif!important;text-align:left!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan::before{
+  content:"4";
+  display:inline-block!important;flex:0 0 6px!important;width:6px!important;
+  color:#0a4d2e!important;font:700 7px/1 Arial,sans-serif!important;text-align:left!important;
+}

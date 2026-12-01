@@ -2015,3 +2015,43 @@ body[data-studio-mode="mixing"] #audioChannelsBody .voice-cleanup-control input[
  width:4px!important;height:4px!important;border:0!important;
  border-radius:50%!important;background:#075b3d!important;
 }
+
+
+/* Floating audio-tool overlay: portal exists only while a tool is open.
+   The original channel DOM and channel geometry remain in place. */
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating{
+ position:fixed!important;left:8px;top:8px;right:auto!important;bottom:auto!important;
+ z-index:2147483000!important;box-sizing:border-box!important;
+ width:360px!important;min-width:0!important;max-width:calc(100vw - 16px)!important;
+ height:150px!important;min-height:0!important;max-height:calc(100vh - 16px)!important;
+ overflow:auto!important;padding:6px!important;
+ background:#fff!important;color:#075b3d!important;
+ border:1px solid #00965e!important;border-radius:4px!important;
+ box-shadow:0 8px 28px rgba(0,0,0,.38)!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open{
+ width:430px!important;min-width:0!important;max-width:calc(100vw - 16px)!important;
+ height:190px!important;min-height:0!important;max-height:calc(100vh - 16px)!important;
+ overflow:auto!important;padding:8px!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating[hidden],
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating [hidden]{display:none!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section{padding:2px!important;margin:0!important;gap:3px!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section b{display:block!important;margin:0 0 5px!important;font-size:10px!important;line-height:1.2!important;color:#075b3d!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating label{display:block!important;gap:3px!important;margin:3px 0!important;font-size:9px!important;line-height:1.2!important;color:#075b3d!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating input,
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating select{font-size:10px!important;min-width:60px!important;max-width:100%!important;height:20px!important;min-height:20px!important;padding:1px 3px!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating input[type="range"]{display:inline-block!important;box-sizing:border-box!important;width:90px!important;min-width:90px!important;max-width:90px!important;height:6px!important;min-height:6px!important;padding:0!important;margin:0!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating button{font-size:9px!important;line-height:1.2!important;min-height:20px!important;padding:3px 6px!important;border-radius:3px!important;white-space:nowrap!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating .channel-tools-head{display:flex!important;align-items:flex-start!important;justify-content:flex-end!important;position:absolute!important;top:2px!important;right:2px!important;left:auto!important;width:auto!important;height:14px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;z-index:5!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating .channel-tools-head [data-tools-close]{display:flex!important;align-items:center!important;justify-content:center!important;width:14px!important;height:14px!important;min-height:14px!important;padding:0!important;margin:0!important;font-size:12px!important;line-height:12px!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating .channel-tools-head strong{display:none!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open .voice-cleanup-grid>b{display:block!important;font-size:10px!important;font-weight:800!important;letter-spacing:.35px!important;margin:0 0 7px!important;padding:0 0 5px!important;border-bottom:1px solid #07965f!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating .voice-cleanup-controls{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;align-items:stretch!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating .voice-cleanup-controls>label{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;margin:0!important;padding:5px!important;gap:4px!important;border:1px solid #b6dfce!important;border-radius:3px!important;background:#f3fbf7!important;color:#075b3d!important;font-size:8px!important;line-height:1.15!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating .voice-cleanup-control{display:flex!important;align-items:center!important;gap:4px!important;width:100%!important;min-width:0!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating .voice-cleanup-control input[type="range"]{flex:1 1 auto!important;width:100%!important;min-width:0!important;max-width:none!important;height:6px!important;min-height:6px!important;max-height:6px!important}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating .voice-cleanup-control output{flex:0 0 auto!important;min-width:23px!important;text-align:right!important;font-size:8px!important;font-weight:700!important;color:#075b3d!important}
+@media(max-width:460px){
+ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open .voice-cleanup-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}

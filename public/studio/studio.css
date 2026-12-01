@@ -2440,3 +2440,81 @@ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-to
   overflow-wrap:anywhere!important;
   white-space:normal!important;
 }
+
+
+/* Center Analyze and Normalize content within the popup; leave Cleanup untouched. */
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="analyze"],
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="normalize"]{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:12px 18px 2px 4px!important;
+  gap:2px!important;
+  overflow:hidden!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="analyze"] b,
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="normalize"] b{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:center!important;
+  font-size:9px!important;
+  line-height:10px!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="analyze"] button,
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="normalize"] button{
+  align-self:center!important;
+  min-height:15px!important;
+  height:15px!important;
+  margin:0 auto!important;
+  padding:1px 7px!important;
+  font-size:8px!important;
+  line-height:11px!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="analyze"] .channel-analysis-result,
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="normalize"] small{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:center!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  font-size:7px!important;
+  line-height:8px!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="normalize"] label{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:center!important;
+  font-size:8px!important;
+  line-height:12px!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating section[data-tool-section="normalize"] select{
+  width:auto!important;
+  min-width:68px!important;
+  max-width:90px!important;
+  height:15px!important;
+  min-height:15px!important;
+  margin:0!important;
+  padding:0 2px!important;
+  font-size:8px!important;
+  line-height:12px!important;
+}

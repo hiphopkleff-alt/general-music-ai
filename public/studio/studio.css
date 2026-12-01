@@ -2695,3 +2695,57 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing .sta
  body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing .starter-channel-volume{flex:0 0 auto!important;gap:3px!important}
  body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing .starter-channel-volume input{width:48px!important;max-width:48px!important}
 }
+
+
+/* Channel strip controls arranged in compact rows; existing button dimensions and typography remain unchanged. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:flex-start!important;gap:3px!important;height:32px!important;min-height:32px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-number{display:none!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-label{flex:0 0 auto!important;width:100%!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:flex-start!important;gap:2px!important;width:100%!important;height:13px!important;
+ padding:0!important;margin:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:flex-start!important;gap:3px!important;height:30px!important;min-height:30px!important;
+ padding:0 3px!important;overflow:visible!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-output-hidden{display:none!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-mix-row{
+ display:flex!important;flex-direction:row!important;align-items:center!important;gap:4px!important;
+ height:13px!important;min-height:13px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-volume{
+ display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:3px!important;
+ width:auto!important;color:#0a4d2e!important;font:400 7px/1 Arial,sans-serif!important;
+ white-space:nowrap!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-volume input{
+ width:48px!important;max-width:48px!important;height:13px!important;margin:0!important;padding:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-volume output{
+ min-width:20px!important;font:400 7px/1 Arial,sans-serif!important;text-align:right!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-mix-row [data-channel-record]{
+ box-sizing:border-box!important;width:13px!important;min-width:13px!important;max-width:13px!important;
+ height:13px!important;min-height:13px!important;max-height:13px!important;padding:0!important;
+ font:700 7px/1 Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan{
+ display:flex!important;flex-direction:row!important;align-items:center!important;gap:3px!important;
+ height:13px!important;min-height:13px!important;color:#0a4d2e!important;
+ font:400 7px/1 Arial,sans-serif!important;white-space:nowrap!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan input{
+ width:58px!important;max-width:58px!important;height:13px!important;margin:0!important;padding:0!important;
+ accent-color:#07965f!important;
+}
+@media(max-width:650px){
+ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info{height:32px!important;min-height:32px!important}
+ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{height:30px!important;min-height:30px!important}
+ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan input{width:48px!important;max-width:48px!important}
+}

@@ -2208,3 +2208,10 @@ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-o
 @media(max-width:460px){
  body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open{width:min(80px,calc(100vw - 16px))!important;min-width:0!important;}
 }
+/* Make the De-esser label more readable while keeping its value on the same line. */
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open .voice-cleanup-controls>label:nth-child(2)>span{
+ font-size:5px!important;max-width:65%!important;letter-spacing:-.25px!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open .voice-cleanup-controls>label:nth-child(2) .voice-cleanup-control{
+ max-width:35%!important;
+}

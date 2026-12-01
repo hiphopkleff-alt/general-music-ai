@@ -2560,15 +2560,31 @@ body[data-studio-mode="mixing"] #audioChannelsBody .right-area .starter-loaded-t
 }
 
 
-/* Continuous outer bottom edge: one uninterrupted line across the complete audio channel. */
+/* Draw the very bottom edge as a single full-width line, independent of the lower row. */
 body[data-studio-mode="mixing"] #audioChannelsBody .right-area{
  position:relative!important;
  box-sizing:border-box!important;
- border-bottom:2px solid #000!important;
-}
-body[data-studio-mode="mixing"] #audioChannelsBody .right-area .down-row{
  border-bottom:0!important;
 }
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area::after{
+ content:""!important;
+ display:block!important;
+ position:absolute!important;
+ left:0!important;
+ right:0!important;
+ bottom:0!important;
+ width:100%!important;
+ height:2px!important;
+ min-height:2px!important;
+ background:#000!important;
+ border:0!important;
+ border-radius:0!important;
+ margin:0!important;
+ padding:0!important;
+ z-index:50!important;
+ pointer-events:none!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area .down-row,
 body[data-studio-mode="mixing"] #audioChannelsBody .right-area .segment{
  border-bottom:0!important;
 }

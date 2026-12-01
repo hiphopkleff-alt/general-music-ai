@@ -1862,8 +1862,8 @@ body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel select{
 }
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel input[type="range"]{
  display:inline-block!important;box-sizing:border-box!important;
- flex:0 0 15px!important;width:15px!important;min-width:15px!important;max-width:15px!important;
- inline-size:15px!important;height:5px!important;min-height:5px!important;max-height:5px!important;
+ flex:0 0 55px!important;width:55px!important;min-width:55px!important;max-width:55px!important;inline-size:55px!important;
+ height:6px!important;min-height:6px!important;max-height:6px!important;
  padding:0!important;margin:0!important;appearance:none!important;-webkit-appearance:none!important;
 }
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel button{
@@ -1871,3 +1871,9 @@ body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel button{
  min-height:12px!important;padding:1px 3px!important;
  border-radius:2px!important;white-space:nowrap!important;
 }
+
+
+/* Audio-tool popup header: no title; close control fixed at top-right. */
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel .channel-tools-head{display:flex!important;align-items:flex-start!important;justify-content:flex-end!important;position:absolute!important;top:1px!important;right:1px!important;left:auto!important;width:auto!important;height:12px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;z-index:5!important;}
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel .channel-tools-head [data-tools-close]{position:static!important;display:flex!important;align-items:center!important;justify-content:center!important;width:10px!important;height:10px!important;min-height:10px!important;padding:0!important;margin:0!important;font-size:9px!important;line-height:9px!important;}
+body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel .channel-tools-head strong{display:none!important;}

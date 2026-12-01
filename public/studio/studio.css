@@ -2462,3 +2462,31 @@ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-clea
   padding:0 2px!important;
   font-size:8px!important;
 }
+
+
+/* Make Analyze recommendations compact, light and easy to scan. */
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="analyze"] .channel-analysis-result,
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="normalize"] small{
+  font-size:7px!important;
+  font-weight:400!important;
+  line-height:10px!important;
+  letter-spacing:.1px!important;
+  color:#263746!important;
+  text-align:left!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="analyze"] .channel-analysis-result *,
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="normalize"] small *{
+  font-size:inherit!important;
+  font-weight:400!important;
+  line-height:inherit!important;
+  letter-spacing:inherit!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="analyze"] .channel-analysis-result p,
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="analyze"] .channel-analysis-result li{
+  margin:1px 0!important;
+  padding:0!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="analyze"] .channel-analysis-result ul{
+  margin:1px 0 1px 9px!important;
+  padding:0!important;
+}

@@ -2617,3 +2617,18 @@ body[data-studio-mode="mixing"] #audioChannelsBody .right-area .starter-loaded-t
  padding:0!important;
  vertical-align:top!important;
 }
+
+
+/* Invisible clip-trim hit areas: keep edge dragging, remove the visible yellow handles. */
+body[data-studio-mode="mixing"] .wave-edit-overlay .trim-handle{
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ border-radius:0!important;
+ width:18px!important;
+ opacity:0!important;
+}
+body[data-studio-mode="mixing"] .wave-edit-overlay .trim-handle::after{
+ display:none!important;
+ content:none!important;
+}

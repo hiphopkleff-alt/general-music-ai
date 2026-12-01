@@ -2921,3 +2921,67 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan::before{
   display:block!important;z-index:12!important;color:#0a4d2e!important;
   font:700 7px/1 Arial,sans-serif!important;
 }
+
+
+/* Final compact 4-row channel control arrangement: VOL + R on row 3;
+   OUT selector + PAN control share row 4. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{
+  position:absolute!important;left:2px!important;top:27px!important;
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  justify-content:flex-start!important;gap:1px!important;
+  width:56px!important;height:31px!important;min-height:31px!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-mix-row{
+  display:flex!important;align-items:center!important;gap:1px!important;
+  width:56px!important;height:12px!important;min-height:12px!important;
+  margin:0!important;padding-left:7px!important;box-sizing:border-box!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-volume{
+  display:flex!important;align-items:center!important;gap:1px!important;
+  width:34px!important;min-width:34px!important;height:11px!important;
+  margin:0!important;padding:0!important;font:400 6px/1 Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-volume input{
+  flex:0 0 15px!important;width:15px!important;min-width:15px!important;max-width:15px!important;
+  height:11px!important;margin:0!important;padding:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-volume output{display:none!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-mix-row [data-channel-record]{
+  flex:0 0 10px!important;width:10px!important;min-width:10px!important;max-width:10px!important;
+  height:11px!important;min-height:11px!important;max-height:11px!important;
+  margin:0!important;padding:0!important;font:700 6px/1 Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-output-hidden{display:none!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-output-pan-row{
+  display:flex!important;align-items:center!important;gap:1px!important;
+  width:56px!important;height:12px!important;min-height:12px!important;
+  margin:0!important;padding-left:7px!important;box-sizing:border-box!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-output{
+  display:flex!important;align-items:center!important;gap:1px!important;
+  flex:0 0 25px!important;width:25px!important;min-width:25px!important;
+  margin:0!important;padding:0!important;color:#0a4d2e!important;
+  font:700 6px/1 Arial,sans-serif!important;white-space:nowrap!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-output select{
+  display:block!important;flex:0 0 15px!important;width:15px!important;min-width:15px!important;
+  max-width:15px!important;height:11px!important;min-height:11px!important;
+  margin:0!important;padding:0!important;border:1px solid #07965f!important;
+  border-radius:0!important;background:#fff!important;color:#0a4d2e!important;
+  font:600 5px/1 Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan{
+  display:flex!important;align-items:center!important;gap:1px!important;
+  flex:0 0 23px!important;width:23px!important;min-width:23px!important;
+  height:11px!important;margin:0!important;padding:0!important;
+  color:#0a4d2e!important;font:400 5px/1 Arial,sans-serif!important;white-space:nowrap!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan input{
+  display:block!important;flex:0 0 12px!important;width:12px!important;min-width:12px!important;
+  max-width:12px!important;height:10px!important;margin:0!important;padding:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan span{display:none!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan span:first-child{
+  display:inline!important;font:700 5px/1 Arial,sans-serif!important;
+}

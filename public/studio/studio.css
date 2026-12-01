@@ -3011,3 +3011,126 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-resize-handl
 body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-resize-handle.is-right:hover,body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-resize-handle.is-bottom:hover{background:rgba(90,140,170,.13)!important}
 body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel.is-resizing{border-color:rgba(120,155,180,.8)!important}
 body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel.is-resizing,body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel.is-resizing *{user-select:none}
+
+
+/* Compact 560x60 channel table layout — keeps existing audio handlers and engine. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{
+  grid-template-columns:60px minmax(0,1fr)!important;
+  width:var(--channel-width,560px)!important;height:var(--channel-height,60px)!important;
+  min-height:40px!important;padding:0!important;gap:0!important;
+  border:1px solid #111!important;border-radius:0!important;
+  border-left:1px solid #111!important;background:#fff!important;
+  box-shadow:none!important;color:#111!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info{
+  position:static!important;display:block!important;width:60px!important;height:60px!important;
+  min-width:60px!important;max-width:60px!important;overflow:hidden!important;
+  background:#fff!important;border-right:1px solid #111!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-number{display:none!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-label{
+  position:absolute!important;left:3px!important;top:2px!important;width:54px!important;
+  height:10px!important;margin:0!important;padding:0!important;transform:none!important;
+  color:#111!important;background:transparent!important;line-height:10px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-label strong{
+  display:block!important;color:#111!important;font:700 7px/9px Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-label small{display:none!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions{
+  position:absolute!important;left:2px!important;top:14px!important;width:56px!important;
+  height:12px!important;margin:0!important;gap:1px!important;transform:none!important;
+  display:flex!important;align-items:stretch!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions button{
+  flex:1 1 0!important;min-width:0!important;height:12px!important;padding:0!important;
+  border:1px solid #111!important;border-radius:0!important;background:#fff!important;
+  color:#111!important;font:700 6px/10px Arial,sans-serif!important;text-align:center!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions button:disabled{opacity:.55!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{
+  position:absolute!important;left:2px!important;top:29px!important;width:56px!important;
+  height:27px!important;min-height:27px!important;padding:0!important;margin:0!important;
+  display:flex!important;flex-direction:column!important;gap:2px!important;
+  transform:none!important;overflow:visible!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-mix-row{
+  display:flex!important;align-items:center!important;gap:2px!important;
+  width:56px!important;height:11px!important;min-height:11px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-volume{
+  display:flex!important;align-items:center!important;gap:1px!important;
+  width:40px!important;height:11px!important;color:#111!important;
+  font:6px/1 Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-volume input{
+  width:22px!important;min-width:22px!important;max-width:22px!important;
+  height:10px!important;flex:0 0 22px!important;accent-color:#111!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-mix-row [data-channel-record]{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:12px!important;min-width:12px!important;max-width:12px!important;
+  height:11px!important;min-height:11px!important;padding:0!important;
+  border:1px solid #111!important;border-radius:0!important;background:#fff!important;
+  color:#111!important;font:700 6px/9px Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-output-pan-row{
+  display:flex!important;align-items:center!important;gap:1px!important;
+  width:56px!important;height:12px!important;min-height:12px!important;
+  padding:0!important;margin:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-output{
+  display:flex!important;align-items:center!important;gap:1px!important;
+  flex:0 0 27px!important;width:27px!important;min-width:27px!important;
+  color:#111!important;font:700 5px/1 Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-output select{
+  width:17px!important;min-width:17px!important;max-width:17px!important;
+  height:11px!important;padding:0!important;border:1px solid #111!important;
+  border-radius:0!important;background:#fff!important;color:#111!important;
+  font:5px/1 Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan{
+  display:flex!important;align-items:center!important;gap:1px!important;
+  flex:1 1 auto!important;width:28px!important;min-width:0!important;height:11px!important;
+  color:#111!important;font:700 5px/1 Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan input{
+  width:13px!important;min-width:13px!important;max-width:13px!important;
+  flex:0 0 13px!important;height:10px!important;margin:0!important;accent-color:#111!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan span{display:none!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area{
+  grid-column:2!important;grid-row:1!important;display:grid!important;
+  grid-template-rows:minmax(0,1fr) 1px 18px!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;background:#fff!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area .upper{
+  grid-row:1!important;min-width:0!important;min-height:0!important;height:100%!important;
+  background:#fff!important;overflow:hidden!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area .starter-timeline{
+  height:100%!important;min-height:0!important;border:0!important;border-radius:0!important;
+  background:#fff!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area .starter-timeline:after{
+  color:#555!important;font-size:6px!important;letter-spacing:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area .long-line{
+  grid-row:2!important;height:1px!important;background:#111!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area .down-row{
+  grid-row:3!important;display:flex!important;align-items:stretch!important;
+  height:18px!important;min-height:18px!important;background:#fff!important;overflow:hidden!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area .segment{
+  flex:1 1 0!important;min-width:0!important;height:18px!important;min-height:18px!important;
+  padding:0 2px!important;border:0!important;border-right:1px solid #111!important;
+  border-radius:0!important;background:#fff!important;color:#111!important;
+  font:700 6px/16px Arial,sans-serif!important;white-space:nowrap!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area .segment .arrow{font-size:5px!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area .channel-tools-panel{
+  z-index:20!important;
+}

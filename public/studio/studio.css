@@ -2158,3 +2158,63 @@ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-o
   width:min(150px,calc(100vw - 16px))!important;min-width:0!important;
  }
 }
+
+/* Tight two-row popup: no trailing space, full tool names visible. */
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open{
+ box-sizing:border-box!important;width:150px!important;min-width:150px!important;
+ max-width:calc(100vw - 16px)!important;height:20px!important;
+ min-height:20px!important;max-height:20px!important;overflow:hidden!important;
+ padding:1px!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open .voice-cleanup-grid{
+ display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;box-sizing:border-box!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open .voice-cleanup-grid>b{
+ display:block!important;font-size:3px!important;line-height:4px!important;
+ height:4px!important;margin:0!important;padding:0!important;border:0!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open .voice-cleanup-controls{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-template-rows:repeat(2,7px)!important;grid-auto-rows:7px!important;
+ gap:0!important;width:100%!important;height:14px!important;
+ min-height:14px!important;max-height:14px!important;max-width:100%!important;
+ min-width:0!important;margin:0!important;padding:0!important;box-sizing:border-box!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open .voice-cleanup-controls>label{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:flex-start!important;gap:1px!important;box-sizing:border-box!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ height:7px!important;min-height:7px!important;max-height:7px!important;
+ margin:0!important;padding:0 1px!important;overflow:hidden!important;
+ white-space:nowrap!important;font-size:4px!important;line-height:1!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open .voice-cleanup-controls>label>span{
+ display:block!important;flex:0 0 25px!important;width:25px!important;
+ min-width:25px!important;max-width:25px!important;overflow:visible!important;
+ white-space:nowrap!important;text-overflow:clip!important;font-size:4px!important;
+ line-height:1!important;letter-spacing:-.1px!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open .voice-cleanup-control{
+ display:flex!important;flex:1 1 auto!important;flex-direction:row!important;
+ align-items:center!important;gap:1px!important;width:auto!important;min-width:0!important;
+ max-width:100%!important;height:6px!important;min-height:6px!important;max-height:6px!important;
+ margin:0!important;padding:0!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open .voice-cleanup-control input[type="range"]{
+ display:block!important;flex:1 1 auto!important;width:1px!important;min-width:0!important;
+ max-width:none!important;height:1px!important;min-height:1px!important;max-height:1px!important;
+ margin:0!important;padding:0!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open .voice-cleanup-control output{
+ display:inline-flex!important;flex:0 0 7px!important;width:7px!important;min-width:7px!important;
+ max-width:7px!important;align-items:center!important;justify-content:flex-end!important;
+ height:5px!important;min-height:5px!important;max-height:5px!important;
+ overflow:hidden!important;font-size:3px!important;line-height:1!important;
+}
+@media(max-width:460px){
+ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open{
+  width:min(150px,calc(100vw - 16px))!important;min-width:0!important;
+ }
+}

@@ -1,17 +1,30 @@
 "use strict";
 (() => {
- // Delegated accordion handler is registered before the rest of the studio initializes.
+ // Reliable foldout handler: force the panel's display state so older
+ // hidden/display rules cannot keep the channel sections invisible.
  document.addEventListener("click",function(event){
-   const button=event.target.closest(".studio-foldout-trigger");
+   const target=event.target;
+   const button=target&&target.closest?target.closest(".studio-foldout-trigger"):null;
    if(!button)return;
    const id=button.getAttribute("aria-controls");
    const panel=id&&document.getElementById(id);
    if(!panel)return;
    event.preventDefault();
+   event.stopPropagation();
    const opening=button.getAttribute("aria-expanded")!=="true";
    button.setAttribute("aria-expanded",opening?"true":"false");
-   panel.hidden=!opening;
-   panel.style.display=opening?"block":"none";
+   if(opening){
+     panel.hidden=false;
+     panel.removeAttribute("hidden");
+     panel.style.setProperty("display","block","important");
+     panel.style.setProperty("visibility","visible","important");
+     panel.style.setProperty("height","auto","important");
+     panel.style.setProperty("opacity","1","important");
+   }else{
+     panel.hidden=true;
+     panel.setAttribute("hidden","");
+     panel.style.setProperty("display","none","important");
+   }
    const icon=button.querySelector("b");
    if(icon)icon.textContent=opening?"−":"＋";
  },true);

@@ -2646,18 +2646,7 @@ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.analysis-open s
 }
 
 
-/* Analyze popup: keep only the outer popup border; render the recommendation as plain text, matching Normalize. */
+/* Analyze uses the same small inline result element and styling as Normalize. */
 body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.analysis-open{
  box-sizing:border-box!important;height:60px!important;min-height:60px!important;max-height:60px!important;overflow:hidden!important;
-}
-body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.analysis-open section[data-tool-section="analyze"]{
- box-sizing:border-box!important;height:100%!important;min-height:0!important;max-height:100%!important;
- margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:hidden!important;
-}
-body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.analysis-open section[data-tool-section="analyze"] .channel-analysis-result{
- display:block!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;max-height:48px!important;
- margin:0!important;padding:0!important;border:0!important;border-width:0!important;border-radius:0!important;
- outline:0!important;box-shadow:none!important;background:transparent!important;
- color:#d9f4e7!important;font-size:8px!important;line-height:11px!important;font-weight:500!important;
- letter-spacing:0!important;text-align:left!important;white-space:pre-line!important;overflow-x:hidden!important;overflow-y:auto!important;overflow-wrap:anywhere!important;
 }

@@ -2163,8 +2163,8 @@ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-o
 /* Tight two-row popup: no trailing space, full tool names visible. */
 body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open{
  box-sizing:border-box!important;width: 80px !important;min-width: 80px !important;
- max-width:calc(100vw - 16px)!important;height: 30px !important;
- min-height: 30px !important;max-height: 30px !important;overflow:hidden!important;
+ max-width:calc(100vw - 16px)!important;height: 50px !important;
+ min-height: 50px !important;max-height: 50px !important;overflow:hidden!important;
  padding:1px!important;
 }
 body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open .voice-cleanup-grid{

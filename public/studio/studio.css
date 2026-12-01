@@ -2897,3 +2897,27 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions{posi
 body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions::before{
   left:-7px!important;top:2px!important;
 }
+
+
+/* Row numbers only: place 2, 3 and 4 inside their matching rows. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions::before{
+  content:"2"!important;position:absolute!important;left:0!important;top:2px!important;
+  display:block!important;z-index:12!important;color:#0a4d2e!important;
+  font:700 7px/1 Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-mix-row{
+  position:relative!important;padding-left:7px!important;width:49px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-mix-row::before{
+  content:"3"!important;position:absolute!important;left:0!important;top:2px!important;
+  display:block!important;z-index:12!important;color:#0a4d2e!important;
+  font:700 7px/1 Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan{
+  position:relative!important;padding-left:7px!important;width:49px!important;min-width:49px!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan::before{
+  content:"4"!important;position:absolute!important;left:0!important;top:2px!important;
+  display:block!important;z-index:12!important;color:#0a4d2e!important;
+  font:700 7px/1 Arial,sans-serif!important;
+}

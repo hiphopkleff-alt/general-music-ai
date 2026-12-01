@@ -2885,3 +2885,15 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-pan::before{
   display:inline-block!important;flex:0 0 6px!important;width:6px!important;
   color:#0a4d2e!important;font:700 7px/1 Arial,sans-serif!important;text-align:left!important;
 }
+
+
+/* Keep the four row numbers visible without adding any extra labels or controls. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info::before{content:none!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-label::before{
+  content:"1"!important;display:inline-block!important;margin-right:2px!important;
+  color:#0a4d2e!important;font:700 7px/1 Arial,sans-serif!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions{position:absolute!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-actions::before{
+  left:-7px!important;top:2px!important;
+}

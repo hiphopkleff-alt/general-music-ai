@@ -3138,3 +3138,31 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area 
 /* Remove the divider between channel controls and the audio timeline. */
 body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info{border-right:0!important;}
 body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area{border-left:0!important;}
+
+
+/* Keep the channel controls and waveform as one continuous, open surface. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{
+  grid-template-columns:60px minmax(0,1fr)!important;
+  column-gap:0!important;
+  background:#fff!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area .upper,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area .starter-timeline,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area .starter-loaded-tracks{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background-color:#fff!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info{
+  border-right:0!important;
+  margin:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area{
+  border-left:0!important;
+  margin-left:0!important;
+  padding-left:0!important;
+}

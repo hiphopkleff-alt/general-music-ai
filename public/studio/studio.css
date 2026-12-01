@@ -2560,13 +2560,11 @@ body[data-studio-mode="mixing"] #audioChannelsBody .right-area .starter-loaded-t
 }
 
 
-/* Draw the very bottom edge as a single full-width line, independent of the lower row. */
-body[data-studio-mode="mixing"] #audioChannelsBody .right-area{
+/* The final bottom edge belongs to the COMPLETE channel, not only its audio workspace. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{
  position:relative!important;
- box-sizing:border-box!important;
- border-bottom:0!important;
 }
-body[data-studio-mode="mixing"] #audioChannelsBody .right-area::after{
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel::after{
  content:""!important;
  display:block!important;
  position:absolute!important;
@@ -2581,8 +2579,16 @@ body[data-studio-mode="mixing"] #audioChannelsBody .right-area::after{
  border-radius:0!important;
  margin:0!important;
  padding:0!important;
- z-index:50!important;
+ z-index:100!important;
  pointer-events:none!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area{
+ position:relative!important;
+ border-bottom:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .right-area::after{
+ content:none!important;
+ display:none!important;
 }
 body[data-studio-mode="mixing"] #audioChannelsBody .right-area .down-row,
 body[data-studio-mode="mixing"] #audioChannelsBody .right-area .segment{

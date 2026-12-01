@@ -3166,3 +3166,45 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area{
   margin-left:0!important;
   padding-left:0!important;
 }
+
+
+/* Force both channel segments to touch with no seam or offset. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{
+  display:grid!important;
+  grid-template-columns:60px minmax(0,1fr)!important;
+  grid-template-rows:60px!important;
+  gap:0!important;
+  column-gap:0!important;
+  row-gap:0!important;
+  padding:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info{
+  grid-column:1!important;grid-row:1!important;
+  position:relative!important;left:0!important;top:0!important;
+  width:60px!important;min-width:60px!important;max-width:60px!important;
+  height:60px!important;min-height:60px!important;
+  margin:0!important;padding:0!important;
+  border:0!important;transform:none!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{
+  left:2px!important;top:29px!important;margin:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area{
+  grid-column:2!important;grid-row:1!important;
+  position:relative!important;left:0!important;right:auto!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  height:60px!important;min-height:60px!important;
+  margin:0!important;padding:0!important;
+  border:0!important;transform:none!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area .upper{
+  inset-inline-start:0!important;
+}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info::before,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info::after,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area::before,
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel .right-area::after{
+  content:none!important;display:none!important;border:0!important;
+}

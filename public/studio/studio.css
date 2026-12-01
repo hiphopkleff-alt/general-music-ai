@@ -2213,7 +2213,7 @@ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-o
  font-size:5px!important;max-width:65%!important;letter-spacing:-.25px!important;
 }
 body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-open .voice-cleanup-controls>label:nth-child(2) .voice-cleanup-control{
- max-width:35%!important;
+ max-width:none!important;
 }
 
 /* Final readability and fit: keep every cleanup name, slider and value inside its cell. */

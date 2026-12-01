@@ -2416,3 +2416,49 @@ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.voice-cleanup-o
  align-items:center!important;justify-content:flex-end!important;overflow:hidden!important;
  color:#102a35!important;font-size:4px!important;line-height:1!important;white-space:nowrap!important;
 }
+
+
+/* Raise Analyze and Normalize contents so their lower text stays inside the popup. */
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="analyze"],
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="normalize"]{
+  position:relative!important;
+  top:-5px!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:0 18px 0 2px!important;
+  overflow:visible!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="analyze"] b,
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="normalize"] b{
+  margin:0 0 2px!important;
+  line-height:10px!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="analyze"] button,
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="normalize"] button{
+  min-height:15px!important;
+  height:15px!important;
+  padding:1px 6px!important;
+  margin:0!important;
+  line-height:11px!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="analyze"] .channel-analysis-result,
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="normalize"] small{
+  display:block!important;
+  margin:1px 0 0!important;
+  line-height:9px!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="normalize"] label{
+  display:flex!important;
+  align-items:center!important;
+  gap:4px!important;
+  margin:0 0 2px!important;
+  line-height:12px!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating:not(.voice-cleanup-open) section[data-tool-section="normalize"] select{
+  height:15px!important;
+  min-height:15px!important;
+  padding:0 2px!important;
+  font-size:8px!important;
+}

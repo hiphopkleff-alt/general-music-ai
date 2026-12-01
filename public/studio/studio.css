@@ -1861,8 +1861,10 @@ body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel select{
  height:12px!important;min-height:12px!important;padding:0 1px!important;
 }
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel input[type="range"]{
- flex:0 1 15px!important;width:15px!important;min-width:15px!important;
- height:5px!important;min-height:5px!important;padding:0!important;
+ display:inline-block!important;box-sizing:border-box!important;
+ flex:0 0 15px!important;width:15px!important;min-width:15px!important;max-width:15px!important;
+ inline-size:15px!important;height:5px!important;min-height:5px!important;max-height:5px!important;
+ padding:0!important;margin:0!important;appearance:none!important;-webkit-appearance:none!important;
 }
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel button{
  font-size:5px!important;line-height:1!important;

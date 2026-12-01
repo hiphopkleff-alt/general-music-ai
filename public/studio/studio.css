@@ -2650,3 +2650,30 @@ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.analysis-open s
 body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.analysis-open{
  box-sizing:border-box!important;height:60px!important;min-height:60px!important;max-height:60px!important;overflow:hidden!important;
 }
+
+
+/* Analyze result readability: keep it plain like Normalize, but high contrast. */
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.analysis-open section[data-tool-section="analyze"] .channel-analysis-result{
+  display:block!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  margin:1px 0 0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:#ffffff!important;
+  opacity:1!important;
+  filter:none!important;
+  font-size:11px!important;
+  font-weight:600!important;
+  line-height:14px!important;
+  letter-spacing:0!important;
+  text-align:left!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  text-shadow:0 0 1px rgba(255,255,255,.25)!important;
+}
+body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.analysis-open section[data-tool-section="analyze"] .channel-analysis-result[hidden]{
+  display:none!important;
+}

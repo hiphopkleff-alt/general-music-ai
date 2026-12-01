@@ -2679,3 +2679,19 @@ body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.analysis-open s
 body[data-studio-mode="mixing"] .channel-tools-panel.is-floating.analysis-open section[data-tool-section="analyze"] .channel-analysis-result[hidden]{
   display:none!important;
 }
+
+
+/* Compact per-channel volume control beside output routing. */
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing>label:first-child{display:flex!important;flex:1 1 auto!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;width:auto!important;min-width:0!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing>label:first-child select{flex:1 1 auto!important;width:auto!important;max-width:none!important;min-width:0!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing .starter-channel-volume{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;gap:4px!important;width:auto!important;color:#65ffc0!important;font-size:7px!important;white-space:nowrap!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing .starter-channel-volume input{display:block!important;width:64px!important;max-width:64px!important;height:14px!important;margin:0!important;padding:0!important;accent-color:#35ffad!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing .starter-channel-volume output{min-width:27px!important;color:#eaf7ff!important;font-size:7px!important;text-align:right!important;letter-spacing:0!important}
+@media(max-width:650px){
+ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{flex-direction:row!important;align-items:center!important;gap:5px!important}
+ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing>label:first-child{flex:1 1 55%!important;min-width:0!important}
+ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing>label:first-child select{max-width:none!important}
+ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing .starter-channel-volume{flex:0 0 auto!important;gap:3px!important}
+ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing .starter-channel-volume input{width:48px!important;max-width:48px!important}
+}

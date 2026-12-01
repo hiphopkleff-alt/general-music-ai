@@ -1826,7 +1826,7 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing sele
 }
 
 
-/* Compact audio-tool popups: small panel, tiny labels and controls. */
+/* Compact audio-tool popups: fixed 250px width and 120px height. */
 @supports selector(.starter-channel:has(.channel-tools-panel:not([hidden]))){
  body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel:has(.channel-tools-panel:not([hidden])){
   height:142px!important;min-height:142px!important;max-height:142px!important;
@@ -1836,33 +1836,36 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing sele
   grid-template-rows:minmax(0,1fr) 2px 18px!important;
  }
  body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel:has(.channel-tools-panel:not([hidden])) .channel-tools-panel{
-  top:2px!important;bottom:20px!important;left:2px!important;right:2px!important;
-  padding:4px 6px!important;border:1px solid #00965e!important;
+  top:2px!important;left:2px!important;right:auto!important;
+  width:250px!important;min-width:250px!important;max-width:250px!important;
+  height:120px!important;min-height:120px!important;max-height:120px!important;
+  box-sizing:border-box!important;bottom:auto!important;
+  padding:3px 4px!important;border:1px solid #00965e!important;
   border-radius:3px!important;box-shadow:0 1px 4px #0002!important;
   overflow:auto!important;
  }
 }
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel section{
- padding:2px!important;margin:0!important;gap:2px!important;
+ padding:1px!important;margin:0!important;gap:1px!important;
 }
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel section b{
- margin:0 0 2px!important;font-size:8px!important;line-height:1.15!important;
+ margin:0 0 2px!important;font-size:5px!important;line-height:1.1!important;
 }
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel label{
- gap:2px 4px!important;margin:2px 0!important;
- font-size:7px!important;line-height:1.1!important;
+ gap:1px 3px!important;margin:1px 0!important;
+ font-size:5px!important;line-height:1.1!important;
 }
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel input,
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel select{
- font-size:7px!important;min-width:55px!important;max-width:100%!important;
- height:15px!important;min-height:15px!important;padding:0 2px!important;
+ font-size:5px!important;min-width:42px!important;max-width:100%!important;
+ height:12px!important;min-height:12px!important;padding:0 1px!important;
 }
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel input[type="range"]{
- flex:0 1 75px!important;width:75px!important;min-width:45px!important;
- height:10px!important;min-height:10px!important;padding:0!important;
+ flex:0 1 65px!important;width:65px!important;min-width:38px!important;
+ height:8px!important;min-height:8px!important;padding:0!important;
 }
 body[data-studio-mode="mixing"] #audioChannelsBody .channel-tools-panel button{
- font-size:7px!important;line-height:1!important;
- min-height:15px!important;padding:2px 4px!important;
+ font-size:5px!important;line-height:1!important;
+ min-height:12px!important;padding:1px 3px!important;
  border-radius:2px!important;white-space:nowrap!important;
 }

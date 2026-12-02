@@ -352,11 +352,11 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
 <script>
 (function(){
  const audio=new Audio();audio.preload="metadata";
- let meterContext=null,meterAnalyser=null,meterSource=null,meterData=null,meterReady=false;
+ let meterContext=null,meterAnalyser=null,meterSource=null,meterPanner=null,meterData=null,meterReady=false; window.studioAudioElement=audio;
  function setupPeakMeter(){
   try{
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-   if(!meterContext){meterContext=new AC();meterAnalyser=meterContext.createAnalyser();meterAnalyser.fftSize=2048;meterData=new Float32Array(meterAnalyser.fftSize);meterSource=meterContext.createMediaElementSource(audio);meterSource.connect(meterAnalyser);meterAnalyser.connect(meterContext.destination);meterReady=true;}
+   if(!meterContext){meterContext=new AC();meterAnalyser=meterContext.createAnalyser();meterAnalyser.fftSize=2048;meterData=new Float32Array(meterAnalyser.fftSize);meterSource=meterContext.createMediaElementSource(audio);meterSource.connect(meterAnalyser);meterPanner=meterContext.createStereoPanner?meterContext.createStereoPanner():null;if(meterPanner){meterAnalyser.connect(meterPanner);meterPanner.connect(meterContext.destination);}else{meterAnalyser.connect(meterContext.destination);}window.studioAudioPanner=meterPanner;meterReady=true;}
    if(meterContext.state==="suspended")meterContext.resume();
   }catch(err){meterReady=false;}
  }
@@ -572,18 +572,19 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
   }
   if(action==='solo'){
    const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));card.classList.toggle('is-solo',on);
-   if(on){soloChannel=card;document.querySelectorAll('.channel-preview').forEach(c=>{if(c!==card)c.classList.add('is-muted');});}
+   if(on){soloChannel=card;document.querySelectorAll('.channel-preview').forEach(c=>{if(c!==card)c.classList.add('is-muted');});if(card===activeChannel&&window.studioAudioElement)window.studioAudioElement.muted=false;}
    else{soloChannel=null;document.querySelectorAll('.channel-preview').forEach(c=>c.classList.remove('is-muted'));}
    say(on?'Solo enabled':'Solo disabled');return;
   }
   if(action==='mute'){
    const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));card.classList.toggle('is-muted',on);
+   if(card===activeChannel&&window.studioAudioElement)window.studioAudioElement.muted=on;
    say(on?'Channel muted':'Channel unmuted');
   }
  });
  channelArea.addEventListener('input',e=>{
-  if(e.target.matches('.channel-volume')){say('Channel volume: '+e.target.value+'%');}
-  if(e.target.matches('.channel-pan')){const v=Number(e.target.value);say('Pan: '+(v<0?'L '+Math.abs(v):v>0?'R '+v:'Centre'));}
+  if(e.target.matches('.channel-volume')){const v=Number(e.target.value)/100;if(window.studioAudioElement)window.studioAudioElement.volume=v;say('Channel volume: '+e.target.value+'%');}
+  if(e.target.matches('.channel-pan')){const v=Number(e.target.value);if(window.studioAudioPanner)window.studioAudioPanner.pan.value=v/100;say('Pan: '+(v<0?'L '+Math.abs(v):v>0?'R '+v:'Centre'));}
  });
  channelArea.addEventListener('change',e=>{if(e.target.matches('.output-mini'))say(e.target.value==='none'?'Channel output disconnected':'Channel routed to master output');});
  document.getElementById('addAudioChannel').addEventListener('click',addChannel);

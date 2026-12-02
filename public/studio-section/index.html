@@ -3,22 +3,93 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#070b1c">
-<title>Studio Section | GENERAL MUSIC AI</title>
+<meta name="theme-color" content="#ffffff">
+<title>Mr. Kleffmusik Studio | Studio Section</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#070b1c;color:#fff;font-family:Arial,sans-serif;display:grid;place-items:center;padding:24px}
-main{width:min(620px,100%);padding:36px 24px;border:1px solid rgba(56,216,255,.35);border-radius:18px;background:linear-gradient(145deg,#101a32,#090f20);text-align:center;box-shadow:0 18px 55px rgba(0,0,0,.35)}
-h1{margin:0 0 12px;color:#38d8ff;font-size:clamp(25px,6vw,38px)}
-p{margin:0;color:#b8c5d9;line-height:1.6}
-a{display:inline-block;margin-top:24px;padding:11px 18px;border-radius:9px;background:#258cff;color:#fff;text-decoration:none;font-weight:700}
+html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#111}
+body{padding:clamp(6px,2vw,24px)}
+.studio-frame{width:100%;min-height:calc(100vh - 2*clamp(6px,2vw,24px));border:10px solid #050505;display:grid;grid-template-rows:92px 84px minmax(560px,1fr);background:#fff}
+.studio-header{display:flex;align-items:center;border-bottom:10px solid #050505;min-width:0}
+.logo-box{height:100%;width:82px;flex:0 0 82px;background:#050505;display:grid;place-items:center;padding:7px}
+.logo-box img{width:100%;height:100%;object-fit:contain}
+.studio-title{font-size:clamp(26px,5vw,58px);font-weight:400;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.transport-row{display:grid;grid-template-columns:17% 1fr;border-bottom:10px solid #050505;min-height:0}
+.transport-left{border-right:10px solid #050505}
+.transport-main{padding:7px 10px;font-size:11px;display:flex;align-items:flex-start;gap:7px}
+.studio-workspace{display:grid;grid-template-columns:17% minmax(0,1fr) 24%;min-height:560px}
+.channel-column{border-right:10px solid #050505;min-width:0}
+.channel-card{height:76px;margin:0;background:#123f80;color:#fff;border:4px solid #174d9b;padding:5px;font-size:8px;position:relative;overflow:hidden}
+.channel-card:before{content:"CHANNEL 1";display:block;text-align:center;font-weight:bold;letter-spacing:1px;margin-bottom:7px}
+.mini-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.mini-controls span{height:5px;border-radius:5px;background:#6e879d}
+.mini-controls span:nth-child(3n+1){background:#79bba3}
+.mini-lines{margin-top:5px;display:flex;justify-content:space-between;font-size:6px}
+.add-channel{text-align:center;padding:7px;font-size:15px}
+.timeline-column{min-width:0;border-right:10px solid #050505}
+.timeline-top{height:76px;border-bottom:1px solid #111;position:relative;background:#fff}
+.timeline-ruler{height:12px;border-bottom:1px solid #777;background:repeating-linear-gradient(90deg,#ddd 0 1px,transparent 1px 42px)}
+.wave-track{height:64px;background:#124b9b;border:3px solid #174d9b;position:relative;overflow:hidden}
+.wave-track:before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#91bce5}
+.waveform{position:absolute;left:2%;right:2%;top:50%;height:34px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,transparent 0 3px,#d6e7ff 3px 4px,transparent 4px 6px);clip-path:polygon(0 48%,2% 42%,3% 58%,4% 20%,5% 80%,6% 35%,7% 62%,8% 12%,9% 84%,10% 42%,11% 54%,12% 26%,13% 73%,14% 38%,15% 60%,16% 15%,17% 88%,18% 42%,19% 59%,20% 23%,21% 74%,22% 35%,23% 64%,24% 12%,25% 84%,26% 43%,27% 58%,28% 20%,29% 78%,30% 35%,31% 65%,32% 18%,33% 82%,34% 42%,35% 58%,36% 24%,37% 76%,38% 36%,39% 65%,40% 14%,41% 85%,42% 42%,43% 58%,44% 20%,45% 80%,46% 36%,47% 64%,48% 12%,49% 88%,50% 40%,51% 60%,52% 22%,53% 78%,54% 35%,55% 65%,56% 16%,57% 84%,58% 42%,59% 58%,60% 20%,61% 80%,62% 36%,63% 64%,64% 12%,65% 88%,66% 40%,67% 60%,68% 22%,69% 78%,70% 35%,71% 65%,72% 16%,73% 84%,74% 42%,75% 58%,76% 20%,77% 80%,78% 36%,79% 64%,80% 12%,81% 88%,82% 40%,83% 60%,84% 22%,85% 78%,86% 35%,87% 65%,88% 16%,89% 84%,90% 42%,91% 58%,92% 20%,93% 80%,94% 36%,95% 64%,96% 12%,97% 88%,98% 40%,100% 50%)}
+.mixer-column{min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows: minmax(340px,58%) 1fr;align-content:start}
+.mixer-strip{height:100%;min-height:340px;border-right:5px solid #080808;position:relative;padding:8px 4px;color:#f8f8f8;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden}
+.mixer-strip.master{background:linear-gradient(90deg,#7e1017,#c9232c,#751019)}
+.mixer-strip.channel{background:linear-gradient(90deg,#5b821b,#91b92b,#577b18)}
+.mixer-name{font-family:Georgia,serif;font-style:italic;font-size:clamp(11px,1.4vw,18px);white-space:nowrap}
+.knob{width:clamp(22px,3.2vw,42px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c4c9a9,#4b573d 48%,#1b261c 75%);border:2px solid #283322;box-shadow:0 2px 5px #222}
+.meter{height:105px;width:12px;background:#263b24;border:1px solid #111;position:relative}
+.meter:after{content:"";position:absolute;bottom:0;left:1px;right:1px;height:62%;background:repeating-linear-gradient(0deg,#8dff69 0 3px,#2e7423 3px 5px)}
+.fader{height:90px;width:12px;background:#333;border:1px solid #111;position:relative}
+.fader:after{content:"";position:absolute;top:35%;left:-6px;width:22px;height:18px;background:linear-gradient(#eee,#888);border:1px solid #555;border-radius:3px}
+.master .fader:after{background:linear-gradient(#eee,#999)}
+.presets{font:italic 15px Georgia,serif;margin-top:auto;margin-bottom:16px}
+.mixer-bottom{grid-column:1/-1;border-top:5px solid #111;background:#fff;min-height:150px}
+@media(max-width:700px){
+ body{padding:4px}
+ .studio-frame{border-width:6px;grid-template-rows:66px 58px minmax(440px,1fr)}
+ .logo-box{width:58px;flex-basis:58px}
+ .studio-header{border-bottom-width:6px}
+ .studio-title{font-size:clamp(20px,5vw,34px)}
+ .transport-row{grid-template-columns:17% 1fr;border-bottom-width:6px}
+ .transport-left{border-right-width:6px}
+ .studio-workspace{grid-template-columns:17% minmax(0,1fr) 24%;min-height:440px}
+ .channel-column,.timeline-column{border-right-width:6px}
+ .mixer-column{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:300px 1fr}
+ .mixer-strip{min-height:300px;padding:6px 2px;gap:10px}
+ .meter{height:80px;width:8px}
+ .fader{height:75px;width:8px}
+ .fader:after{width:17px;height:14px;left:-5px}
+ .presets{font-size:10px}
+}
 </style>
 </head>
 <body>
-<main>
-<h1>STUDIO SECTION</h1>
-<p>This section is ready. Its features and layout will be added next.</p>
-<a href="/">← Back to GENERAL MUSIC AI</a>
+<main class="studio-frame" aria-label="Static Mr. Kleffmusik studio layout reference">
+<header class="studio-header">
+<div class="logo-box"><img src="/studio/km-logo.svg" alt="KM Mr Kleff Musik logo"></div>
+<div class="studio-title">Mr. Kleffmusik studio</div>
+</header>
+<section class="transport-row" aria-label="Transport area">
+<div class="transport-left"></div>
+<div class="transport-main"><span>Play</span><span>pause</span><span>stop</span></div>
+</section>
+<section class="studio-workspace" aria-label="Studio table layout">
+<aside class="channel-column">
+<div class="channel-card"><div class="mini-controls"><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="mini-lines"><span>VOL</span><span>PAN</span><span>OUT</span></div></div>
+<div class="add-channel">Add channel</div>
+</aside>
+<section class="timeline-column" aria-label="Main timeline workspace">
+<div class="timeline-top"><div class="timeline-ruler"></div><div class="wave-track"><div class="waveform"></div></div></div>
+</section>
+<aside class="mixer-column" aria-label="Mixer strips preview">
+<div class="mixer-strip master"><div class="mixer-name">Master</div><div class="knob"></div><div class="meter"></div><div class="fader"></div><div class="presets">Presets ▲</div></div>
+<div class="mixer-strip channel"><div class="mixer-name">1</div><div class="knob"></div><div class="meter"></div><div class="fader"></div><div class="presets">Presets ▫</div></div>
+<div class="mixer-strip channel"><div class="mixer-name">2</div><div class="knob"></div><div class="meter"></div><div class="fader"></div><div class="presets">Presets ▲</div></div>
+<div class="mixer-strip channel"><div class="mixer-name">3</div><div class="knob"></div><div class="meter"></div><div class="fader"></div><div class="presets">Presets ▲</div></div>
+<div class="mixer-bottom"></div>
+</aside>
+</section>
 </main>
 </body>
 </html>

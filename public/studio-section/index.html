@@ -509,11 +509,10 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
  const mainAudio=window.studioAudioElement;
  const mainCard=channelArea.querySelector('.channel-preview');
  const mainState={audio:mainAudio,main:true,muted:false,output:'master',pan:0};
- selectedCard=mainCard;
  const recordButtons=()=>Array.from(channelArea.querySelectorAll('[data-action="record"]'));
  let channelCount=1, stream=null, recorder=null, chunks=[], recording=false, raf=0;
  let recordingCard=null, recordingContext=null, recordingAnalyser=null, recordingSource=null;
- let sharedContext=null, soloCard=null, selectedCard=null;
+ let sharedContext=null, soloCard=null, selectedCard=mainCard;
  const extraState=new WeakMap();
  function say(message){if(status)status.textContent=message;}
  function getContext(){

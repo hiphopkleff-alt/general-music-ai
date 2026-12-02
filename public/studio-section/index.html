@@ -42,16 +42,16 @@ body{padding:clamp(4px,1.8vw,22px)}
 .playback-toggle span:after{content:"";position:absolute;width:5px;height:5px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.15s}
 .playback-toggle input:checked+span{background:#24b981}
 .playback-toggle input:checked+span:after{transform:translateX(6px)}
-.music-controls{width:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;padding:4px 3px;background:#f0f3f6;font-size:8px;overflow:hidden}
-.music-controls label{display:flex;align-items:center;justify-content:space-between;gap:2px;font-weight:bold;white-space:nowrap;min-width:0}
-.music-controls input[type=number]{width:35px;min-width:0;padding:2px;border:1px solid #777;font-size:8px}
-.music-controls select{width:35px;min-width:0;padding:2px;border:1px solid #777;font-size:8px}
-.music-controls button{width:100%;min-width:0;font-size:7px;font-weight:bold;padding:3px 1px;border:1px solid #333;background:#fff;border-radius:2px;white-space:nowrap}
+.music-controls{width:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;padding:2px 1px;background:#f0f3f6;font-size:6px;overflow:hidden}
+.music-controls label{display:flex;align-items:center;justify-content:space-between;gap:1px;font-weight:bold;white-space:nowrap;min-width:0;font-size:6px}
+.music-controls input[type=number]{width:27px;min-width:0;height:13px;padding:0 1px;border:1px solid #777;font-size:7px}
+.music-controls select{width:100%;min-width:0;height:13px;padding:0 1px;border:1px solid #777;font-size:6px}
+.music-controls button{width:100%;min-width:0;height:12px;font-size:5px;font-weight:bold;padding:0;border:1px solid #333;background:#fff;border-radius:2px;white-space:nowrap}
 .music-controls button:disabled{opacity:.4}
-.music-controls span{font:7px monospace;white-space:nowrap;text-align:center}
-.barbeat-readout{display:block;text-align:center;font:bold 8px monospace;background:#102f57;color:#fff;padding:4px 1px;white-space:nowrap}
-.loop-toggle{justify-content:center!important;padding:3px 1px;background:#dbe7f4;border:1px solid #8ba4bd;font-size:7px}
-@media(max-width:700px){.transport-row{min-height:150px}.music-controls{gap:3px;padding:3px 2px}.music-controls button{font-size:6px;padding:3px 0}.music-controls span{font-size:6px}.barbeat-readout{font-size:7px}}
+.music-controls span{font:5px monospace;white-space:nowrap;text-align:center}
+.barbeat-select-label{display:flex;align-items:center;gap:2px;background:#102f57;color:#fff;padding:2px;font-size:5px!important}.barbeat-select{flex:1;width:1px!important;min-width:0;height:12px!important;background:#fff;color:#111;font-size:5px!important}
+.loop-toggle{justify-content:center!important;padding:1px;background:#dbe7f4;border:1px solid #8ba4bd;font-size:5px!important;height:12px}
+@media(max-width:700px){.transport-row{min-height:150px}.music-controls{gap:3px;padding:3px 2px}.music-controls button{font-size:6px;padding:3px 0}.music-controls span{font-size:6px}.barbeat-select{font-size:5px!important}}
 
 /* Main table */
 .workspace{display:grid;grid-template-columns:17% minmax(0,1fr) 24%;min-height:540px}
@@ -138,7 +138,7 @@ body.wave-resizing{user-select:none;cursor:grabbing}
       <div class="music-controls" aria-label="Tempo, bar beat and loop controls">
         <label>BPM <input id="tempoBpm" type="number" min="30" max="300" value="120"></label>
         <label>TIME <select id="timeSignature"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option><option value="6">6/8</option></select></label>
-        <strong class="barbeat-readout" id="barBeatReadout">BAR 1 · BEAT 1</strong>
+        <label class="barbeat-select-label">BAR/BEAT <select id="barBeatMode" class="barbeat-select"><option value="both">BAR + BEAT</option><option value="bar">BAR ONLY</option><option value="beat">BEAT ONLY</option></select></label>
         <button type="button" id="loopStartButton" disabled>SET LOOP IN</button><span id="loopStartReadout">IN —</span>
         <button type="button" id="loopEndButton" disabled>SET LOOP OUT</button><span id="loopEndReadout">OUT —</span>
         <label class="loop-toggle"><input type="checkbox" id="loopToggle" disabled> LOOP ON</label>
@@ -158,7 +158,6 @@ body.wave-resizing{user-select:none;cursor:grabbing}
       <div class="channel-preview">
         <div class="channel-heading">CHANNEL 1</div>
         <button type="button" class="file-name audio-source-button" id="audioSourceButton">♫  LOAD AUDIO</button>
-        <div class="channel-playback"><label class="playback-toggle"><input type="checkbox" id="channelSliderToggle" checked><span></span></label><input id="channelPlaybackSlider" type="range" min="0" max="1000" value="0" step="1" aria-label="Channel playback position" disabled><span id="channelPlaybackTime">00:00</span></div>
         <div class="channel-actions"><b>S</b><b>M</b><b>X</b><b class="record-button">● REC</b></div>
         <div class="channel-mix-row"><div><div>PAN</div><div class="mini-slider"></div></div><div class="output-mini">OUT ▾</div><div><div>VOL</div><div class="mini-slider"></div></div></div>
       </div>
@@ -247,8 +246,8 @@ body.wave-resizing{user-select:none;cursor:grabbing}
  const play=document.getElementById("transportPlay"),pause=document.getElementById("transportPause"),stop=document.getElementById("transportStop");
  const time=document.getElementById("transportTime"),status=document.getElementById("transportStatus");
  const timeline=document.querySelector(".timeline-preview"),playhead=document.getElementById("playhead"),progress=document.getElementById("waveProgress");
- const scrub=document.getElementById("channelPlaybackSlider"),scrubToggle=document.getElementById("channelSliderToggle"),scrubTime=document.getElementById("channelPlaybackTime");
- const bpmInput=document.getElementById("tempoBpm"),meterInput=document.getElementById("timeSignature"),barBeat=document.getElementById("barBeatReadout");
+
+ const bpmInput=document.getElementById("tempoBpm"),meterInput=document.getElementById("timeSignature");
  const inButton=document.getElementById("loopStartButton"),outButton=document.getElementById("loopEndButton"),loopToggle=document.getElementById("loopToggle");
  const inText=document.getElementById("loopStartReadout"),outText=document.getElementById("loopEndReadout");
  let objectUrl=null,raf=0,loopIn=null,loopOut=null,scrubbing=false;
@@ -259,12 +258,11 @@ body.wave-resizing{user-select:none;cursor:grabbing}
  function update(){
   const d=audio.duration||0,t=audio.currentTime||0,pct=d?Math.min(100,t/d*100):0;
   time.textContent=fmt(t)+" / "+fmt(d);playhead.style.left=pct+"%";progress.style.width=pct+"%";
-  if(!scrubbing)scrub.value=d?Math.round(t/d*1000):0;
-  scrubTime.textContent=fmt(t);const p=musicalPosition(t);barBeat.textContent="BAR "+p.bar+" · BEAT "+p.beat;
+
   play.textContent=audio.paused?"▶ PLAY":"▶ PLAYING";pause.classList.toggle("active",!audio.paused&&d>0);
   if(!audio.paused)raf=requestAnimationFrame(update);
  }
- function enable(on){play.disabled=!on;pause.disabled=!on;stop.disabled=!on;inButton.disabled=!on;outButton.disabled=!on;loopToggle.disabled=!on;scrub.disabled=!on||!scrubToggle.checked;}
+ function enable(on){play.disabled=!on;pause.disabled=!on;stop.disabled=!on;inButton.disabled=!on;outButton.disabled=!on;loopToggle.disabled=!on;}
  function setLoopLabels(){inText.textContent="IN "+(loopIn===null?"—":musicalPosition(loopIn).bar+"."+musicalPosition(loopIn).beat);outText.textContent="OUT "+(loopOut===null?"—":musicalPosition(loopOut).bar+"."+musicalPosition(loopOut).beat);}
  sourceButton.addEventListener("click",()=>fileInput.click());
  fileInput.addEventListener("change",()=>{
@@ -282,9 +280,6 @@ body.wave-resizing{user-select:none;cursor:grabbing}
  audio.addEventListener("ended",()=>{cancelAnimationFrame(raf);status.textContent="Playback finished";update();});
  audio.addEventListener("error",()=>{status.textContent="This audio file could not be loaded";});
  timeline.addEventListener("click",e=>{if(!audio.src||!audio.duration||e.target.closest(".timeline-tools,.wave-resize-right,.wave-resize-bottom"))return;const r=timeline.getBoundingClientRect();audio.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*audio.duration;update();});
- scrubToggle.addEventListener("change",()=>{scrub.disabled=!audio.src||!scrubToggle.checked;});
- scrub.addEventListener("input",()=>{if(!audio.duration)return;scrubbing=true;const t=Number(scrub.value)/1000*audio.duration;scrubTime.textContent=fmt(t);});
- scrub.addEventListener("change",()=>{if(audio.duration)audio.currentTime=Number(scrub.value)/1000*audio.duration;scrubbing=false;update();});
  inButton.addEventListener("click",()=>{if(!audio.src)return;loopIn=audio.currentTime;if(loopOut!==null&&loopOut<=loopIn)loopOut=null;setLoopLabels();status.textContent="Loop start set";});
  outButton.addEventListener("click",()=>{if(!audio.src)return;if(loopIn===null){status.textContent="Set LOOP IN first";return;}if(audio.currentTime<=loopIn){status.textContent="Loop end must be after loop start";return;}loopOut=audio.currentTime;setLoopLabels();status.textContent="Loop end set";});
  loopToggle.addEventListener("change",()=>{if(loopToggle.checked&&(loopIn===null||loopOut===null||loopOut<=loopIn)){loopToggle.checked=false;status.textContent="Set valid LOOP IN and LOOP OUT first";return;}if(loopToggle.checked&&audio.currentTime>=loopOut)audio.currentTime=loopIn;status.textContent=loopToggle.checked?"Loop enabled":"Loop disabled";update();});

@@ -16,8 +16,8 @@ body{padding:clamp(4px,1.8vw,22px)}
 .logo img{display:block;width:100%;height:100%;object-fit:contain}
 .studio-title{font-size:clamp(27px,5vw,58px);font-weight:400;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Upper transport strip */
-.transport-row{display:grid;grid-template-columns:17% 1fr;border-bottom:10px solid #050505;min-height:0}
-.transport-empty{border-right:10px solid #050505}
+.transport-row{display:grid;grid-template-columns:17% 1fr;border-bottom:10px solid #050505;min-height:142px}
+.transport-empty{border-right:10px solid #050505;min-width:0;display:flex;align-items:stretch;overflow:hidden}
 .transport-tools{padding:7px 10px;display:flex;gap:7px;align-items:center;font-size:11px;flex-wrap:wrap}
 .transport-tools button{border:1px solid #333;background:#f1f1f1;color:#111;border-radius:3px;padding:5px 12px;font-weight:bold;font-size:11px;cursor:pointer}
 .transport-tools button:disabled{opacity:.4;cursor:not-allowed}
@@ -42,16 +42,16 @@ body{padding:clamp(4px,1.8vw,22px)}
 .playback-toggle span:after{content:"";position:absolute;width:5px;height:5px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.15s}
 .playback-toggle input:checked+span{background:#24b981}
 .playback-toggle input:checked+span:after{transform:translateX(6px)}
-.music-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 5px;border-bottom:3px solid #050505;background:#f0f3f6;font-size:10px}
-.music-controls label{display:flex;align-items:center;gap:3px;font-weight:bold;white-space:nowrap}
-.music-controls input[type=number]{width:48px;padding:3px;border:1px solid #777}
-.music-controls select{padding:3px;border:1px solid #777}
-.music-controls button{font-size:9px;font-weight:bold;padding:4px 5px;border:1px solid #333;background:#fff;border-radius:2px}
+.music-controls{width:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;padding:4px 3px;background:#f0f3f6;font-size:8px;overflow:hidden}
+.music-controls label{display:flex;align-items:center;justify-content:space-between;gap:2px;font-weight:bold;white-space:nowrap;min-width:0}
+.music-controls input[type=number]{width:35px;min-width:0;padding:2px;border:1px solid #777;font-size:8px}
+.music-controls select{width:35px;min-width:0;padding:2px;border:1px solid #777;font-size:8px}
+.music-controls button{width:100%;min-width:0;font-size:7px;font-weight:bold;padding:3px 1px;border:1px solid #333;background:#fff;border-radius:2px;white-space:nowrap}
 .music-controls button:disabled{opacity:.4}
-.music-controls span{font:9px monospace;white-space:nowrap}
-.barbeat-readout{font:bold 10px monospace;background:#102f57;color:#fff;padding:5px 6px;white-space:nowrap}
-.loop-toggle{padding:4px 5px;background:#dbe7f4;border:1px solid #8ba4bd}
-@media(max-width:700px){.music-controls{gap:4px;padding:5px 3px}.music-controls button{font-size:8px;padding:4px 3px}.music-controls span{font-size:8px}.barbeat-readout{font-size:9px}}
+.music-controls span{font:7px monospace;white-space:nowrap;text-align:center}
+.barbeat-readout{display:block;text-align:center;font:bold 8px monospace;background:#102f57;color:#fff;padding:4px 1px;white-space:nowrap}
+.loop-toggle{justify-content:center!important;padding:3px 1px;background:#dbe7f4;border:1px solid #8ba4bd;font-size:7px}
+@media(max-width:700px){.transport-row{min-height:150px}.music-controls{gap:3px;padding:3px 2px}.music-controls button{font-size:6px;padding:3px 0}.music-controls span{font-size:6px}.barbeat-readout{font-size:7px}}
 
 /* Main table */
 .workspace{display:grid;grid-template-columns:17% minmax(0,1fr) 24%;min-height:540px}
@@ -112,7 +112,7 @@ body.wave-resizing{user-select:none;cursor:grabbing}
  .studio-header{border-bottom-width:6px}
  .logo{width:58px;flex-basis:58px;padding:3px}
  .studio-title{font-size:clamp(20px,5vw,34px)}
- .transport-row{grid-template-columns:17% 1fr;border-bottom-width:6px}
+ .transport-row{grid-template-columns:17% 1fr;border-bottom-width:6px;min-height:150px}
  .transport-empty{border-right-width:6px}
  .workspace{grid-template-columns:17% minmax(0,1fr) 24%;min-height:430px}
  .timeline-area{border-right-width:6px}
@@ -134,7 +134,16 @@ body.wave-resizing{user-select:none;cursor:grabbing}
   </header>
 
   <section class="transport-row" aria-label="Transport area">
-    <div class="transport-empty"></div>
+    <div class="transport-empty">
+      <div class="music-controls" aria-label="Tempo, bar beat and loop controls">
+        <label>BPM <input id="tempoBpm" type="number" min="30" max="300" value="120"></label>
+        <label>TIME <select id="timeSignature"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option><option value="6">6/8</option></select></label>
+        <strong class="barbeat-readout" id="barBeatReadout">BAR 1 · BEAT 1</strong>
+        <button type="button" id="loopStartButton" disabled>SET LOOP IN</button><span id="loopStartReadout">IN —</span>
+        <button type="button" id="loopEndButton" disabled>SET LOOP OUT</button><span id="loopEndReadout">OUT —</span>
+        <label class="loop-toggle"><input type="checkbox" id="loopToggle" disabled> LOOP ON</label>
+      </div>
+    </div>
     <div class="transport-tools">
       <button type="button" id="transportPlay" disabled>▶ PLAY</button>
       <button type="button" id="transportPause" disabled>Ⅱ PAUSE</button>
@@ -165,14 +174,6 @@ body.wave-resizing{user-select:none;cursor:grabbing}
         <div class="timeline-tools"><span>ANALYZE</span><span>NORMALIZE</span><span>CLEANUP</span><span>MONO</span><span>STEREO</span></div>
         <div class="wave-resize-right" role="separator" aria-label="Resize waveform width" title="Drag to resize width"></div>
         <div class="wave-resize-bottom" role="separator" aria-label="Resize waveform height" title="Drag to resize height"></div>
-      </div>
-      <div class="music-controls" aria-label="Tempo, bar beat and loop controls">
-        <label>BPM <input id="tempoBpm" type="number" min="30" max="300" value="120"></label>
-        <label>TIME <select id="timeSignature"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option><option value="6">6/8</option></select></label>
-        <strong class="barbeat-readout" id="barBeatReadout">BAR 1 · BEAT 1</strong>
-        <button type="button" id="loopStartButton" disabled>SET LOOP IN</button><span id="loopStartReadout">IN —</span>
-        <button type="button" id="loopEndButton" disabled>SET LOOP OUT</button><span id="loopEndReadout">OUT —</span>
-        <label class="loop-toggle"><input type="checkbox" id="loopToggle" disabled> LOOP ON</label>
       </div>
     </section>
 

@@ -1,21 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="544" viewBox="0 0 512 544" role="img" aria-labelledby="title desc">
-<title id="title">Kleff Musik KM logo</title>
-<desc id="desc">Gold KM monogram on a black background with a refined gold frame and Kleff Musik lettering.</desc>
-<defs>
-  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1bd"/><stop offset=".22" stop-color="#d8ad58"/><stop offset=".5" stop-color="#fff0b0"/><stop offset=".76" stop-color="#b77b2c"/><stop offset="1" stop-color="#f3d58a"/></linearGradient>
-  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#17120b"/><stop offset="1" stop-color="#030303"/></linearGradient>
-  <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<rect width="512" height="544" rx="20" fill="url(#bg)"/>
-<rect x="18" y="18" width="476" height="508" rx="12" fill="none" stroke="url(#gold)" stroke-width="7"/>
-<rect x="30" y="30" width="452" height="484" rx="8" fill="none" stroke="#8b642d" stroke-width="2"/>
-<path d="M72 92h368M72 390h368" stroke="url(#gold)" stroke-width="3" opacity=".9"/>
-<path d="M100 78l20-20 20 20M372 78l20-20 20 20" fill="none" stroke="url(#gold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round" filter="url(#softGlow)">
-  <path d="M126 330V148h42v78l68-78h55l-82 91 88 91h-58l-71-75v75z" stroke-width="8"/>
-  <path d="M272 330V148h44l51 83 51-83h42v182h-43V220l-50 78-51-78v110z" stroke-width="8"/>
-</g>
-<path d="M80 356h352" stroke="#8d672e" stroke-width="2"/>
-<text x="256" y="432" text-anchor="middle" fill="url(#gold)" font-family="Georgia,serif" font-size="46" font-weight="bold" letter-spacing="5">KLEFF MUSIK</text>
-<text x="256" y="472" text-anchor="middle" fill="#d6b777" font-family="Arial,sans-serif" font-size="17" letter-spacing="8">STUDIO</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="68" viewBox="0 0 64 68">
+<defs><filter id="logo-sharpen" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 5 -1 0 -1 0" preserveAlpha="true"/></filter></defs>
+<image width="64" height="68" href="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wgARCABEAEADASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAAAAYBAwQCBf/EABgBAQEBAQEAAAAAAAAAAAAAAAIAAwEE/9oADAMBAAIQAxAAAAFa6lhCX7GXo9WamnulHloWke2VabMmaslo0vKume0h2SWBmWPTPfdoz3ef0168ohpVPZ8XXKvVmu2z0avOsD0U557y7FqyIxILgBUAVMBX/8QAIhAAAgEEAQUBAQAAAAAAAAAAAQIAAxESMRMEECEiMjBB/9oACAEBAAEFApaBSZxtDSYTHusSlREBwYtUWcjzEVg3RIYwtE3YWUQE9/6+02tPMVfvQotlRvYk+z7TfIyhiGhPhWt0pMvePtIjlYpDdlSyF0SNWYx4IHgqQdT4auTOQTkhi/QKxSuHpkSL+pWyfl//xAAdEQACAgIDAQAAAAAAAAAAAAAAAQISETEQICFB/9oACAEDAQE/AVHJUqNYIG+JaIEY+FcbJtfBCm0WbH1//8QAHxEAAgICAQUAAAAAAAAAAAAAAAECEQMSMRAgITJB/9oACAECAQE/AZT1Nmb0RlZkVs9ekeTJfwbHK+DEnfkaHjTNEhLt/8QAJxAAAQIEBQMFAAAAAAAAAAAAAQARAhAhUQMSIDFxEyIwQVJhYoH/2gAIAQEABj8CnsVWEjTWFHpYD/KynCMX2CB6Ry29Sniw25VCRMnwb0Qw4ae4ygMW5T2X5PtWYIqA2XOi4Tgyyu4l2001FVvoDo0Ru8hwij4v/8QAIhAAAwACAQMFAQAAAAAAAAAAAAERITFBEFFhcYGh0fAw/9oACAEBAAE/IRMNMJsTvqPnwQ2RGuiVjWNflsjEq+Dgsw73RLwyY/TR6d8TJ9qJQajIHJ0YpelK6TUwbjUOatjyjJy4yjhdhus4QpzqhLVwMwbukoDLZ3x5G+0N75T+RWQ7XiG426AcojbfklP7IwFz2WTQJ78jZGjEiE6nGQ2BsYXZENDUasntKqbrZP8AIyCXheMCmnlephyU28sUhb4bHHNeM+R7/j//2gAMAwEAAgADAAAAELLjXwYYNXmqVfwkn4APHP/EABoRAQEBAQEBAQAAAAAAAAAAAAEAETEhECD/2gAIAQMBAT8QbmwONlfJYwFbw7Do2sbY4wGCOkYZ8OUz0Wvz/8QAGhEBAQEBAQEBAAAAAAAAAAAAAQARMSEQIP/aAAgBAgEBPxAurY0lDX4WAIOJMTZnghrepV17N49Q0wG6EcEB+f/EACUQAQACAgEEAQQDAAAAAAAAAAEAESExQVFhcaEQgZGx0cHh8P/aAAgBAQABPxDcRxKY50C4tRf5wG7rqnwDxPinOLl6WYtp9owNhiWxrOauX0fNPX19IGjzTbVt6D2xACyxUB1xDmx80JYnRnsQsFYt1ZGASyGsbLXLb3iRClVoAuIJaBzzv9Q/eZ7EVFa3YuXrQjVPEHq/iXDGyu2JzFCXnOiMEsRrvqWo8j+Z7k0PeOLkKXii8+cXK2ixhz9YsLC1+ITOT7Bn6hACWzHbcTHTBnbDk7sRvEQ+g7PEMKR31PJBCaBUxbIlOw8MMwIxtQtB6jMZhcz0FBDj5GFgS5Gh8zDt4E/uawlbUvohhc5qrzLLstUtA8C8/qFAHM6D/Md4CIWrimc48a4lhUDRcUZ8TAsKKaXOTwEAARYbmNnniXLZbLZcuW/H/9k=" filter="url(#logo-sharpen)"/>
 </svg>

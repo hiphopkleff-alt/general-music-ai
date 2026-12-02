@@ -370,7 +370,8 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
   time.textContent=fmt(t)+" / "+fmt(d);playhead.style.left=pct+"%";progress.style.width=pct+"%";if(channelSlider){channelSlider.value=String(Math.round(pct*10));channelSlider.style.setProperty("--play-progress",pct+"%");}
 
   play.textContent=audio.paused?"▶ PLAY":"▶ PLAYING";pause.classList.toggle("active",!audio.paused&&d>0);
-  paintPeakMeters();\n  if(!audio.paused)raf=requestAnimationFrame(update);
+  paintPeakMeters();
+  if(!audio.paused)raf=requestAnimationFrame(update);
  }
  function enable(on){play.disabled=!on;pause.disabled=!on;stop.disabled=!on;if(channelSlider)channelSlider.disabled=!on;}
  function paintLoop(){loopButton.classList.toggle("active",loopEnabled);loopButton.setAttribute("aria-pressed",String(loopEnabled));audio.loop=loopEnabled;}

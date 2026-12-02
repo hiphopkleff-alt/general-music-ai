@@ -17,7 +17,7 @@ body{padding:clamp(4px,1.8vw,22px)}
 .studio-title{font-size:clamp(27px,5vw,58px);font-weight:400;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Upper transport strip */
 .transport-row{display:grid;grid-template-columns:17% 1fr;border-bottom:10px solid #050505;height:142px;min-height:0}
-.transport-empty{border-right:10px solid #050505;min-width:0;display:flex;align-items:stretch;overflow:hidden}
+.transport-empty{height:100px;align-self:start;border-right:10px solid #050505;min-width:0;display:flex;align-items:stretch;overflow:hidden}
 .transport-tools{padding:5px 10px;display:flex;gap:7px;align-items:flex-start;align-content:flex-start;font-size:11px;flex-wrap:wrap}
 .transport-tools button{border:1px solid #333;background:#f1f1f1;color:#111;border-radius:3px;padding:5px 12px;font-weight:bold;font-size:11px;cursor:pointer}
 .transport-tools button:disabled{opacity:.4;cursor:not-allowed}
@@ -43,14 +43,14 @@ body{padding:clamp(4px,1.8vw,22px)}
 .playback-toggle input:checked+span{background:#24b981}
 .playback-toggle input:checked+span:after{transform:translateX(6px)}
 .music-controls{width:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;padding:3px 1px;background:#f0f3f6;font-size:6px;overflow:hidden}
-.music-controls label{display:flex;align-items:center;justify-content:space-between;gap:1px;font-weight:bold;white-space:nowrap;min-width:0;font-size:6px}
+.music-controls label{display:flex;align-items:center;justify-content:space-between;gap:1px;font-weight:bold;white-space:nowrap;min-width:0;font-size:6px}.music-controls label:first-child{justify-content:flex-start;gap:1px}
 .music-controls input[type=number]{width:27px;min-width:0;height:13px;padding:0 1px;border:1px solid #777;font-size:7px}
 .music-controls select{width:100%;min-width:0;height:13px;padding:0 1px;border:1px solid #777;font-size:6px}
 .music-controls button{width:100%;min-width:0;height:12px;font-size:5px;font-weight:bold;padding:0;border:1px solid #333;background:#fff;border-radius:2px;white-space:nowrap}
 .music-controls button:disabled{opacity:.4}
 .music-controls span{font:5px monospace;white-space:nowrap;text-align:center}
-.barbeat-select-label{display:flex;align-items:center;gap:2px;background:#102f57;color:#fff;padding:2px;font-size:5px!important}.barbeat-select{flex:1;width:1px!important;min-width:0;height:12px!important;background:#fff;color:#111;font-size:5px!important}
-.loop-toggle{justify-content:center!important;padding:1px;background:#dbe7f4;border:1px solid #8ba4bd;font-size:5px!important;height:12px}
+.barbeat-select-label{display:flex;align-items:center;gap:2px;background:#102f57;color:#fff;padding:2px;font-size:5px!important}.barbeat-select{flex:0 0 35px;width:35px!important;min-width:35px;height:15px!important;background:#fff;color:#111;font-size:6px!important}
+.loop-toggle{display:block!important;flex:0 0 27px;width:27px!important;min-width:27px;height:13px!important;padding:0!important;background:#dbe7f4;border:1px solid #8ba4bd;border-radius:2px;color:#111;font-size:6px!important;line-height:11px!important;text-align:center;cursor:pointer}.loop-toggle.active{background:#15539a;color:#fff;border-color:#0b2e65}
 @media(max-width:700px){.transport-row{height:150px;min-height:0}.music-controls{gap:3px;padding:3px 2px}.music-controls button{font-size:6px;padding:3px 0}.music-controls span{font-size:6px}.barbeat-select{font-size:5px!important}}
 
 /* Main table */
@@ -113,7 +113,7 @@ body.wave-resizing{user-select:none;cursor:grabbing}
  .logo{width:58px;flex-basis:58px;padding:3px}
  .studio-title{font-size:clamp(20px,5vw,34px)}
  .transport-row{grid-template-columns:17% 1fr;border-bottom-width:6px;height:150px;min-height:0}
- .transport-empty{border-right-width:6px}
+ .transport-empty{height:100px;border-right-width:6px}
  .workspace{grid-template-columns:17% minmax(0,1fr) 24%;min-height:430px}
  .timeline-area{border-right-width:6px}
  .mixer-area{grid-template-rows:300px 1fr}
@@ -139,9 +139,7 @@ body.wave-resizing{user-select:none;cursor:grabbing}
         <label>BPM <input id="tempoBpm" type="number" min="30" max="300" value="120"></label>
         <label>TIME <select id="timeSignature"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option><option value="6">6/8</option></select></label>
         <label class="barbeat-select-label">BAR/BEAT <select id="barBeatMode" class="barbeat-select"><option value="both">BAR + BEAT</option><option value="bar">BAR ONLY</option><option value="beat">BEAT ONLY</option></select></label>
-        <button type="button" id="loopStartButton" disabled>SET LOOP IN</button><span id="loopStartReadout">IN —</span>
-        <button type="button" id="loopEndButton" disabled>SET LOOP OUT</button><span id="loopEndReadout">OUT —</span>
-        <label class="loop-toggle"><input type="checkbox" id="loopToggle" disabled> LOOP ON</label>
+        <button type="button" id="loopToggleButton" class="loop-toggle" aria-pressed="false">LOOP</button>
       </div>
     </div>
     <div class="transport-tools">
@@ -245,12 +243,12 @@ body.wave-resizing{user-select:none;cursor:grabbing}
  const sourceButton=document.getElementById("audioSourceButton");
  const play=document.getElementById("transportPlay"),pause=document.getElementById("transportPause"),stop=document.getElementById("transportStop");
  const time=document.getElementById("transportTime"),status=document.getElementById("transportStatus");
- const timeline=document.querySelector(".timeline-preview"),playhead=document.getElementById("playhead"),progress=document.getElementById("waveProgress");\n const channelSlider=document.getElementById("channelPlaybackSlider");
+ const timeline=document.querySelector(".timeline-preview"),playhead=document.getElementById("playhead"),progress=document.getElementById("waveProgress");
+ const channelSlider=document.getElementById("channelPlaybackSlider");
 
  const bpmInput=document.getElementById("tempoBpm"),meterInput=document.getElementById("timeSignature");
- const inButton=document.getElementById("loopStartButton"),outButton=document.getElementById("loopEndButton"),loopToggle=document.getElementById("loopToggle");
- const inText=document.getElementById("loopStartReadout"),outText=document.getElementById("loopEndReadout");
- let objectUrl=null,raf=0,loopIn=null,loopOut=null,scrubbing=false;
+ const loopButton=document.getElementById("loopToggleButton");
+ let objectUrl=null,raf=0,loopEnabled=false,scrubbing=false;
  const fmt=n=>{n=Number.isFinite(n)?Math.max(0,n):0;return String(Math.floor(n/60)).padStart(2,"0")+":"+String(Math.floor(n%60)).padStart(2,"0")};
  const bpm=()=>Math.max(30,Math.min(300,Number(bpmInput.value)||120));
  const beats=()=>Number(meterInput.value)||4;
@@ -262,27 +260,27 @@ body.wave-resizing{user-select:none;cursor:grabbing}
   play.textContent=audio.paused?"▶ PLAY":"▶ PLAYING";pause.classList.toggle("active",!audio.paused&&d>0);
   if(!audio.paused)raf=requestAnimationFrame(update);
  }
- function enable(on){play.disabled=!on;pause.disabled=!on;stop.disabled=!on;inButton.disabled=!on;outButton.disabled=!on;loopToggle.disabled=!on;if(channelSlider)channelSlider.disabled=!on;}
- function setLoopLabels(){inText.textContent="IN "+(loopIn===null?"—":musicalPosition(loopIn).bar+"."+musicalPosition(loopIn).beat);outText.textContent="OUT "+(loopOut===null?"—":musicalPosition(loopOut).bar+"."+musicalPosition(loopOut).beat);}
+ function enable(on){play.disabled=!on;pause.disabled=!on;stop.disabled=!on;if(channelSlider)channelSlider.disabled=!on;}
+ function paintLoop(){loopButton.classList.toggle("active",loopEnabled);loopButton.setAttribute("aria-pressed",String(loopEnabled));audio.loop=loopEnabled;}
  sourceButton.addEventListener("click",()=>fileInput.click());
  fileInput.addEventListener("change",()=>{
   const file=fileInput.files&&fileInput.files[0];if(!file)return;
   if(!file.type.startsWith("audio/")){status.textContent="Please choose a valid audio file";return;}
   audio.pause();cancelAnimationFrame(raf);if(objectUrl)URL.revokeObjectURL(objectUrl);
-  objectUrl=URL.createObjectURL(file);audio.src=objectUrl;audio.load();loopIn=null;loopOut=null;loopToggle.checked=false;setLoopLabels();
+  objectUrl=URL.createObjectURL(file);audio.src=objectUrl;audio.loop=loopEnabled;audio.load();paintLoop();
   status.textContent=file.name;enable(true);audio.currentTime=0;update();
  });
  play.addEventListener("click",async()=>{if(!audio.src)return;try{if(audio.ended)audio.currentTime=0;await audio.play();status.textContent="Playing audio";cancelAnimationFrame(raf);update();}catch(e){status.textContent="Unable to play this audio file";}});
  pause.addEventListener("click",()=>{if(!audio.src)return;if(!audio.paused){audio.pause();status.textContent="Paused";cancelAnimationFrame(raf);update();}else audio.play().then(()=>{status.textContent="Playing audio";update();}).catch(()=>{status.textContent="Unable to resume audio";});});
  stop.addEventListener("click",()=>{if(!audio.src)return;audio.pause();audio.currentTime=0;cancelAnimationFrame(raf);status.textContent="Stopped";update();});
  audio.addEventListener("loadedmetadata",()=>{update();status.textContent="Ready · "+(audio.duration?fmt(audio.duration):"Audio loaded");});
- audio.addEventListener("timeupdate",()=>{if(loopToggle.checked&&loopIn!==null&&loopOut!==null&&loopOut>loopIn&&audio.currentTime>=loopOut)audio.currentTime=loopIn;update();});
+ audio.addEventListener("timeupdate",update);
  audio.addEventListener("ended",()=>{cancelAnimationFrame(raf);status.textContent="Playback finished";update();});
  audio.addEventListener("error",()=>{status.textContent="This audio file could not be loaded";});
- timeline.addEventListener("click",e=>{if(!audio.src||!audio.duration||e.target.closest(".timeline-tools,.wave-resize-right,.wave-resize-bottom"))return;const r=timeline.getBoundingClientRect();audio.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*audio.duration;update();});\n if(channelSlider){channelSlider.addEventListener("input",()=>{if(!audio.src||!audio.duration)return;audio.currentTime=(Number(channelSlider.value)/1000)*audio.duration;channelSlider.style.setProperty("--play-progress",channelSlider.value/10+"%");update();});}
- inButton.addEventListener("click",()=>{if(!audio.src)return;loopIn=audio.currentTime;if(loopOut!==null&&loopOut<=loopIn)loopOut=null;setLoopLabels();status.textContent="Loop start set";});
- outButton.addEventListener("click",()=>{if(!audio.src)return;if(loopIn===null){status.textContent="Set LOOP IN first";return;}if(audio.currentTime<=loopIn){status.textContent="Loop end must be after loop start";return;}loopOut=audio.currentTime;setLoopLabels();status.textContent="Loop end set";});
- loopToggle.addEventListener("change",()=>{if(loopToggle.checked&&(loopIn===null||loopOut===null||loopOut<=loopIn)){loopToggle.checked=false;status.textContent="Set valid LOOP IN and LOOP OUT first";return;}if(loopToggle.checked&&audio.currentTime>=loopOut)audio.currentTime=loopIn;status.textContent=loopToggle.checked?"Loop enabled":"Loop disabled";update();});
+ timeline.addEventListener("click",e=>{if(!audio.src||!audio.duration||e.target.closest(".timeline-tools,.wave-resize-right,.wave-resize-bottom"))return;const r=timeline.getBoundingClientRect();audio.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*audio.duration;update();});
+ if(channelSlider){channelSlider.addEventListener("input",()=>{if(!audio.src||!audio.duration)return;audio.currentTime=(Number(channelSlider.value)/1000)*audio.duration;channelSlider.style.setProperty("--play-progress",channelSlider.value/10+"%");update();});}
+ loopButton.addEventListener("click",()=>{loopEnabled=!loopEnabled;paintLoop();status.textContent=loopEnabled?"Loop enabled":"Loop disabled";});
+ paintLoop();
  bpmInput.addEventListener("input",update);meterInput.addEventListener("change",update);
  window.addEventListener("beforeunload",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
 })();

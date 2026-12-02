@@ -509,10 +509,11 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
  const mainAudio=window.studioAudioElement;
  const mainCard=channelArea.querySelector('.channel-preview');
  const mainState={audio:mainAudio,main:true,muted:false,output:'master',pan:0};
+ selectedCard=mainCard;
  const recordButtons=()=>Array.from(channelArea.querySelectorAll('[data-action="record"]'));
  let channelCount=1, stream=null, recorder=null, chunks=[], recording=false, raf=0;
  let recordingCard=null, recordingContext=null, recordingAnalyser=null, recordingSource=null;
- let sharedContext=null, soloCard=null;
+ let sharedContext=null, soloCard=null, selectedCard=null;
  const extraState=new WeakMap();
  function say(message){if(status)status.textContent=message;}
  function getContext(){
@@ -578,7 +579,8 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
   ctx.stroke();raf=requestAnimationFrame(draw);
  }
  function loadFileIntoCard(card,file){
-  if(!file||!file.type.startsWith('audio/')){say('Choose a valid audio file.');return;}
+  selectedCard=card;
+  if(!file||(!file.type.startsWith('audio/')&&!/\\.(mp3|wav|m4a|aac|ogg|flac|webm)$/i.test(file.name))){say('Choose a valid audio file.');return;}
   let st=stateFor(card);if(!st)st=makeExtraAudio(card);
   if(st.url)URL.revokeObjectURL(st.url);
   st.url=URL.createObjectURL(file);st.audio.src=st.url;st.audio.load();
@@ -664,11 +666,11 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
  }
  channelArea.addEventListener('click',e=>{
   const load=e.target.closest('.audio-source-button');
-  if(load){const card=load.closest('.channel-preview');if(card===mainCard)fileInput.click();else openPicker(card);return;}
+  if(load){const card=load.closest('.channel-preview');selectedCard=card;if(card!==mainCard)openPicker(card);return;}
   const name=e.target.closest('[data-role="channel-name"]');
   if(name){const next=prompt('Rename channel:',name.textContent.trim());if(next&&next.trim())name.textContent=next.trim().slice(0,32);return;}
   const button=e.target.closest('[data-action]');if(!button)return;
-  const card=button.closest('.channel-preview'),action=button.dataset.action,st=stateFor(card);
+  const card=button.closest('.channel-preview'),action=button.dataset.action,st=stateFor(card);selectedCard=card;
   if(action==='record'){if(recording&&recordingCard===card)stopRecording();else if(recording){say('Stop the current recording first.');}else startRecording(card);return;}
   if(action==='remove'){
    if(card===mainCard){say('The main channel cannot be removed.');return;}
@@ -689,20 +691,56 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
   const card=e.target.closest('.channel-preview'),st=stateFor(card);if(st)st.output=e.target.value;
   applyMix();say(e.target.value==='none'?'Output set to NONE':'Output routed to MASTER');
  });
- // ADD CHANNEL is handled through the channel panel's delegated click listener.
- timeline.addEventListener('click',e=>{
-  const button=e.target.closest('[data-wave-action]');if(!button)return;
-  const action=button.dataset.waveAction,player=mainAudio;
+ function encodeStudioWav(buffer){
+  const channels=buffer.numberOfChannels,length=buffer.length,rate=buffer.sampleRate,bytes=44+length*channels*2,ab=new ArrayBuffer(bytes),v=new DataView(ab);
+  const write=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  write(0,'RIFF');v.setUint32(4,bytes-8,true);write(8,'WAVE');write(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,rate,true);v.setUint32(28,rate*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);write(36,'data');v.setUint32(40,bytes-44,true);
+  let offset=44;for(let i=0;i<length;i++)for(let c=0;c<channels;c++){const x=Math.max(-1,Math.min(1,buffer.getChannelData(c)[i]));v.setInt16(offset,x<0?x*32768:x*32767,true);offset+=2}return new Blob([ab],{type:'audio/wav'});
+ }
+ async function getSelectedBuffer(){
+  const card=selectedCard||mainCard,st=stateFor(card);if(!st?.audio?.src)throw new Error('Load or record audio in the selected channel first.');
+  const url=st.audio.currentSrc||st.audio.src,response=await fetch(url);if(!response.ok)throw new Error('Could not read selected audio.');
+  const bytes=await response.arrayBuffer(),ac=getContext();if(!ac)throw new Error('Web Audio is not supported in this browser.');
+  return {card,st,buffer:await ac.decodeAudioData(bytes.slice(0))};
+ }
+ function replaceSelectedAudio(card,st,blob,label){
+  const nextUrl=URL.createObjectURL(blob);st.audio.pause();if(st.url)URL.revokeObjectURL(st.url);st.url=nextUrl;st.audio.src=nextUrl;st.audio.load();
+  const name=card.querySelector('.file-name');if(name)name.textContent=label;applyMix();
+ }
+ async function processSelectedAudio(action){
+  const {card,st,buffer}=await getSelectedBuffer();
   if(action==='analyze'){
-   if(!player?.src){say('Load or record audio before analysis.');return;}
-   const duration=Number.isFinite(player.duration)?player.duration.toFixed(1)+' seconds':'loading';
-   say('ANALYSIS · '+duration+' · '+(player.audioTracks?.length||1)+' audio track(s).');return;
+   let peak=0,sum=0,count=0,clips=0;
+   for(let c=0;c<buffer.numberOfChannels;c++){const data=buffer.getChannelData(c);for(let i=0;i<data.length;i++){const x=Math.abs(data[i]);if(x>peak)peak=x;if(x>=.999)clips++;sum+=data[i]*data[i];count++;}}
+   const rms=Math.sqrt(sum/Math.max(1,count)),db=x=>x>0?(20*Math.log10(x)).toFixed(1)+' dBFS':'−∞ dBFS';
+   say('ANALYSIS · '+buffer.duration.toFixed(2)+'s · '+buffer.numberOfChannels+' CH · PEAK '+db(peak)+' · RMS '+db(rms)+' · CLIPS '+clips);return;
   }
+  let output=buffer;
   if(action==='normalize'){
-   say('NORMALIZE requires decoding and rendering the selected audio; this source is left unchanged.');return;
+   let peak=0;for(let c=0;c<buffer.numberOfChannels;c++){const d=buffer.getChannelData(c);for(let i=0;i<d.length;i++)peak=Math.max(peak,Math.abs(d[i]));}
+   if(!peak)throw new Error('The selected audio is silent.');
+   const gain=Math.min(4,0.8912509/peak);
+   const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!AC)throw new Error('Offline audio processing is unavailable.');
+   const off=new AC(buffer.numberOfChannels,buffer.length,buffer.sampleRate),src=off.createBufferSource(),g=off.createGain();src.buffer=buffer;g.gain.value=gain;src.connect(g);g.connect(off.destination);src.start();output=await off.startRendering();
+   say('NORMALIZED · PEAK TARGET −1.0 dBFS');
+  }else if(action==='cleanup'){
+   const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!AC)throw new Error('Offline audio processing is unavailable.');
+   const off=new AC(buffer.numberOfChannels,buffer.length,buffer.sampleRate),src=off.createBufferSource(),hp=off.createBiquadFilter(),comp=off.createDynamicsCompressor();
+   src.buffer=buffer;hp.type='highpass';hp.frequency.value=75;hp.Q.value=.707;comp.threshold.value=-32;comp.knee.value=18;comp.ratio.value=2.5;comp.attack.value=.012;comp.release.value=.18;
+   src.connect(hp);hp.connect(comp);comp.connect(off.destination);src.start();output=await off.startRendering();
+   say('CLEANUP APPLIED · 75 Hz RUMBLE FILTER + GENTLE DYNAMICS');
+  }else if(action==='mono'||action==='stereo'){
+   const channels=action==='mono'?1:2,AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+   if(!AC)throw new Error('Offline audio processing is unavailable.');
+   const off=new AC(channels,buffer.length,buffer.sampleRate),src=off.createBufferSource();src.buffer=buffer;src.connect(off.destination);src.start();output=await off.startRendering();
+   timeline.dataset.channelMode=action;say(action==='mono'?'CONVERTED TO MONO':'CONVERTED TO 2-CHANNEL STEREO');
   }
-  if(action==='cleanup'){say('CLEANUP requires a noise-reduction processor; no destructive change was made.');return;}
-  if(action==='mono'||action==='stereo'){timeline.dataset.channelMode=action;say(action.toUpperCase()+' mode selected for the next recording.');return;}
+  replaceSelectedAudio(card,st,encodeStudioWav(output),(card.querySelector('.channel-heading')?.textContent||'CHANNEL')+' · '+action.toUpperCase()+'.WAV');
+ }
+ timeline.addEventListener('click',async e=>{
+  const button=e.target.closest('[data-wave-action]');if(!button)return;
+  const action=button.dataset.waveAction;button.disabled=true;
+  try{await processSelectedAudio(action)}catch(err){say(action.toUpperCase()+' · '+(err.message||'Processing failed'));}finally{button.disabled=false;}
  });
  window.addEventListener('resize',sizeCanvas);
  window.addEventListener('beforeunload',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());cancelAnimationFrame(raf);});

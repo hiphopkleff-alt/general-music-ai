@@ -18,7 +18,18 @@ body{padding:clamp(4px,1.8vw,22px)}
 /* Upper transport strip */
 .transport-row{display:grid;grid-template-columns:17% 1fr;border-bottom:10px solid #050505;min-height:0}
 .transport-empty{border-right:10px solid #050505}
-.transport-tools{padding:7px 10px;display:flex;gap:7px;align-items:flex-start;font-size:11px}
+.transport-tools{padding:7px 10px;display:flex;gap:7px;align-items:center;font-size:11px;flex-wrap:wrap}
+.transport-tools button{border:1px solid #333;background:#f1f1f1;color:#111;border-radius:3px;padding:5px 12px;font-weight:bold;font-size:11px;cursor:pointer}
+.transport-tools button:disabled{opacity:.4;cursor:not-allowed}
+.transport-tools button.active{background:#15539a;color:#fff;border-color:#0b2e65}
+.transport-time{font:11px/1.2 monospace;margin-left:5px;white-space:nowrap}
+.transport-status{font-size:9px;color:#444;white-space:nowrap}
+.channel-actions button{border:0;cursor:pointer}
+.timeline-preview{cursor:pointer;touch-action:pan-y}
+.playhead{position:absolute;z-index:3;top:10px;bottom:13px;left:0;width:2px;background:#ffdf69;pointer-events:none;box-shadow:0 0 4px #111}
+.wave-progress{position:absolute;z-index:1;top:10px;bottom:13px;left:0;width:0;background:rgba(100,190,255,.16);pointer-events:none}
+.audio-file-input{display:none}
+
 /* Main table */
 .workspace{display:grid;grid-template-columns:17% minmax(0,1fr) 24%;min-height:540px}
 .channel-area{border-right:0;min-width:0}
@@ -93,6 +104,7 @@ body.wave-resizing{user-select:none;cursor:grabbing}
 </head>
 <body>
 <main class="studio-frame" aria-label="Mr. Kleffmusik studio layout">
+  <input class="audio-file-input" id="studioAudioFile" type="file" accept="audio/*">
   <header class="studio-header">
     <div class="logo"><img src="/studio/km-logo.svg" alt="Mr Kleff Musik original logo"></div>
     <div class="studio-title">Mr. Kleffmusik studio</div>
@@ -100,7 +112,13 @@ body.wave-resizing{user-select:none;cursor:grabbing}
 
   <section class="transport-row" aria-label="Transport area">
     <div class="transport-empty"></div>
-    <div class="transport-tools"><span>Play</span><span>pause</span><span>stop</span></div>
+    <div class="transport-tools">
+      <button type="button" id="transportPlay" disabled>▶ PLAY</button>
+      <button type="button" id="transportPause" disabled>Ⅱ PAUSE</button>
+      <button type="button" id="transportStop" disabled>■ STOP</button>
+      <span class="transport-time" id="transportTime">00:00 / 00:00</span>
+      <span class="transport-status" id="transportStatus">Import an audio file to begin</span>
+    </div>
   </section>
 
   <section class="workspace" aria-label="Studio table">
@@ -108,7 +126,7 @@ body.wave-resizing{user-select:none;cursor:grabbing}
       <div class="channel-preview">
         <div class="channel-heading">CHANNEL 1</div>
         <div class="file-name">♫  AUDIO INPUT</div>
-        <div class="channel-actions"><b>IMPORT</b><b>S</b><b>M</b><b>X</b><b class="record-button">● REC</b></div>
+        <div class="channel-actions"><button type="button" id="importAudio" aria-label="Import audio">IMPORT</button><b>S</b><b>M</b><b>X</b><b class="record-button">● REC</b></div>
         <div class="channel-mix-row"><div><div>PAN</div><div class="mini-slider"></div></div><div class="output-mini">OUT ▾</div><div><div>VOL</div><div class="mini-slider"></div></div></div>
       </div>
       <div class="add-channel">Add channel</div>
@@ -116,7 +134,7 @@ body.wave-resizing{user-select:none;cursor:grabbing}
 
     <section class="timeline-area" aria-label="Timeline and waveform preview">
       <div class="timeline-preview">
-        <div class="timeline-ruler"></div><div class="wave-center"></div>
+        <div class="timeline-ruler"></div><div class="wave-center"></div><div class="wave-progress" id="waveProgress"></div><div class="playhead" id="playhead"></div>
         <div class="wave-bars">
           <span style="height:24%"></span><span style="height:42%"></span><span style="height:70%"></span><span style="height:36%"></span><span style="height:86%"></span><span style="height:54%"></span><span style="height:28%"></span><span style="height:74%"></span><span style="height:45%"></span><span style="height:92%"></span><span style="height:38%"></span><span style="height:60%"></span><span style="height:82%"></span><span style="height:31%"></span><span style="height:68%"></span><span style="height:48%"></span><span style="height:90%"></span><span style="height:34%"></span><span style="height:72%"></span><span style="height:52%"></span><span style="height:80%"></span><span style="height:26%"></span><span style="height:64%"></span><span style="height:42%"></span><span style="height:94%"></span><span style="height:56%"></span><span style="height:30%"></span><span style="height:76%"></span><span style="height:46%"></span><span style="height:84%"></span><span style="height:35%"></span><span style="height:66%"></span><span style="height:50%"></span><span style="height:88%"></span><span style="height:40%"></span><span style="height:72%"></span><span style="height:28%"></span><span style="height:58%"></span><span style="height:90%"></span><span style="height:44%"></span><span style="height:78%"></span><span style="height:32%"></span><span style="height:62%"></span><span style="height:48%"></span><span style="height:86%"></span><span style="height:36%"></span><span style="height:70%"></span><span style="height:54%"></span><span style="height:92%"></span><span style="height:38%"></span><span style="height:64%"></span><span style="height:46%"></span><span style="height:82%"></span><span style="height:30%"></span><span style="height:72%"></span><span style="height:50%"></span><span style="height:88%"></span><span style="height:40%"></span><span style="height:68%"></span><span style="height:34%"></span><span style="height:80%"></span><span style="height:56%"></span><span style="height:94%"></span><span style="height:42%"></span><span style="height:74%"></span><span style="height:30%"></span><span style="height:62%"></span><span style="height:48%"></span><span style="height:86%"></span><span style="height:36%"></span><span style="height:70%"></span><span style="height:52%"></span><span style="height:90%"></span><span style="height:40%"></span><span style="height:66%"></span><span style="height:28%"></span><span style="height:78%"></span><span style="height:46%"></span><span style="height:84%"></span><span style="height:34%"></span><span style="height:60%"></span><span style="height:48%"></span><span style="height:92%"></span><span style="height:38%"></span><span style="height:72%"></span><span style="height:54%"></span><span style="height:86%"></span><span style="height:32%"></span><span style="height:64%"></span><span style="height:44%"></span><span style="height:80%"></span><span style="height:36%"></span><span style="height:70%"></span><span style="height:50%"></span><span style="height:90%"></span><span style="height:40%"></span><span style="height:68%"></span><span style="height:30%"></span><span style="height:76%"></span><span style="height:46%"></span><span style="height:88%"></span><span style="height:34%"></span><span style="height:62%"></span><span style="height:50%"></span><span style="height:82%"></span><span style="height:38%"></span><span style="height:72%"></span><span style="height:54%"></span><span style="height:90%"></span><span style="height:42%"></span><span style="height:66%"></span><span style="height:30%"></span><span style="height:78%"></span><span style="height:48%"></span><span style="height:86%"></span><span style="height:36%"></span><span style="height:70%"></span><span style="height:52%"></span><span style="height:94%"></span><span style="height:40%"></span><span style="height:74%"></span><span style="height:32%"></span><span style="height:64%"></span><span style="height:46%"></span><span style="height:84%"></span>
         </div>
@@ -187,5 +205,66 @@ body.wave-resizing{user-select:none;cursor:grabbing}
 })();
 </script>
 
+
+<script>
+(function(){
+ const audio=new Audio();
+ audio.preload="metadata";
+ const fileInput=document.getElementById("studioAudioFile");
+ const importButton=document.getElementById("importAudio");
+ const play=document.getElementById("transportPlay");
+ const pause=document.getElementById("transportPause");
+ const stop=document.getElementById("transportStop");
+ const time=document.getElementById("transportTime");
+ const status=document.getElementById("transportStatus");
+ const timeline=document.querySelector(".timeline-preview");
+ const playhead=document.getElementById("playhead");
+ const progress=document.getElementById("waveProgress");
+ let objectUrl=null, raf=0;
+ const fmt=n=>{n=Number.isFinite(n)?Math.max(0,n):0;return String(Math.floor(n/60)).padStart(2,"0")+":"+String(Math.floor(n%60)).padStart(2,"0")};
+ function update(){
+   const d=audio.duration||0, t=audio.currentTime||0, pct=d?Math.min(100,t/d*100):0;
+   time.textContent=fmt(t)+" / "+fmt(d);
+   playhead.style.left=pct+"%"; progress.style.width=pct+"%";
+   play.textContent=audio.paused?"▶ PLAY":"▶ PLAYING";
+   pause.classList.toggle("active",!audio.paused&&d>0);
+   if(!audio.paused)raf=requestAnimationFrame(update);
+ }
+ function enable(on){play.disabled=!on;pause.disabled=!on;stop.disabled=!on}
+ importButton.addEventListener("click",()=>fileInput.click());
+ fileInput.addEventListener("change",()=>{
+   const file=fileInput.files&&fileInput.files[0];if(!file)return;
+   if(!file.type.startsWith("audio/")){status.textContent="Please choose a valid audio file";return}
+   audio.pause();cancelAnimationFrame(raf);
+   if(objectUrl)URL.revokeObjectURL(objectUrl);
+   objectUrl=URL.createObjectURL(file);audio.src=objectUrl;audio.load();
+   status.textContent=file.name;enable(true);audio.currentTime=0;update();
+ });
+ play.addEventListener("click",async()=>{
+   if(!audio.src){status.textContent="Import an audio file first";return}
+   try{if(audio.ended)audio.currentTime=0;await audio.play();status.textContent="Playing audio";cancelAnimationFrame(raf);update()}
+   catch(e){status.textContent="Unable to play this audio file"}
+ });
+ pause.addEventListener("click",()=>{
+   if(!audio.src)return;
+   if(!audio.paused){audio.pause();status.textContent="Paused";cancelAnimationFrame(raf);update()}
+   else{audio.play().then(()=>{status.textContent="Playing audio";update()}).catch(()=>{status.textContent="Unable to resume audio"})}
+ });
+ stop.addEventListener("click",()=>{
+   if(!audio.src)return;
+   audio.pause();audio.currentTime=0;cancelAnimationFrame(raf);status.textContent="Stopped";update();
+ });
+ audio.addEventListener("loadedmetadata",()=>{update();status.textContent="Ready · "+(audio.duration?fmt(audio.duration):"Audio loaded")});
+ audio.addEventListener("timeupdate",update);
+ audio.addEventListener("ended",()=>{cancelAnimationFrame(raf);status.textContent="Playback finished";update()});
+ audio.addEventListener("error",()=>{status.textContent="This audio file could not be loaded"});
+ timeline.addEventListener("click",e=>{
+   if(!audio.src||!audio.duration||e.target.closest(".timeline-tools,.wave-resize-right,.wave-resize-bottom"))return;
+   const r=timeline.getBoundingClientRect();
+   audio.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*audio.duration;update();
+ });
+ window.addEventListener("beforeunload",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl)});
+})();
+</script>
 </body>
 </html>

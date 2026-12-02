@@ -161,7 +161,10 @@ body{
 
 
 /* Studio Section bottom mixer dock */
-.bottom-mixer-dock{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;min-height:290px;border-top:6px solid #05080d;background:linear-gradient(145deg,#17222e,#0b121b 60%,#18232e);overflow:hidden}
+.bottom-mixer-dock{--dock-track-height:340px;position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;height:calc(var(--dock-track-height) + 37px);min-height:277px;border-top:6px solid #05080d;background:linear-gradient(145deg,#17222e,#0b121b 60%,#18232e);overflow:hidden;padding-bottom:10px}
+.dock-resize-handle{position:absolute;z-index:8;left:0;right:0;bottom:0;height:12px;cursor:ns-resize;touch-action:none;background:linear-gradient(180deg,transparent,rgba(56,216,255,.45));border-top:1px solid rgba(150,190,220,.35)}
+.dock-resize-handle:active{background:rgba(56,216,255,.55)}
+body.dock-resizing{user-select:none;cursor:ns-resize}
 .dock-fixed{display:none}
 .dock-fixed .mixer-strip{min-height:214px;height:214px;gap:8px;padding:7px 3px}
 .dock-fixed .master .strip-title{font-size:10px}
@@ -174,8 +177,8 @@ body{
 .dock-toolbar strong{letter-spacing:1px}
 .dock-toolbar button,.dock-link{border:1px solid #a8c3d9;border-radius:3px;background:#173d60;color:#fff;font-size:8px;font-weight:bold;padding:3px 7px;cursor:pointer}
 .dock-toolbar span{color:#9fb2c4;font-size:8px;overflow:hidden;text-overflow:ellipsis}
-.dock-track-list{display:flex;align-items:stretch;gap:0;min-width:0;width:max-content;min-height:260px;overflow:visible}
-.dock-track{width:88px;min-width:88px;height:260px;min-height:260px;gap:7px;padding:6px 4px;border-right:2px solid #101820;cursor:grab;touch-action:pan-y}
+.dock-track-list{display:flex;align-items:stretch;gap:0;min-width:0;width:max-content;height:var(--dock-track-height,340px);min-height:220px;overflow:visible}
+.dock-track{width:88px;min-width:88px;height:var(--dock-track-height,340px);min-height:220px;gap:7px;padding:6px 4px;border-right:2px solid #101820;cursor:grab;touch-action:pan-y}
 .dock-track:active{cursor:grabbing}
 .dock-track .strip-title{font: bold 8px Arial,sans-serif;white-space:normal;text-align:center;line-height:1.15;min-height:18px}
 .dock-track .knob{width:20px}
@@ -264,6 +267,7 @@ body{
         <div class="mixer-strip track dock-track" draggable="true" data-track="1"><div class="strip-title">CHANNEL 1</div><div class="dock-link-row"><button type="button" class="dock-link" aria-pressed="false">LINK</button><span class="dock-track-number">1</span></div><div class="knob"></div><div class="level-meter"></div><div class="fader-rail"><div class="fader-cap"></div></div><div class="preset-label">Presets ▫</div></div><div class="mixer-strip track dock-track" draggable="true" data-track="2"><div class="strip-title">CHANNEL 2</div><div class="dock-link-row"><button type="button" class="dock-link" aria-pressed="false">LINK</button><span class="dock-track-number">2</span></div><div class="knob"></div><div class="level-meter"></div><div class="fader-rail"><div class="fader-cap"></div></div><div class="preset-label">Presets ▫</div></div><div class="mixer-strip track dock-track" draggable="true" data-track="3"><div class="strip-title">CHANNEL 3</div><div class="dock-link-row"><button type="button" class="dock-link" aria-pressed="false">LINK</button><span class="dock-track-number">3</span></div><div class="knob"></div><div class="level-meter"></div><div class="fader-rail"><div class="fader-cap"></div></div><div class="preset-label">Presets ▫</div></div><div class="mixer-strip track dock-track" draggable="true" data-track="4"><div class="strip-title">CHANNEL 4</div><div class="dock-link-row"><button type="button" class="dock-link" aria-pressed="false">LINK</button><span class="dock-track-number">4</span></div><div class="knob"></div><div class="level-meter"></div><div class="fader-rail"><div class="fader-cap"></div></div><div class="preset-label">Presets ▫</div></div><div class="mixer-strip track dock-track" draggable="true" data-track="5"><div class="strip-title">CHANNEL 5</div><div class="dock-link-row"><button type="button" class="dock-link" aria-pressed="false">LINK</button><span class="dock-track-number">5</span></div><div class="knob"></div><div class="level-meter"></div><div class="fader-rail"><div class="fader-cap"></div></div><div class="preset-label">Presets ▫</div></div><div class="mixer-strip track dock-track" draggable="true" data-track="6"><div class="strip-title">CHANNEL 6</div><div class="dock-link-row"><button type="button" class="dock-link" aria-pressed="false">LINK</button><span class="dock-track-number">6</span></div><div class="knob"></div><div class="level-meter"></div><div class="fader-rail"><div class="fader-cap"></div></div><div class="preset-label">Presets ▫</div></div><div class="mixer-strip track dock-track" draggable="true" data-track="7"><div class="strip-title">CHANNEL 7</div><div class="dock-link-row"><button type="button" class="dock-link" aria-pressed="false">LINK</button><span class="dock-track-number">7</span></div><div class="knob"></div><div class="level-meter"></div><div class="fader-rail"><div class="fader-cap"></div></div><div class="preset-label">Presets ▫</div></div><div class="mixer-strip track dock-track" draggable="true" data-track="8"><div class="strip-title">CHANNEL 8</div><div class="dock-link-row"><button type="button" class="dock-link" aria-pressed="false">LINK</button><span class="dock-track-number">8</span></div><div class="knob"></div><div class="level-meter"></div><div class="fader-rail"><div class="fader-cap"></div></div><div class="preset-label">Presets ▫</div></div>
       </div>
     </div>
+    <div class="dock-resize-handle" id="dockResizeHandle" role="separator" aria-orientation="horizontal" aria-label="Resize channel mixer height" title="Drag down to make channel strips taller; drag up to make them shorter"></div>
   </section>
 </main>
 
@@ -398,6 +402,31 @@ body{
  });
  list.addEventListener('drop',e=>{if(dragged)e.preventDefault();});
  list.addEventListener('dragend',()=>{if(dragged)dragged.classList.remove('dragging');dragged=null;});
+})();
+</script>
+
+<script>
+(function(){
+ const dock=document.querySelector('.bottom-mixer-dock');
+ const handle=document.getElementById('dockResizeHandle');
+ if(!dock||!handle)return;
+ let startY=0,startHeight=340;
+ handle.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  startY=e.clientY;
+  startHeight=parseFloat(getComputedStyle(dock).getPropertyValue('--dock-track-height'))||340;
+  handle.setPointerCapture(e.pointerId);
+  document.body.classList.add('dock-resizing');
+ });
+ handle.addEventListener('pointermove',e=>{
+  if(!handle.hasPointerCapture(e.pointerId))return;
+  const height=Math.max(220,Math.min(560,startHeight+e.clientY-startY));
+  dock.style.setProperty('--dock-track-height',height+'px');
+  dock.style.height='calc('+height+'px + 37px)';
+ });
+ function finish(){document.body.classList.remove('dock-resizing')}
+ handle.addEventListener('pointerup',finish);
+ handle.addEventListener('pointercancel',finish);
 })();
 </script>
 

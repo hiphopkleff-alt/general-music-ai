@@ -87,8 +87,19 @@ body{padding:clamp(4px,1.8vw,22px)}
 .wave-resize-right:active,.wave-resize-bottom:active{background:rgba(190,225,255,.75)}
 body.wave-resizing{user-select:none;cursor:grabbing}
 /* Mixer rack */
-.mixer-area{min-width:0;display:grid;grid-template-columns:72px 82px minmax(0,1fr);grid-template-rows:minmax(340px,1fr) 1fr;align-content:start}
+.mixer-area{min-width:0;display:grid;grid-template-columns:46px 72px 82px minmax(0,1fr);grid-template-rows:minmax(340px,1fr) 1fr;align-content:start}
 .mixer-strip{min-width:0;min-height:340px;border-right:5px solid #080808;display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 3px;overflow:hidden;color:#fff}
+.mixer-strip.current-track{background:linear-gradient(90deg,#26313d,#465463 48%,#202a35);gap:7px;padding:7px 2px}
+.current-track .strip-title{font:bold 10px Arial,sans-serif;font-style:normal}
+.current-track .peak-db{font:6px/1.4 monospace;color:#eaf3ff;text-align:center;white-space:pre-line}
+.peak-meter-shell{height:112px;width:15px;padding:2px;background:#101820;border:1px solid #9aa9b7;display:flex;align-items:flex-end;position:relative;overflow:hidden}
+.peak-meter-fill{width:100%;height:0;background:linear-gradient(to top,#27c76f 0 72%,#d5d82c 72% 90%,#ef4242 90%);transition:height .06s linear}
+.peak-meter-shell:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to top,transparent 0 8px,rgba(255,255,255,.35) 8px 9px);pointer-events:none}
+.current-fx{width:100%;display:flex;flex-direction:column;gap:3px}
+.current-fx span{display:block;padding:3px 1px;border:1px solid #7d8b99;background:#172330;color:#e8f1fa;text-align:center;font:5px Arial,sans-serif;white-space:nowrap;overflow:hidden}
+.master-fx{width:100%;display:flex;flex-direction:column;gap:3px;margin-top:2px}
+.master-fx-title{font:bold 6px Arial,sans-serif;text-align:center;color:#ffe4e4;letter-spacing:.5px}
+.master-fx-slot{height:15px;padding:2px 3px;border:1px solid rgba(255,220,220,.55);background:rgba(35,8,12,.55);color:#fff;font:6px/10px Arial,sans-serif;white-space:nowrap;overflow:hidden}
 .mixer-strip.master{background:linear-gradient(90deg,#771018,#bd252c 48%,#741018)}
 .mixer-strip.track{background:linear-gradient(90deg,#527817,#8db528 48%,#4d7218)}
 .mixer-strip.channel-mixer{background:linear-gradient(90deg,#50565d,#8b9299 48%,#454b52);align-items:stretch;gap:5px;padding:6px 3px;color:#f2f4f6}
@@ -116,9 +127,9 @@ body.wave-resizing{user-select:none;cursor:grabbing}
  .transport-empty{height:62px;border-right-width:6px}
  .workspace{grid-template-columns:17% minmax(0,1fr) 24%;min-height:430px}
  .timeline-area{border-right-width:6px}
- .mixer-area{grid-template-columns:62px 70px minmax(0,1fr);grid-template-rows:300px 1fr}
+ .mixer-area{grid-template-columns:40px 62px 70px minmax(0,1fr);grid-template-rows:300px 1fr}
  .mixer-strip{min-height:300px;padding:6px 2px;gap:10px}
- .level-meter{width:8px;height:80px}
+ .current-track .strip-title{font-size:8px}.peak-meter-shell{height:88px;width:11px}.current-track .peak-db{font-size:5px}.master-fx-slot{font-size:5px;height:13px;padding:1px}\n .level-meter{width:8px;height:80px}
  .fader-rail{width:8px;height:75px}
  .fader-cap{width:17px;height:14px;left:-5px}
  .preset-label{font-size:10px}
@@ -254,7 +265,7 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
     </section>
 
     <aside class="mixer-area" aria-label="Mixer rack">
-      <div class="mixer-strip master"><div class="strip-title">MASTER</div><div class="knob"></div><div class="level-meter"></div><div class="fader-rail"><div class="fader-cap"></div></div><div class="preset-label">Presets ▲</div></div>
+      <div class="mixer-strip current-track" aria-label="Current C utility track"><div class="strip-title">C</div><div class="peak-db" id="currentPeakDb">0.0 dB</div><div class="peak-meter-shell"><div class="peak-meter-fill" id="currentPeakFill"></div></div><div class="current-fx"><span>FX / METER</span><span>WAVE CANDY</span><span>UTILITY</span></div></div><div class="mixer-strip master"><div class="strip-title">MASTER</div><div class="knob"></div><div class="peak-db" id="masterPeakDb" style="font:6px monospace;color:#fff">0.0 dB</div><div class="peak-meter-shell"><div class="peak-meter-fill" id="masterPeakFill"></div></div><div class="master-fx"><div class="master-fx-title">MASTER EFFECTS</div><div class="master-fx-slot">＋ Add effect</div><div class="master-fx-slot">＋ Add effect</div><div class="master-fx-slot">＋ Add effect</div></div><div class="fader-rail"><div class="fader-cap"></div></div><div class="preset-label">Presets ▲</div></div>
       <div class="mixer-strip channel-mixer"><div class="strip-title">MIXER RACK</div><div class="mixer-control">Input</div><div class="mixer-control">FX / Reverb</div><div class="mixer-control">EQ / Filter</div><div class="mixer-control">Output</div><div class="mixer-graph"></div></div>
       <div class="mixer-empty"></div>
     </aside>
@@ -325,6 +336,21 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
 <script>
 (function(){
  const audio=new Audio();audio.preload="metadata";
+ let meterContext=null,meterAnalyser=null,meterSource=null,meterData=null,meterReady=false;
+ function setupPeakMeter(){
+  try{
+   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+   if(!meterContext){meterContext=new AC();meterAnalyser=meterContext.createAnalyser();meterAnalyser.fftSize=2048;meterData=new Float32Array(meterAnalyser.fftSize);meterSource=meterContext.createMediaElementSource(audio);meterSource.connect(meterAnalyser);meterAnalyser.connect(meterContext.destination);meterReady=true;}
+   if(meterContext.state==="suspended")meterContext.resume();
+  }catch(err){meterReady=false;}
+ }
+ function paintPeakMeters(){
+  if(!meterReady||!meterAnalyser)return;
+  meterAnalyser.getFloatTimeDomainData(meterData);
+  let peak=0;for(let i=0;i<meterData.length;i++)peak=Math.max(peak,Math.abs(meterData[i]));
+  const db=peak>0?20*Math.log10(peak):-60,shown=Math.max(-60,Math.min(6,db)),height=Math.max(0,Math.min(100,(shown+60)/66*100));
+  ["current","master"].forEach(id=>{const fill=document.getElementById(id+"PeakFill"),label=document.getElementById(id+"PeakDb");if(fill)fill.style.height=height+"%";if(label)label.textContent=(db<=-59.9?"−∞":db.toFixed(1))+" dB";});
+ }
  const fileInput=document.getElementById("studioAudioFile");
  const sourceButton=document.getElementById("audioSourceButton");
  const play=document.getElementById("transportPlay"),pause=document.getElementById("transportPause"),stop=document.getElementById("transportStop");
@@ -344,7 +370,7 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
   time.textContent=fmt(t)+" / "+fmt(d);playhead.style.left=pct+"%";progress.style.width=pct+"%";if(channelSlider){channelSlider.value=String(Math.round(pct*10));channelSlider.style.setProperty("--play-progress",pct+"%");}
 
   play.textContent=audio.paused?"▶ PLAY":"▶ PLAYING";pause.classList.toggle("active",!audio.paused&&d>0);
-  if(!audio.paused)raf=requestAnimationFrame(update);
+  paintPeakMeters();\n  if(!audio.paused)raf=requestAnimationFrame(update);
  }
  function enable(on){play.disabled=!on;pause.disabled=!on;stop.disabled=!on;if(channelSlider)channelSlider.disabled=!on;}
  function paintLoop(){loopButton.classList.toggle("active",loopEnabled);loopButton.setAttribute("aria-pressed",String(loopEnabled));audio.loop=loopEnabled;}
@@ -352,12 +378,12 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
  fileInput.addEventListener("change",()=>{
   const file=fileInput.files&&fileInput.files[0];if(!file)return;
   if(!file.type.startsWith("audio/")){status.textContent="Please choose a valid audio file";return;}
-  audio.pause();cancelAnimationFrame(raf);if(objectUrl)URL.revokeObjectURL(objectUrl);
+  audio.pause();cancelAnimationFrame(raf);setupPeakMeter();if(objectUrl)URL.revokeObjectURL(objectUrl);
   objectUrl=URL.createObjectURL(file);audio.src=objectUrl;audio.loop=loopEnabled;audio.load();paintLoop();
   status.textContent=file.name;enable(true);audio.currentTime=0;update();
  });
- play.addEventListener("click",async()=>{if(!audio.src)return;try{if(audio.ended)audio.currentTime=0;await audio.play();status.textContent="Playing audio";cancelAnimationFrame(raf);update();}catch(e){status.textContent="Unable to play this audio file";}});
- pause.addEventListener("click",()=>{if(!audio.src)return;if(!audio.paused){audio.pause();status.textContent="Paused";cancelAnimationFrame(raf);update();}else audio.play().then(()=>{status.textContent="Playing audio";update();}).catch(()=>{status.textContent="Unable to resume audio";});});
+ play.addEventListener("click",async()=>{if(!audio.src)return;try{setupPeakMeter();if(audio.ended)audio.currentTime=0;await audio.play();status.textContent="Playing audio";cancelAnimationFrame(raf);update();}catch(e){status.textContent="Unable to play this audio file";}});
+ pause.addEventListener("click",()=>{if(!audio.src)return;if(!audio.paused){audio.pause();status.textContent="Paused";cancelAnimationFrame(raf);update();}else audio.play().then(()=>{setupPeakMeter();status.textContent="Playing audio";update();}).catch(()=>{status.textContent="Unable to resume audio";});});
  stop.addEventListener("click",()=>{if(!audio.src)return;audio.pause();audio.currentTime=0;cancelAnimationFrame(raf);status.textContent="Stopped";update();});
  audio.addEventListener("loadedmetadata",()=>{update();status.textContent="Ready · "+(audio.duration?fmt(audio.duration):"Audio loaded");});
  audio.addEventListener("timeupdate",update);

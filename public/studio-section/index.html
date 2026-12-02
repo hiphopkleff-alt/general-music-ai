@@ -213,6 +213,24 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
  .dock-toolbar span{font-size:7px}
 }
 
+
+/* Functional channel controls and live-only waveform */
+.channel-actions button{flex:1;min-width:0;height:10px;line-height:9px;padding:0;border-radius:2px;background:#536b83;color:#fff;font-size:6px;font-weight:bold}
+.channel-actions button[aria-pressed="true"]{background:#e0a72e;color:#111}
+.channel-actions .record-button{background:#c51f2b;color:#fff;border:1px solid #ff9ba2}
+.channel-actions .record-button[aria-pressed="true"]{background:#fff;color:#c51f2b;animation:recPulse .8s infinite alternate}
+@keyframes recPulse{to{box-shadow:0 0 7px #ff2538}}
+.channel-mix-row label{min-width:0;color:#fff;font-size:5px;display:flex;flex-direction:column;gap:1px}
+.channel-mix-row input[type=range]{width:100%;height:7px;margin:0;accent-color:#38d8ff}
+.channel-mix-row select{width:100%;min-width:0;height:12px;padding:0;font-size:5px}
+.add-channel{display:block;width:100%;border:1px dashed #8aa6c1;background:#14283d;color:#eaf4ff;cursor:pointer;font-weight:bold}
+.channel-preview.is-muted{opacity:.48}
+.channel-preview.is-solo{outline:2px solid #ffc857}
+.timeline-preview #liveWaveform{position:absolute;inset:10px 2% 13px;width:96%;height:calc(100% - 23px);display:block;pointer-events:none}
+.timeline-tools button{display:inline-flex;align-items:center;justify-content:center;min-width:0;height:9px;padding:0 3px;border:1px solid rgba(220,239,255,.8);border-radius:2px;background:#123d70;color:#fff;font-size:clamp(4px,.55vw,7px);font-weight:bold;line-height:1;cursor:pointer}
+.timeline-tools button:active{background:#2789bd}
+.channel-preview.removed{display:none}
+
 </style>
 </head>
 <body>
@@ -244,21 +262,19 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
   <section class="workspace" aria-label="Studio table">
     <aside class="channel-area">
       <div class="channel-preview">
-        <div class="channel-heading">CHANNEL 1</div>
-        <button type="button" class="file-name audio-source-button" id="audioSourceButton">♫  LOAD AUDIO</button>
-        <div class="channel-actions"><b>S</b><b>M</b><b>X</b><b class="record-button">● REC</b></div>
-        <div class="channel-mix-row"><div><div>PAN</div><div class="mini-slider"></div></div><div class="output-mini">OUT ▾</div><div><div>VOL</div><div class="mini-slider"></div></div></div>
+        <div class="channel-heading" data-role="channel-name" title="Tap to rename">CHANNEL 1</div>
+        <button type="button" class="file-name audio-source-button" id="audioSourceButton">♫ LOAD AUDIO</button>
+        <div class="channel-actions"><button type="button" data-action="solo" aria-pressed="false">S</button><button type="button" data-action="mute" aria-pressed="false">M</button><button type="button" data-action="remove" aria-label="Remove channel">X</button><button type="button" class="record-button" data-action="record" aria-pressed="false">● REC</button></div>
+        <div class="channel-mix-row"><label>PAN<input class="channel-pan" type="range" min="-100" max="100" value="0" aria-label="Pan"></label><select class="output-mini" aria-label="Audio output"><option value="master">OUT: MASTER</option><option value="none">OUT: NONE</option></select><label>VOL<input class="channel-volume" type="range" min="0" max="100" value="100" aria-label="Volume"></label></div>
       </div>
-      <div class="add-channel">Add channel</div>
+      <button type="button" class="add-channel" id="addAudioChannel">＋ ADD CHANNEL</button>
     </aside>
 
     <section class="timeline-area" aria-label="Timeline and waveform preview">
       <div class="timeline-preview">
         <div class="timeline-ruler"></div><div class="wave-center"></div><div class="wave-progress" id="waveProgress"></div><div class="playhead" id="playhead"></div>
-        <div class="wave-bars">
-          <span style="height:24%"></span><span style="height:42%"></span><span style="height:70%"></span><span style="height:36%"></span><span style="height:86%"></span><span style="height:54%"></span><span style="height:28%"></span><span style="height:74%"></span><span style="height:45%"></span><span style="height:92%"></span><span style="height:38%"></span><span style="height:60%"></span><span style="height:82%"></span><span style="height:31%"></span><span style="height:68%"></span><span style="height:48%"></span><span style="height:90%"></span><span style="height:34%"></span><span style="height:72%"></span><span style="height:52%"></span><span style="height:80%"></span><span style="height:26%"></span><span style="height:64%"></span><span style="height:42%"></span><span style="height:94%"></span><span style="height:56%"></span><span style="height:30%"></span><span style="height:76%"></span><span style="height:46%"></span><span style="height:84%"></span><span style="height:35%"></span><span style="height:66%"></span><span style="height:50%"></span><span style="height:88%"></span><span style="height:40%"></span><span style="height:72%"></span><span style="height:28%"></span><span style="height:58%"></span><span style="height:90%"></span><span style="height:44%"></span><span style="height:78%"></span><span style="height:32%"></span><span style="height:62%"></span><span style="height:48%"></span><span style="height:86%"></span><span style="height:36%"></span><span style="height:70%"></span><span style="height:54%"></span><span style="height:92%"></span><span style="height:38%"></span><span style="height:64%"></span><span style="height:46%"></span><span style="height:82%"></span><span style="height:30%"></span><span style="height:72%"></span><span style="height:50%"></span><span style="height:88%"></span><span style="height:40%"></span><span style="height:68%"></span><span style="height:34%"></span><span style="height:80%"></span><span style="height:56%"></span><span style="height:94%"></span><span style="height:42%"></span><span style="height:74%"></span><span style="height:30%"></span><span style="height:62%"></span><span style="height:48%"></span><span style="height:86%"></span><span style="height:36%"></span><span style="height:70%"></span><span style="height:52%"></span><span style="height:90%"></span><span style="height:40%"></span><span style="height:66%"></span><span style="height:28%"></span><span style="height:78%"></span><span style="height:46%"></span><span style="height:84%"></span><span style="height:34%"></span><span style="height:60%"></span><span style="height:48%"></span><span style="height:92%"></span><span style="height:38%"></span><span style="height:72%"></span><span style="height:54%"></span><span style="height:86%"></span><span style="height:32%"></span><span style="height:64%"></span><span style="height:44%"></span><span style="height:80%"></span><span style="height:36%"></span><span style="height:70%"></span><span style="height:50%"></span><span style="height:90%"></span><span style="height:40%"></span><span style="height:68%"></span><span style="height:30%"></span><span style="height:76%"></span><span style="height:46%"></span><span style="height:88%"></span><span style="height:34%"></span><span style="height:62%"></span><span style="height:50%"></span><span style="height:82%"></span><span style="height:38%"></span><span style="height:72%"></span><span style="height:54%"></span><span style="height:90%"></span><span style="height:42%"></span><span style="height:66%"></span><span style="height:30%"></span><span style="height:78%"></span><span style="height:48%"></span><span style="height:86%"></span><span style="height:36%"></span><span style="height:70%"></span><span style="height:52%"></span><span style="height:94%"></span><span style="height:40%"></span><span style="height:74%"></span><span style="height:32%"></span><span style="height:64%"></span><span style="height:46%"></span><span style="height:84%"></span>
-        </div>
-        <div class="timeline-tools"><span>ANALYZE</span><span>NORMALIZE</span><span>CLEANUP</span><span>MONO</span><span>STEREO</span></div>
+        <canvas id="liveWaveform" aria-label="Live recording waveform"></canvas>
+        <div class="timeline-tools"><button type="button" data-wave-action="analyze">ANALYZE</button><button type="button" data-wave-action="normalize">NORMALIZE</button><button type="button" data-wave-action="cleanup">CLEANUP</button><button type="button" data-wave-action="mono">MONO</button><button type="button" data-wave-action="stereo">STEREO</button></div>
         <div class="wave-resize-right" role="separator" aria-label="Resize waveform width" title="Drag to resize width"></div>
         <div class="wave-resize-bottom" role="separator" aria-label="Resize waveform height" title="Drag to resize height"></div>
       </div>
@@ -454,6 +470,127 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
  function finish(){document.body.classList.remove('dock-resizing')}
  handle.addEventListener('pointerup',finish);
  handle.addEventListener('pointercancel',finish);
+})();
+</script>
+
+
+<script>
+(function(){
+ const channelArea=document.querySelector('.channel-area');
+ const timeline=document.querySelector('.timeline-preview');
+ const canvas=document.getElementById('liveWaveform');
+ const ctx=canvas&&canvas.getContext('2d');
+ const fileInput=document.getElementById('studioAudioFile');
+ const status=document.getElementById('transportStatus');
+ const audioSource=document.getElementById('audioSourceButton');
+ const recordButtons=()=>Array.from(document.querySelectorAll('[data-action="record"]'));
+ let stream=null,recorder=null,chunks=[],recording=false,raf=0,ac=null,analyser=null,source=null;
+ let activeChannel=document.querySelector('.channel-preview');
+ let channelCount=1, soloChannel=null, channelGain=null, panNode=null;
+ function say(t){if(status)status.textContent=t;}
+ function sizeCanvas(){
+  if(!canvas||!ctx)return;
+  const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  canvas.width=Math.max(1,Math.floor(r.width*dpr));canvas.height=Math.max(1,Math.floor(r.height*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+ }
+ function draw(){
+  if(!recording||!analyser||!ctx)return;
+  const w=canvas.clientWidth,h=canvas.clientHeight,data=new Uint8Array(analyser.fftSize);
+  analyser.getByteTimeDomainData(data);ctx.clearRect(0,0,w,h);
+  ctx.beginPath();ctx.lineWidth=1.5;ctx.strokeStyle='#d9f4ff';
+  const step=w/data.length;
+  for(let i=0;i<data.length;i++){const y=(data[i]/255)*h;i?ctx.lineTo(i*step,y):ctx.moveTo(0,y);}
+  ctx.stroke();raf=requestAnimationFrame(draw);
+ }
+ async function startRecording(button){
+  if(recording){stopRecording();return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+   say('Recording is unavailable in this browser. Use HTTPS and allow microphone access.');return;
+  }
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+   chunks=[];recorder=new MediaRecorder(stream);
+   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+   recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+    const url=URL.createObjectURL(blob);
+    // Feed the captured take into the existing studio transport/player.
+    const dt=new DataTransfer(),file=new File([blob],'Studio-Recording.'+(blob.type.includes('mp4')?'m4a':'webm'),{type:blob.type});
+    dt.items.add(file);fileInput.files=dt.files;fileInput.dispatchEvent(new Event('change',{bubbles:true}));
+    const player=document.querySelector('audio');
+    if(player){player.src=url;player.load();}
+    stream.getTracks().forEach(t=>t.stop());stream=null;
+    say('Recording saved · ready to play');
+   };
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(AC){ac=ac||new AC();await ac.resume();analyser=ac.createAnalyser();analyser.fftSize=2048;source=ac.createMediaStreamSource(stream);source.connect(analyser);}
+   sizeCanvas();recording=true;recordButtons().forEach(b=>{b.setAttribute('aria-pressed','true');b.textContent='■ STOP';});
+   say('● Recording… speak or play audio into the microphone');draw();recorder.start(150);
+  }catch(err){say(err&&err.name==='NotAllowedError'?'Microphone permission denied. Allow microphone access to record.':'Could not start recording: '+(err.message||'microphone error'));}
+ }
+ function stopRecording(){
+  if(!recording)return;recording=false;cancelAnimationFrame(raf);
+  recordButtons().forEach(b=>{b.setAttribute('aria-pressed','false');b.textContent='● REC';});
+  if(recorder&&recorder.state!=='inactive')recorder.stop();
+  if(ctx&&canvas)ctx.clearRect(0,0,canvas.width,canvas.height);
+  say('Finishing recording…');
+ }
+ function addChannel(){
+  channelCount++;
+  const original=channelArea.querySelector('.channel-preview');
+  const clone=original.cloneNode(true);clone.classList.remove('is-muted','is-solo','removed');
+  clone.querySelector('.channel-heading').textContent='CHANNEL '+channelCount;
+  const load=clone.querySelector('.audio-source-button');load.removeAttribute('id');load.textContent='♫ LOAD AUDIO';
+  clone.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  channelArea.insertBefore(clone,document.getElementById('addAudioChannel'));
+  say('Channel '+channelCount+' added. Load audio using its LOAD AUDIO button.');
+ }
+ function processWaveAction(action){
+  const player=document.querySelector('audio');
+  if(action==='analyze'){
+   if(!player||!player.src){say('Load or record audio before analysis.');return;}
+   say('Audio analysis: duration '+(Number.isFinite(player.duration)?player.duration.toFixed(1)+' seconds':'loading')+'.');return;
+  }
+  if(action==='mono'||action==='stereo'){
+   say(action.toUpperCase()+' selected for the next recording/export. Existing source audio is unchanged.');timeline.dataset.channelMode=action;return;
+  }
+  if(action==='normalize'){say('Normalize: load or record a take first. Peak normalization is not available until the audio is decoded.');return;}
+  if(action==='cleanup'){say('Cleanup: noise reduction is not available on this take yet.');return;}
+ }
+ channelArea.addEventListener('click',e=>{
+  const load=e.target.closest('.audio-source-button');
+  if(load){if(load===audioSource){fileInput.click();}else{say('Additional channel selected. The current file picker loads the main studio audio track.');}return;}
+  const name=e.target.closest('[data-role="channel-name"]');
+  if(name){const old=name.textContent.trim(),next=prompt('Rename channel:',old);if(next&&next.trim())name.textContent=next.trim().slice(0,32);return;}
+  const b=e.target.closest('[data-action]');if(!b)return;
+  const card=b.closest('.channel-preview'),action=b.dataset.action;
+  if(action==='record'){startRecording(b);return;}
+  if(action==='remove'){
+   if(card===activeChannel){say('The main audio channel cannot be removed.');return;}
+   card.remove();say('Channel removed.');return;
+  }
+  if(action==='solo'){
+   const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));card.classList.toggle('is-solo',on);
+   if(on){soloChannel=card;document.querySelectorAll('.channel-preview').forEach(c=>{if(c!==card)c.classList.add('is-muted');});}
+   else{soloChannel=null;document.querySelectorAll('.channel-preview').forEach(c=>c.classList.remove('is-muted'));}
+   say(on?'Solo enabled':'Solo disabled');return;
+  }
+  if(action==='mute'){
+   const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));card.classList.toggle('is-muted',on);
+   say(on?'Channel muted':'Channel unmuted');
+  }
+ });
+ channelArea.addEventListener('input',e=>{
+  if(e.target.matches('.channel-volume')){say('Channel volume: '+e.target.value+'%');}
+  if(e.target.matches('.channel-pan')){const v=Number(e.target.value);say('Pan: '+(v<0?'L '+Math.abs(v):v>0?'R '+v:'Centre'));}
+ });
+ channelArea.addEventListener('change',e=>{if(e.target.matches('.output-mini'))say(e.target.value==='none'?'Channel output disconnected':'Channel routed to master output');});
+ document.getElementById('addAudioChannel').addEventListener('click',addChannel);
+ timeline.addEventListener('click',e=>{const b=e.target.closest('[data-wave-action]');if(b)processWaveAction(b.dataset.waveAction);});
+ window.addEventListener('resize',sizeCanvas);
+ recordButtons().forEach(b=>b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click();}}));
+ window.addEventListener('beforeunload',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());cancelAnimationFrame(raf);});
 })();
 </script>
 

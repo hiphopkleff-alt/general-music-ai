@@ -379,7 +379,7 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
  function setupPeakMeter(){
   try{
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-   if(!meterContext){meterContext=new AC();meterAnalyser=meterContext.createAnalyser();meterAnalyser.fftSize=2048;meterData=new Float32Array(meterAnalyser.fftSize);meterSource=meterContext.createMediaElementSource(audio);meterSource.connect(meterAnalyser);meterPanner=meterContext.createStereoPanner?meterContext.createStereoPanner():null;if(meterPanner){meterAnalyser.connect(meterPanner);meterPanner.connect(meterContext.destination);}else{meterAnalyser.connect(meterContext.destination);}window.studioAudioPanner=meterPanner;meterReady=true;}
+   if(!meterContext){meterContext=new AC();meterAnalyser=meterContext.createAnalyser();meterAnalyser.fftSize=2048;meterData=new Float32Array(meterAnalyser.fftSize);meterSource=meterContext.createMediaElementSource(audio);meterSource.connect(meterAnalyser);meterPanner=meterContext.createStereoPanner?meterContext.createStereoPanner():null;if(meterPanner){meterAnalyser.connect(meterPanner);meterPanner.connect(meterContext.destination);}else{meterAnalyser.connect(meterContext.destination);}window.studioAudioPanner=meterPanner;if(meterPanner){const panControl=document.querySelector('.channel-area .channel-preview .channel-pan');if(panControl)meterPanner.pan.value=Number(panControl.value)/100;}meterReady=true;}
    if(meterContext.state==="suspended")meterContext.resume();
   }catch(err){meterReady=false;}
  }

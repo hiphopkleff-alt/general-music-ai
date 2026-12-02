@@ -593,17 +593,33 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
   picker.click();
  }
  function makeChannel(){
-  channelCount++;
-  const clone=mainCard.cloneNode(true);
-  clone.classList.remove('is-muted','is-solo','removed');
-  clone.querySelector('.channel-heading').textContent='CHANNEL '+channelCount;
-  const load=clone.querySelector('.audio-source-button');load.removeAttribute('id');load.textContent='♫ LOAD AUDIO';
-  clone.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
-  clone.querySelector('.channel-pan').value='0';
-  clone.querySelector('.output-mini').value='master';
-  channelArea.insertBefore(clone,document.getElementById('addAudioChannel'));
-  makeExtraAudio(clone);
-  say('CHANNEL '+channelCount+' added · load an audio file into it.');
+  const addButton=document.getElementById('addAudioChannel');
+  if(!channelArea||!mainCard||!addButton||!channelArea.contains(addButton)){
+   say('Unable to add channel: channel panel is not ready.');
+   return;
+  }
+  const nextNumber=channelArea.querySelectorAll('.channel-preview').length+1;
+  try{
+   const clone=mainCard.cloneNode(true);
+   clone.classList.remove('is-muted','is-solo','removed','is-soloed');
+   const heading=clone.querySelector('.channel-heading');
+   const load=clone.querySelector('.audio-source-button');
+   const pan=clone.querySelector('.channel-pan');
+   const output=clone.querySelector('.output-mini');
+   if(!heading||!load||!pan||!output)throw new Error('Channel controls are incomplete');
+   heading.textContent='CHANNEL '+nextNumber;
+   load.removeAttribute('id');
+   load.textContent='♫ LOAD AUDIO';
+   clone.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
+   pan.value='0';
+   output.value='master';
+   channelArea.insertBefore(clone,addButton);
+   makeExtraAudio(clone);
+   channelCount=nextNumber;
+   say('CHANNEL '+nextNumber+' added · load an audio file into it.');
+  }catch(err){
+   say('Could not add channel: '+(err&&err.message?err.message:'please try again'));
+  }
  }
  async function startRecording(card){
   if(recording){if(recorder&&recorder.state!=='inactive')recorder.stop();return;}
@@ -638,6 +654,8 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
   if(ctx&&canvas)ctx.clearRect(0,0,canvas.width,canvas.height);
  }
  channelArea.addEventListener('click',e=>{
+  const add=e.target.closest('#addAudioChannel');
+  if(add){e.preventDefault();makeChannel();return;}
   const load=e.target.closest('.audio-source-button');
   if(load){const card=load.closest('.channel-preview');if(card===mainCard)fileInput.click();else openPicker(card);return;}
   const name=e.target.closest('[data-role="channel-name"]');
@@ -664,7 +682,7 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
   const card=e.target.closest('.channel-preview'),st=stateFor(card);if(st)st.output=e.target.value;
   applyMix();say(e.target.value==='none'?'Output set to NONE':'Output routed to MASTER');
  });
- document.getElementById('addAudioChannel').addEventListener('click',makeChannel);
+ // ADD CHANNEL is handled through the channel panel's delegated click listener.
  timeline.addEventListener('click',e=>{
   const button=e.target.closest('[data-wave-action]');if(!button)return;
   const action=button.dataset.waveAction,player=mainAudio;

@@ -28,6 +28,8 @@ body{padding:clamp(4px,1.8vw,22px)}
 .channel-actions{display:flex;justify-content:space-between;gap:2px;margin-top:3px}
 .channel-actions b{flex:1;text-align:center;height:10px;line-height:10px;border-radius:2px;background:#536b83;color:#fff;font-size:6px;font-weight:bold}
 .channel-actions b:first-child{background:#258e70}
+.channel-actions b.record-button{background:#c51f2b;color:#fff;border:1px solid #ff9ba2;box-shadow:0 0 4px rgba(255,40,55,.7);position:relative}
+.channel-actions b.record-button:before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:#fff;margin-right:2px;vertical-align:1px}
 .channel-mix-row{display:grid;grid-template-columns:1fr 24px 1fr;align-items:center;gap:3px;margin-top:3px;font-size:5px}
 .mini-slider{height:4px;background:#26394e;border:1px solid #91b7dc;position:relative}
 .mini-slider:after{content:"";position:absolute;left:55%;top:-2px;width:3px;height:6px;background:#f5f5f5}
@@ -43,10 +45,16 @@ body{padding:clamp(4px,1.8vw,22px)}
 .wave-bars span{display:block;width:2px;flex:1;background:#d9eaff;border-radius:2px;opacity:.95}
 .wave-bars span:nth-child(5n){height:85%}.wave-bars span:nth-child(5n+1){height:48%}.wave-bars span:nth-child(5n+2){height:68%}.wave-bars span:nth-child(5n+3){height:30%}.wave-bars span:nth-child(5n+4){height:58%}
 /* Mixer rack */
-.mixer-area{min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(340px,58%) 1fr;align-content:start}
+.mixer-area{min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(48px,1.15fr);grid-template-rows:minmax(340px,58%) 1fr;align-content:start}
 .mixer-strip{min-width:0;min-height:340px;border-right:5px solid #080808;display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 3px;overflow:hidden;color:#fff}
 .mixer-strip.master{background:linear-gradient(90deg,#771018,#bd252c 48%,#741018)}
 .mixer-strip.track{background:linear-gradient(90deg,#527817,#8db528 48%,#4d7218)}
+.mixer-strip.channel-mixer{background:linear-gradient(90deg,#50565d,#8b9299 48%,#454b52);align-items:stretch;gap:5px;padding:6px 3px;color:#f2f4f6}
+.channel-mixer .strip-title{font-size:clamp(7px,.85vw,11px);font-style:normal;text-align:center;white-space:normal;line-height:1.1}
+.mixer-control{height:16px;border:1px solid rgba(220,230,240,.35);background:rgba(20,25,30,.45);font-size:6px;line-height:14px;padding:0 2px;white-space:nowrap;overflow:hidden}
+.mixer-control:after{content:" ◉";float:right;color:#b8d4a2}
+.mixer-graph{height:58px;border:1px solid #bac3ca;background:linear-gradient(145deg,#58636b,#30383f);position:relative;overflow:hidden}
+.mixer-graph:after{content:"";position:absolute;inset:12px 3px;background:transparent;border-left:1px solid #9de0c1;border-bottom:1px solid #9de0c1;clip-path:polygon(0 90%,18% 70%,32% 76%,48% 35%,61% 48%,76% 8%,100% 22%,100% 25%,76% 12%,61% 53%,48% 40%,32% 81%,18% 75%,0 95%);background:#a9e5c9}
 .strip-title{font:italic clamp(12px,1.45vw,18px) Georgia,serif;white-space:nowrap}
 .knob{width:clamp(22px,3.2vw,42px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 28%,#c5c9a7,#65724d 43%,#26301f 76%);border:2px solid #26301d;box-shadow:0 2px 5px #222}
 .level-meter{width:12px;height:105px;background:#1e321e;border:1px solid #111;position:relative}
@@ -92,7 +100,7 @@ body{padding:clamp(4px,1.8vw,22px)}
       <div class="channel-preview">
         <div class="channel-heading">CHANNEL 1</div>
         <div class="file-name">♫  AUDIO INPUT</div>
-        <div class="channel-actions"><b>IMPORT</b><b>R</b><b>S</b><b>M</b><b>X</b></div>
+        <div class="channel-actions"><b>IMPORT</b><b class="record-button">● REC</b><b>S</b><b>M</b><b>X</b></div>
         <div class="channel-mix-row"><div><div>VOL</div><div class="mini-slider"></div></div><div class="output-mini">OUT ▾</div><div><div>PAN</div><div class="mini-slider"></div></div></div>
         <div class="channel-tools"><span>ANALYZE</span><span>NORMALIZE</span><span>CLEANUP</span></div>
       </div>
@@ -113,6 +121,7 @@ body{padding:clamp(4px,1.8vw,22px)}
       <div class="mixer-strip track"><div class="strip-title">1</div><div class="knob"></div><div class="level-meter"></div><div class="fader-rail"><div class="fader-cap"></div></div><div class="preset-label">Presets ▫</div></div>
       <div class="mixer-strip track"><div class="strip-title">2</div><div class="knob"></div><div class="level-meter"></div><div class="fader-rail"><div class="fader-cap"></div></div><div class="preset-label">Presets ▲</div></div>
       <div class="mixer-strip track"><div class="strip-title">3</div><div class="knob"></div><div class="level-meter"></div><div class="fader-rail"><div class="fader-cap"></div></div><div class="preset-label">Presets ▲</div></div>
+      <div class="mixer-strip channel-mixer"><div class="strip-title">Mixer</div><div class="mixer-control">Input</div><div class="mixer-control">FX / Reverb</div><div class="mixer-control">EQ / Filter</div><div class="mixer-control">Output</div><div class="mixer-graph"></div></div>
       <div class="mixer-empty"></div>
     </aside>
   </section>

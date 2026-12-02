@@ -45,6 +45,13 @@ body{padding:clamp(4px,1.8vw,22px)}
 .wave-bars span{display:block;width:2px;flex:1;background:#d9eaff;border-radius:2px;opacity:.95}
 .wave-bars span:nth-child(5n){height:85%}.wave-bars span:nth-child(5n+1){height:48%}.wave-bars span:nth-child(5n+2){height:68%}.wave-bars span:nth-child(5n+3){height:30%}.wave-bars span:nth-child(5n+4){height:58%}
 .timeline-tools{position:absolute;left:0;right:0;bottom:0;height:13px;display:flex;align-items:center;justify-content:center;gap:clamp(2px,.5vw,6px);padding:1px 2px;background:#0a3268;border-top:1px solid #9fc7ef;z-index:2;white-space:nowrap;overflow:hidden}.timeline-tools span{display:inline-flex;align-items:center;justify-content:center;min-width:0;height:9px;padding:0 3px;border:1px solid rgba(220,239,255,.8);border-radius:2px;color:#fff;font-size:clamp(4px,.55vw,7px);font-weight:bold;line-height:1}
+
+/* Drag handles for resizing the waveform panel */
+.timeline-preview{height:var(--wave-height,76px);min-width:90px}
+.wave-resize-right{position:absolute;z-index:5;right:0;top:0;bottom:8px;width:8px;cursor:ew-resize;background:linear-gradient(90deg,transparent,rgba(210,235,255,.85))}
+.wave-resize-bottom{position:absolute;z-index:5;left:8px;right:8px;bottom:0;height:8px;cursor:ns-resize;background:linear-gradient(180deg,transparent,rgba(210,235,255,.9))}
+.wave-resize-right:active,.wave-resize-bottom:active{background:rgba(190,225,255,.75)}
+body.wave-resizing{user-select:none;cursor:grabbing}
 /* Mixer rack */
 .mixer-area{min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(48px,1.15fr);grid-template-rows:minmax(340px,58%) 1fr;align-content:start}
 .mixer-strip{min-width:0;min-height:340px;border-right:5px solid #080808;display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 3px;overflow:hidden;color:#fff}
@@ -114,6 +121,8 @@ body{padding:clamp(4px,1.8vw,22px)}
           <span style="height:24%"></span><span style="height:42%"></span><span style="height:70%"></span><span style="height:36%"></span><span style="height:86%"></span><span style="height:54%"></span><span style="height:28%"></span><span style="height:74%"></span><span style="height:45%"></span><span style="height:92%"></span><span style="height:38%"></span><span style="height:60%"></span><span style="height:82%"></span><span style="height:31%"></span><span style="height:68%"></span><span style="height:48%"></span><span style="height:90%"></span><span style="height:34%"></span><span style="height:72%"></span><span style="height:52%"></span><span style="height:80%"></span><span style="height:26%"></span><span style="height:64%"></span><span style="height:42%"></span><span style="height:94%"></span><span style="height:56%"></span><span style="height:30%"></span><span style="height:76%"></span><span style="height:46%"></span><span style="height:84%"></span><span style="height:35%"></span><span style="height:66%"></span><span style="height:50%"></span><span style="height:88%"></span><span style="height:40%"></span><span style="height:72%"></span><span style="height:28%"></span><span style="height:58%"></span><span style="height:90%"></span><span style="height:44%"></span><span style="height:78%"></span><span style="height:32%"></span><span style="height:62%"></span><span style="height:48%"></span><span style="height:86%"></span><span style="height:36%"></span><span style="height:70%"></span><span style="height:54%"></span><span style="height:92%"></span><span style="height:38%"></span><span style="height:64%"></span><span style="height:46%"></span><span style="height:82%"></span><span style="height:30%"></span><span style="height:72%"></span><span style="height:50%"></span><span style="height:88%"></span><span style="height:40%"></span><span style="height:68%"></span><span style="height:34%"></span><span style="height:80%"></span><span style="height:56%"></span><span style="height:94%"></span><span style="height:42%"></span><span style="height:74%"></span><span style="height:30%"></span><span style="height:62%"></span><span style="height:48%"></span><span style="height:86%"></span><span style="height:36%"></span><span style="height:70%"></span><span style="height:52%"></span><span style="height:90%"></span><span style="height:40%"></span><span style="height:66%"></span><span style="height:28%"></span><span style="height:78%"></span><span style="height:46%"></span><span style="height:84%"></span><span style="height:34%"></span><span style="height:60%"></span><span style="height:48%"></span><span style="height:92%"></span><span style="height:38%"></span><span style="height:72%"></span><span style="height:54%"></span><span style="height:86%"></span><span style="height:32%"></span><span style="height:64%"></span><span style="height:44%"></span><span style="height:80%"></span><span style="height:36%"></span><span style="height:70%"></span><span style="height:50%"></span><span style="height:90%"></span><span style="height:40%"></span><span style="height:68%"></span><span style="height:30%"></span><span style="height:76%"></span><span style="height:46%"></span><span style="height:88%"></span><span style="height:34%"></span><span style="height:62%"></span><span style="height:50%"></span><span style="height:82%"></span><span style="height:38%"></span><span style="height:72%"></span><span style="height:54%"></span><span style="height:90%"></span><span style="height:42%"></span><span style="height:66%"></span><span style="height:30%"></span><span style="height:78%"></span><span style="height:48%"></span><span style="height:86%"></span><span style="height:36%"></span><span style="height:70%"></span><span style="height:52%"></span><span style="height:94%"></span><span style="height:40%"></span><span style="height:74%"></span><span style="height:32%"></span><span style="height:64%"></span><span style="height:46%"></span><span style="height:84%"></span>
         </div>
         <div class="timeline-tools"><span>ANALYZE</span><span>NORMALIZE</span><span>CLEANUP</span><span>MONO</span><span>STEREO</span></div>
+        <div class="wave-resize-right" role="separator" aria-label="Resize waveform width" title="Drag to resize width"></div>
+        <div class="wave-resize-bottom" role="separator" aria-label="Resize waveform height" title="Drag to resize height"></div>
       </div>
     </section>
 
@@ -127,5 +136,56 @@ body{padding:clamp(4px,1.8vw,22px)}
     </aside>
   </section>
 </main>
+
+<script>
+(function(){
+  const workspace=document.querySelector('.workspace');
+  const panel=document.querySelector('.timeline-preview');
+  const rightHandle=document.querySelector('.wave-resize-right');
+  const bottomHandle=document.querySelector('.wave-resize-bottom');
+  if(!workspace||!panel||!rightHandle||!bottomHandle)return;
+
+  rightHandle.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    const cols=getComputedStyle(workspace).gridTemplateColumns.split(' ').map(v=>parseFloat(v));
+    const startX=e.clientX, startMiddle=cols[1], left=cols[0], right=cols[2];
+    document.body.classList.add('wave-resizing');
+    rightHandle.setPointerCapture(e.pointerId);
+    function move(ev){
+      const middle=Math.max(90,Math.min(workspace.clientWidth-left-right-90,startMiddle+ev.clientX-startX));
+      workspace.style.gridTemplateColumns=left+'px '+middle+'px '+right+'px';
+    }
+    function stop(){
+      rightHandle.removeEventListener('pointermove',move);
+      rightHandle.removeEventListener('pointerup',stop);
+      rightHandle.removeEventListener('pointercancel',stop);
+      document.body.classList.remove('wave-resizing');
+    }
+    rightHandle.addEventListener('pointermove',move);
+    rightHandle.addEventListener('pointerup',stop);
+    rightHandle.addEventListener('pointercancel',stop);
+  });
+
+  bottomHandle.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    const startY=e.clientY, startHeight=panel.getBoundingClientRect().height;
+    document.body.classList.add('wave-resizing');
+    bottomHandle.setPointerCapture(e.pointerId);
+    function move(ev){
+      panel.style.setProperty('--wave-height',Math.max(55,Math.min(520,startHeight+ev.clientY-startY))+'px');
+    }
+    function stop(){
+      bottomHandle.removeEventListener('pointermove',move);
+      bottomHandle.removeEventListener('pointerup',stop);
+      bottomHandle.removeEventListener('pointercancel',stop);
+      document.body.classList.remove('wave-resizing');
+    }
+    bottomHandle.addEventListener('pointermove',move);
+    bottomHandle.addEventListener('pointerup',stop);
+    bottomHandle.addEventListener('pointercancel',stop);
+  });
+})();
+</script>
+
 </body>
 </html>

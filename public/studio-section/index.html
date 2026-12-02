@@ -30,6 +30,29 @@ body{padding:clamp(4px,1.8vw,22px)}
 .wave-progress{position:absolute;z-index:1;top:10px;bottom:13px;left:0;width:0;background:rgba(100,190,255,.16);pointer-events:none}
 .audio-file-input{display:none}
 
+
+.audio-source-button{display:block;width:100%;border:0;cursor:pointer;font-weight:bold}
+.channel-playback{display:flex;align-items:center;gap:3px;margin-top:4px;height:12px}
+.channel-playback input[type=range]{min-width:0;width:100%;height:5px;accent-color:#fff;padding:0}
+.channel-playback input:disabled{opacity:.45}
+.channel-playback span{font:5px monospace;white-space:nowrap;color:#fff}
+.playback-toggle{width:15px;height:9px;flex:0 0 15px;position:relative;display:inline-block}
+.playback-toggle input{opacity:0;width:0;height:0}
+.playback-toggle span{position:absolute;inset:0;background:#64748b;border-radius:8px;cursor:pointer}
+.playback-toggle span:after{content:"";position:absolute;width:5px;height:5px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.15s}
+.playback-toggle input:checked+span{background:#24b981}
+.playback-toggle input:checked+span:after{transform:translateX(6px)}
+.music-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 5px;border-bottom:3px solid #050505;background:#f0f3f6;font-size:10px}
+.music-controls label{display:flex;align-items:center;gap:3px;font-weight:bold;white-space:nowrap}
+.music-controls input[type=number]{width:48px;padding:3px;border:1px solid #777}
+.music-controls select{padding:3px;border:1px solid #777}
+.music-controls button{font-size:9px;font-weight:bold;padding:4px 5px;border:1px solid #333;background:#fff;border-radius:2px}
+.music-controls button:disabled{opacity:.4}
+.music-controls span{font:9px monospace;white-space:nowrap}
+.barbeat-readout{font:bold 10px monospace;background:#102f57;color:#fff;padding:5px 6px;white-space:nowrap}
+.loop-toggle{padding:4px 5px;background:#dbe7f4;border:1px solid #8ba4bd}
+@media(max-width:700px){.music-controls{gap:4px;padding:5px 3px}.music-controls button{font-size:8px;padding:4px 3px}.music-controls span{font-size:8px}.barbeat-readout{font-size:9px}}
+
 /* Main table */
 .workspace{display:grid;grid-template-columns:17% minmax(0,1fr) 24%;min-height:540px}
 .channel-area{border-right:0;min-width:0}
@@ -125,8 +148,9 @@ body.wave-resizing{user-select:none;cursor:grabbing}
     <aside class="channel-area">
       <div class="channel-preview">
         <div class="channel-heading">CHANNEL 1</div>
-        <div class="file-name">♫  AUDIO INPUT</div>
-        <div class="channel-actions"><button type="button" id="importAudio" aria-label="Import audio">IMPORT</button><b>S</b><b>M</b><b>X</b><b class="record-button">● REC</b></div>
+        <button type="button" class="file-name audio-source-button" id="audioSourceButton">♫  LOAD AUDIO</button>
+        <div class="channel-playback"><label class="playback-toggle"><input type="checkbox" id="channelSliderToggle" checked><span></span></label><input id="channelPlaybackSlider" type="range" min="0" max="1000" value="0" step="1" aria-label="Channel playback position" disabled><span id="channelPlaybackTime">00:00</span></div>
+        <div class="channel-actions"><b>S</b><b>M</b><b>X</b><b class="record-button">● REC</b></div>
         <div class="channel-mix-row"><div><div>PAN</div><div class="mini-slider"></div></div><div class="output-mini">OUT ▾</div><div><div>VOL</div><div class="mini-slider"></div></div></div>
       </div>
       <div class="add-channel">Add channel</div>
@@ -141,6 +165,14 @@ body.wave-resizing{user-select:none;cursor:grabbing}
         <div class="timeline-tools"><span>ANALYZE</span><span>NORMALIZE</span><span>CLEANUP</span><span>MONO</span><span>STEREO</span></div>
         <div class="wave-resize-right" role="separator" aria-label="Resize waveform width" title="Drag to resize width"></div>
         <div class="wave-resize-bottom" role="separator" aria-label="Resize waveform height" title="Drag to resize height"></div>
+      </div>
+      <div class="music-controls" aria-label="Tempo, bar beat and loop controls">
+        <label>BPM <input id="tempoBpm" type="number" min="30" max="300" value="120"></label>
+        <label>TIME <select id="timeSignature"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option><option value="6">6/8</option></select></label>
+        <strong class="barbeat-readout" id="barBeatReadout">BAR 1 · BEAT 1</strong>
+        <button type="button" id="loopStartButton" disabled>SET LOOP IN</button><span id="loopStartReadout">IN —</span>
+        <button type="button" id="loopEndButton" disabled>SET LOOP OUT</button><span id="loopEndReadout">OUT —</span>
+        <label class="loop-toggle"><input type="checkbox" id="loopToggle" disabled> LOOP ON</label>
       </div>
     </section>
 
@@ -208,62 +240,55 @@ body.wave-resizing{user-select:none;cursor:grabbing}
 
 <script>
 (function(){
- const audio=new Audio();
- audio.preload="metadata";
+ const audio=new Audio();audio.preload="metadata";
  const fileInput=document.getElementById("studioAudioFile");
- const importButton=document.getElementById("importAudio");
- const play=document.getElementById("transportPlay");
- const pause=document.getElementById("transportPause");
- const stop=document.getElementById("transportStop");
- const time=document.getElementById("transportTime");
- const status=document.getElementById("transportStatus");
- const timeline=document.querySelector(".timeline-preview");
- const playhead=document.getElementById("playhead");
- const progress=document.getElementById("waveProgress");
- let objectUrl=null, raf=0;
+ const sourceButton=document.getElementById("audioSourceButton");
+ const play=document.getElementById("transportPlay"),pause=document.getElementById("transportPause"),stop=document.getElementById("transportStop");
+ const time=document.getElementById("transportTime"),status=document.getElementById("transportStatus");
+ const timeline=document.querySelector(".timeline-preview"),playhead=document.getElementById("playhead"),progress=document.getElementById("waveProgress");
+ const scrub=document.getElementById("channelPlaybackSlider"),scrubToggle=document.getElementById("channelSliderToggle"),scrubTime=document.getElementById("channelPlaybackTime");
+ const bpmInput=document.getElementById("tempoBpm"),meterInput=document.getElementById("timeSignature"),barBeat=document.getElementById("barBeatReadout");
+ const inButton=document.getElementById("loopStartButton"),outButton=document.getElementById("loopEndButton"),loopToggle=document.getElementById("loopToggle");
+ const inText=document.getElementById("loopStartReadout"),outText=document.getElementById("loopEndReadout");
+ let objectUrl=null,raf=0,loopIn=null,loopOut=null,scrubbing=false;
  const fmt=n=>{n=Number.isFinite(n)?Math.max(0,n):0;return String(Math.floor(n/60)).padStart(2,"0")+":"+String(Math.floor(n%60)).padStart(2,"0")};
+ const bpm=()=>Math.max(30,Math.min(300,Number(bpmInput.value)||120));
+ const beats=()=>Number(meterInput.value)||4;
+ function musicalPosition(seconds){const total=seconds*bpm()/60,whole=Math.floor(total+1e-7);return {bar:Math.floor(whole/beats())+1,beat:whole%beats()+1};}
  function update(){
-   const d=audio.duration||0, t=audio.currentTime||0, pct=d?Math.min(100,t/d*100):0;
-   time.textContent=fmt(t)+" / "+fmt(d);
-   playhead.style.left=pct+"%"; progress.style.width=pct+"%";
-   play.textContent=audio.paused?"▶ PLAY":"▶ PLAYING";
-   pause.classList.toggle("active",!audio.paused&&d>0);
-   if(!audio.paused)raf=requestAnimationFrame(update);
+  const d=audio.duration||0,t=audio.currentTime||0,pct=d?Math.min(100,t/d*100):0;
+  time.textContent=fmt(t)+" / "+fmt(d);playhead.style.left=pct+"%";progress.style.width=pct+"%";
+  if(!scrubbing)scrub.value=d?Math.round(t/d*1000):0;
+  scrubTime.textContent=fmt(t);const p=musicalPosition(t);barBeat.textContent="BAR "+p.bar+" · BEAT "+p.beat;
+  play.textContent=audio.paused?"▶ PLAY":"▶ PLAYING";pause.classList.toggle("active",!audio.paused&&d>0);
+  if(!audio.paused)raf=requestAnimationFrame(update);
  }
- function enable(on){play.disabled=!on;pause.disabled=!on;stop.disabled=!on}
- importButton.addEventListener("click",()=>fileInput.click());
+ function enable(on){play.disabled=!on;pause.disabled=!on;stop.disabled=!on;inButton.disabled=!on;outButton.disabled=!on;loopToggle.disabled=!on;scrub.disabled=!on||!scrubToggle.checked;}
+ function setLoopLabels(){inText.textContent="IN "+(loopIn===null?"—":musicalPosition(loopIn).bar+"."+musicalPosition(loopIn).beat);outText.textContent="OUT "+(loopOut===null?"—":musicalPosition(loopOut).bar+"."+musicalPosition(loopOut).beat);}
+ sourceButton.addEventListener("click",()=>fileInput.click());
  fileInput.addEventListener("change",()=>{
-   const file=fileInput.files&&fileInput.files[0];if(!file)return;
-   if(!file.type.startsWith("audio/")){status.textContent="Please choose a valid audio file";return}
-   audio.pause();cancelAnimationFrame(raf);
-   if(objectUrl)URL.revokeObjectURL(objectUrl);
-   objectUrl=URL.createObjectURL(file);audio.src=objectUrl;audio.load();
-   status.textContent=file.name;enable(true);audio.currentTime=0;update();
+  const file=fileInput.files&&fileInput.files[0];if(!file)return;
+  if(!file.type.startsWith("audio/")){status.textContent="Please choose a valid audio file";return;}
+  audio.pause();cancelAnimationFrame(raf);if(objectUrl)URL.revokeObjectURL(objectUrl);
+  objectUrl=URL.createObjectURL(file);audio.src=objectUrl;audio.load();loopIn=null;loopOut=null;loopToggle.checked=false;setLoopLabels();
+  status.textContent=file.name;enable(true);audio.currentTime=0;update();
  });
- play.addEventListener("click",async()=>{
-   if(!audio.src){status.textContent="Import an audio file first";return}
-   try{if(audio.ended)audio.currentTime=0;await audio.play();status.textContent="Playing audio";cancelAnimationFrame(raf);update()}
-   catch(e){status.textContent="Unable to play this audio file"}
- });
- pause.addEventListener("click",()=>{
-   if(!audio.src)return;
-   if(!audio.paused){audio.pause();status.textContent="Paused";cancelAnimationFrame(raf);update()}
-   else{audio.play().then(()=>{status.textContent="Playing audio";update()}).catch(()=>{status.textContent="Unable to resume audio"})}
- });
- stop.addEventListener("click",()=>{
-   if(!audio.src)return;
-   audio.pause();audio.currentTime=0;cancelAnimationFrame(raf);status.textContent="Stopped";update();
- });
- audio.addEventListener("loadedmetadata",()=>{update();status.textContent="Ready · "+(audio.duration?fmt(audio.duration):"Audio loaded")});
- audio.addEventListener("timeupdate",update);
- audio.addEventListener("ended",()=>{cancelAnimationFrame(raf);status.textContent="Playback finished";update()});
- audio.addEventListener("error",()=>{status.textContent="This audio file could not be loaded"});
- timeline.addEventListener("click",e=>{
-   if(!audio.src||!audio.duration||e.target.closest(".timeline-tools,.wave-resize-right,.wave-resize-bottom"))return;
-   const r=timeline.getBoundingClientRect();
-   audio.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*audio.duration;update();
- });
- window.addEventListener("beforeunload",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl)});
+ play.addEventListener("click",async()=>{if(!audio.src)return;try{if(audio.ended)audio.currentTime=0;await audio.play();status.textContent="Playing audio";cancelAnimationFrame(raf);update();}catch(e){status.textContent="Unable to play this audio file";}});
+ pause.addEventListener("click",()=>{if(!audio.src)return;if(!audio.paused){audio.pause();status.textContent="Paused";cancelAnimationFrame(raf);update();}else audio.play().then(()=>{status.textContent="Playing audio";update();}).catch(()=>{status.textContent="Unable to resume audio";});});
+ stop.addEventListener("click",()=>{if(!audio.src)return;audio.pause();audio.currentTime=0;cancelAnimationFrame(raf);status.textContent="Stopped";update();});
+ audio.addEventListener("loadedmetadata",()=>{update();status.textContent="Ready · "+(audio.duration?fmt(audio.duration):"Audio loaded");});
+ audio.addEventListener("timeupdate",()=>{if(loopToggle.checked&&loopIn!==null&&loopOut!==null&&loopOut>loopIn&&audio.currentTime>=loopOut)audio.currentTime=loopIn;update();});
+ audio.addEventListener("ended",()=>{cancelAnimationFrame(raf);status.textContent="Playback finished";update();});
+ audio.addEventListener("error",()=>{status.textContent="This audio file could not be loaded";});
+ timeline.addEventListener("click",e=>{if(!audio.src||!audio.duration||e.target.closest(".timeline-tools,.wave-resize-right,.wave-resize-bottom"))return;const r=timeline.getBoundingClientRect();audio.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*audio.duration;update();});
+ scrubToggle.addEventListener("change",()=>{scrub.disabled=!audio.src||!scrubToggle.checked;});
+ scrub.addEventListener("input",()=>{if(!audio.duration)return;scrubbing=true;const t=Number(scrub.value)/1000*audio.duration;scrubTime.textContent=fmt(t);});
+ scrub.addEventListener("change",()=>{if(audio.duration)audio.currentTime=Number(scrub.value)/1000*audio.duration;scrubbing=false;update();});
+ inButton.addEventListener("click",()=>{if(!audio.src)return;loopIn=audio.currentTime;if(loopOut!==null&&loopOut<=loopIn)loopOut=null;setLoopLabels();status.textContent="Loop start set";});
+ outButton.addEventListener("click",()=>{if(!audio.src)return;if(loopIn===null){status.textContent="Set LOOP IN first";return;}if(audio.currentTime<=loopIn){status.textContent="Loop end must be after loop start";return;}loopOut=audio.currentTime;setLoopLabels();status.textContent="Loop end set";});
+ loopToggle.addEventListener("change",()=>{if(loopToggle.checked&&(loopIn===null||loopOut===null||loopOut<=loopIn)){loopToggle.checked=false;status.textContent="Set valid LOOP IN and LOOP OUT first";return;}if(loopToggle.checked&&audio.currentTime>=loopOut)audio.currentTime=loopIn;status.textContent=loopToggle.checked?"Loop enabled":"Loop disabled";update();});
+ bpmInput.addEventListener("input",update);meterInput.addEventListener("change",update);
+ window.addEventListener("beforeunload",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
 })();
 </script>
 </body>

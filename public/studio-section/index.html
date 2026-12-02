@@ -231,6 +231,29 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
 .timeline-tools button:active{background:#2789bd}
 .channel-preview.removed{display:none}
 
+
+/* Channel strip: PAN first, OUT second; no channel volume control */
+.channel-mix-row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)!important;gap:5px!important;align-items:end!important;margin-top:4px!important}
+.channel-mix-row .pan-control,.channel-mix-row .out-control{display:flex;flex-direction:column;min-width:0;gap:2px;color:#fff;font-size:6px;font-weight:bold}
+.channel-mix-row .channel-pan{width:100%!important;max-width:66px;height:5px!important;margin:0!important;padding:0;accent-color:#38d8ff;touch-action:pan-y}
+.channel-mix-row .out-control select{width:100%!important;min-width:0;height:15px!important;padding:0 3px!important;font-size:6px!important;line-height:13px}
+.channel-mix-row .pan-control input::-webkit-slider-thumb{width:8px;height:8px}
+.channel-mix-row .pan-control input::-moz-range-thumb{width:8px;height:8px}
+.transport-row{height:55px!important;min-height:55px!important}
+.transport-empty{height:45px!important;min-height:45px!important}
+.transport-tools{height:45px!important;min-height:45px!important}
+.music-controls{height:45px!important;min-height:45px!important;grid-template-rows:14px 14px 14px!important;overflow:visible!important}
+.music-controls label:first-child{grid-column:1!important;grid-row:1!important}
+.music-controls label:nth-child(2){grid-column:2!important;grid-row:1!important}
+.music-controls .barbeat-select-label{grid-column:1 / -1!important;grid-row:2!important;height:14px!important}
+.music-controls .loop-toggle{grid-column:1 / -1!important;grid-row:3!important;height:13px!important}
+@media(max-width:700px){
+ .transport-row{height:55px!important;min-height:55px!important}
+ .transport-empty,.transport-tools{height:45px!important;min-height:45px!important}
+ .music-controls{height:45px!important;grid-template-rows:14px 14px 14px!important}
+ .transport-tools{overflow-x:auto!important;overflow-y:hidden!important}
+}
+
 </style>
 </head>
 <body>
@@ -265,7 +288,7 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
         <div class="channel-heading" data-role="channel-name" title="Tap to rename">CHANNEL 1</div>
         <button type="button" class="file-name audio-source-button" id="audioSourceButton">♫ LOAD AUDIO</button>
         <div class="channel-actions"><button type="button" data-action="solo" aria-pressed="false">S</button><button type="button" data-action="mute" aria-pressed="false">M</button><button type="button" data-action="remove" aria-label="Remove channel">X</button><button type="button" class="record-button" data-action="record" aria-pressed="false">● REC</button></div>
-        <div class="channel-mix-row"><label>PAN<input class="channel-pan" type="range" min="-100" max="100" value="0" aria-label="Pan"></label><select class="output-mini" aria-label="Audio output"><option value="master">OUT: MASTER</option><option value="none">OUT: NONE</option></select><label>VOL<input class="channel-volume" type="range" min="0" max="100" value="100" aria-label="Volume"></label></div>
+        <div class="channel-mix-row"><label class="pan-control">PAN<input class="channel-pan" type="range" min="-100" max="100" value="0" aria-label="Pan"></label><label class="out-control">OUT<select class="output-mini" aria-label="Audio output"><option value="master">MASTER</option><option value="none">NONE</option></select></label></div>
       </div>
       <button type="button" class="add-channel" id="addAudioChannel">＋ ADD CHANNEL</button>
     </aside>
@@ -583,10 +606,9 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
   }
  });
  channelArea.addEventListener('input',e=>{
-  if(e.target.matches('.channel-volume')){const v=Number(e.target.value)/100;if(window.studioAudioElement)window.studioAudioElement.volume=v;say('Channel volume: '+e.target.value+'%');}
   if(e.target.matches('.channel-pan')){const v=Number(e.target.value);if(window.studioAudioPanner)window.studioAudioPanner.pan.value=v/100;say('Pan: '+(v<0?'L '+Math.abs(v):v>0?'R '+v:'Centre'));}
  });
- channelArea.addEventListener('change',e=>{if(e.target.matches('.output-mini'))say(e.target.value==='none'?'Channel output disconnected':'Channel routed to master output');});
+ channelArea.addEventListener('change',e=>{if(e.target.matches('.output-mini')){const disconnected=e.target.value==='none';if(e.target.closest('.channel-preview')===activeChannel&&window.studioAudioElement)window.studioAudioElement.muted=disconnected;say(disconnected?'Channel output disconnected':'Channel routed to master output');}});
  document.getElementById('addAudioChannel').addEventListener('click',addChannel);
  timeline.addEventListener('click',e=>{const b=e.target.closest('[data-wave-action]');if(b)processWaveAction(b.dataset.waveAction);});
  window.addEventListener('resize',sizeCanvas);

@@ -12,9 +12,8 @@ body{padding:clamp(4px,1.8vw,22px)}
 .studio-frame{width:100%;min-height:calc(100vh - 2*clamp(4px,1.8vw,22px));border:10px solid #050505;background:#fff;display:grid;grid-template-rows:92px 84px minmax(540px,1fr)}
 /* Header */
 .studio-header{display:flex;align-items:center;border-bottom:10px solid #050505;min-width:0}
-.logo{height:100%;width:82px;flex:0 0 82px;background:#050505;color:#e6b54d;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:2px solid #333}
-.logo-mark{font-family:Georgia,serif;font-weight:bold;font-size:29px;line-height:1;background:linear-gradient(145deg,#fff1a7,#b87918);color:#241500;padding:7px 5px;border-radius:4px;box-shadow:0 0 8px #b88a37}
-.logo-caption{font-size:7px;color:#e9d5a4;margin-top:5px;white-space:nowrap}
+.logo{height:100%;width:82px;flex:0 0 82px;background:#050505;display:flex;align-items:center;justify-content:center;border-right:2px solid #333;padding:4px}
+.logo img{display:block;width:100%;height:100%;object-fit:contain}
 .studio-title{font-size:clamp(27px,5vw,58px);font-weight:400;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Upper transport strip */
 .transport-row{display:grid;grid-template-columns:17% 1fr;border-bottom:10px solid #050505;min-height:0}
@@ -23,12 +22,18 @@ body{padding:clamp(4px,1.8vw,22px)}
 /* Main table */
 .workspace{display:grid;grid-template-columns:17% minmax(0,1fr) 24%;min-height:540px}
 .channel-area{border-right:10px solid #050505;min-width:0}
-.channel-preview{height:76px;background:#12417f;border:4px solid #1b55a0;color:#fff;padding:5px;overflow:hidden;font-size:7px}
-.channel-heading{text-align:center;font-size:8px;font-weight:bold;letter-spacing:1px;margin-bottom:7px}
-.channel-control-row{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.channel-control-row i{height:5px;border-radius:6px;background:#8ba5b5;display:block}
-.channel-control-row i:nth-child(3n+1){background:#74c4a0}
-.channel-labels{display:flex;justify-content:space-between;margin-top:6px;font-size:6px}
+.channel-preview{height:76px;background:linear-gradient(135deg,#0b2e65,#124b91);border:4px solid #1b55a0;color:#fff;padding:3px 4px;overflow:hidden;font-size:6px}
+.channel-heading{text-align:center;font-size:8px;font-weight:bold;letter-spacing:1px;line-height:9px;margin-bottom:2px}
+.file-name{height:9px;text-align:center;background:#1762b4;color:#dcecff;font-size:5px;line-height:9px;white-space:nowrap;overflow:hidden}
+.channel-actions{display:flex;justify-content:space-between;gap:2px;margin-top:3px}
+.channel-actions b{flex:1;text-align:center;height:10px;line-height:10px;border-radius:2px;background:#536b83;color:#fff;font-size:6px;font-weight:bold}
+.channel-actions b:first-child{background:#258e70}
+.channel-mix-row{display:grid;grid-template-columns:1fr 24px 1fr;align-items:center;gap:3px;margin-top:3px;font-size:5px}
+.mini-slider{height:4px;background:#26394e;border:1px solid #91b7dc;position:relative}
+.mini-slider:after{content:"";position:absolute;left:55%;top:-2px;width:3px;height:6px;background:#f5f5f5}
+.output-mini{height:9px;background:#d8e6f4;color:#10233b;text-align:center;font-size:5px;line-height:9px}
+.channel-tools{display:flex;justify-content:space-between;gap:2px;margin-top:3px}
+.channel-tools span{font-size:5px;white-space:nowrap;color:#dceaff}
 .add-channel{text-align:center;font-size:15px;padding:7px 2px}
 .timeline-area{border-right:10px solid #050505;min-width:0}
 .timeline-preview{height:76px;background:#10488f;border:4px solid #1b55a0;position:relative;overflow:hidden}
@@ -55,9 +60,7 @@ body{padding:clamp(4px,1.8vw,22px)}
  body{padding:4px}
  .studio-frame{border-width:6px;grid-template-rows:66px 58px minmax(430px,1fr)}
  .studio-header{border-bottom-width:6px}
- .logo{width:58px;flex-basis:58px}
- .logo-mark{font-size:21px;padding:5px 4px}
- .logo-caption{font-size:5px}
+ .logo{width:58px;flex-basis:58px;padding:3px}
  .studio-title{font-size:clamp(20px,5vw,34px)}
  .transport-row{grid-template-columns:17% 1fr;border-bottom-width:6px}
  .transport-empty{border-right-width:6px}
@@ -75,7 +78,7 @@ body{padding:clamp(4px,1.8vw,22px)}
 <body>
 <main class="studio-frame" aria-label="Mr. Kleffmusik studio layout">
   <header class="studio-header">
-    <div class="logo" aria-label="KM logo"><div class="logo-mark">KM</div><div class="logo-caption">Mr Kleff Musik</div></div>
+    <div class="logo"><img src="/studio/km-logo.svg" alt="Mr Kleff Musik original logo"></div>
     <div class="studio-title">Mr. Kleffmusik studio</div>
   </header>
 
@@ -88,8 +91,10 @@ body{padding:clamp(4px,1.8vw,22px)}
     <aside class="channel-area">
       <div class="channel-preview">
         <div class="channel-heading">CHANNEL 1</div>
-        <div class="channel-control-row"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="channel-labels"><span>VOL</span><span>PAN</span><span>OUT</span></div>
+        <div class="file-name">♫  AUDIO INPUT</div>
+        <div class="channel-actions"><b>IMPORT</b><b>R</b><b>S</b><b>M</b><b>X</b></div>
+        <div class="channel-mix-row"><div><div>VOL</div><div class="mini-slider"></div></div><div class="output-mini">OUT ▾</div><div><div>PAN</div><div class="mini-slider"></div></div></div>
+        <div class="channel-tools"><span>ANALYZE</span><span>NORMALIZE</span><span>CLEANUP</span></div>
       </div>
       <div class="add-channel">Add channel</div>
     </aside>

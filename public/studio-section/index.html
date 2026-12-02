@@ -703,5 +703,47 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
 })();
 </script>
 
+
+<script>
+/* Independent, direct ADD CHANNEL binding: survives other Studio controller errors. */
+(function(){
+ function bindAddChannel(){
+  const area=document.querySelector('.channel-area');
+  const button=document.getElementById('addAudioChannel');
+  const main=area&&area.querySelector('.channel-preview');
+  if(!area||!button||!main)return;
+  button.addEventListener('click',function(e){
+   e.preventDefault();
+   e.stopImmediatePropagation();
+   try{
+    if(typeof window.__makeStudioChannel==='function'){
+     window.__makeStudioChannel();
+     return;
+    }
+    const card=main.cloneNode(true);
+    const count=area.querySelectorAll('.channel-preview').length+1;
+    const heading=card.querySelector('.channel-heading');
+    if(!heading)throw new Error('Channel template is incomplete');
+    heading.textContent='CHANNEL '+count;
+    card.classList.remove('is-muted','is-solo','removed','is-soloed');
+    card.querySelectorAll('[aria-pressed]').forEach(el=>el.setAttribute('aria-pressed','false'));
+    const load=card.querySelector('.audio-source-button');
+    if(load){load.removeAttribute('id');load.textContent='♫ LOAD AUDIO';}
+    const pan=card.querySelector('.channel-pan');if(pan)pan.value='0';
+    const out=card.querySelector('.output-mini');if(out)out.value='master';
+    area.insertBefore(card,button);
+    const status=document.getElementById('transportStatus');
+    if(status)status.textContent='CHANNEL '+count+' added.';
+   }catch(err){
+    const status=document.getElementById('transportStatus');
+    if(status)status.textContent='ADD CHANNEL ERROR: '+(err.message||'Unknown error');
+   }
+  },true);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindAddChannel,{once:true});
+ else bindAddChannel();
+})();
+</script>
+
 </body>
 </html>

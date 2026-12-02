@@ -505,12 +505,61 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
  const ctx=canvas&&canvas.getContext('2d');
  const fileInput=document.getElementById('studioAudioFile');
  const status=document.getElementById('transportStatus');
- const audioSource=document.getElementById('audioSourceButton');
- const recordButtons=()=>Array.from(document.querySelectorAll('[data-action="record"]'));
- let stream=null,recorder=null,chunks=[],recording=false,raf=0,ac=null,analyser=null,source=null;
- let activeChannel=document.querySelector('.channel-preview');
- let channelCount=1, soloChannel=null, channelGain=null, panNode=null;
- function say(t){if(status)status.textContent=t;}
+ const mainAudio=window.studioAudioElement;
+ const mainCard=channelArea.querySelector('.channel-preview');
+ const recordButtons=()=>Array.from(channelArea.querySelectorAll('[data-action="record"]'));
+ let channelCount=1, stream=null, recorder=null, chunks=[], recording=false, raf=0;
+ let recordingCard=null, recordingContext=null, recordingAnalyser=null, recordingSource=null;
+ let sharedContext=null, soloCard=null;
+ const extraState=new WeakMap();
+ function say(message){if(status)status.textContent=message;}
+ function getContext(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  if(!sharedContext)sharedContext=new AC();
+  if(sharedContext.state==='suspended')sharedContext.resume().catch(()=>{});
+  return sharedContext;
+ }
+ function stateFor(card){
+  if(card===mainCard)return {audio:mainAudio,main:true,muted:false,output:'master',pan:0};
+  return extraState.get(card)||null;
+ }
+ function makeExtraAudio(card){
+  const audio=new Audio();audio.preload='auto';audio.loop=false;
+  const state={audio,main:false,muted:false,output:'master',pan:0,gain:null,panner:null,source:null,url:null};
+  const ac=getContext();
+  if(ac){
+   try{
+    state.source=ac.createMediaElementSource(audio);
+    state.gain=ac.createGain();
+    state.panner=ac.createStereoPanner?ac.createStereoPanner():null;
+    if(state.panner){state.source.connect(state.panner);state.panner.connect(state.gain);}
+    else state.source.connect(state.gain);
+    state.gain.connect(ac.destination);
+   }catch(err){say('Audio mixer setup failed: '+err.message);}
+  }
+  extraState.set(card,state);return state;
+ }
+ function applyMix(){
+  const cards=Array.from(channelArea.querySelectorAll('.channel-preview'));
+  const hasSolo=cards.some(c=>c.querySelector('[data-action="solo"]')?.getAttribute('aria-pressed')==='true');
+  cards.forEach(card=>{
+   const st=stateFor(card);if(!st)return;
+   const soloed=card.querySelector('[data-action="solo"]')?.getAttribute('aria-pressed')==='true';
+   const audible=!st.muted&&st.output!=='none'&&(!hasSolo||soloed);
+   if(st.main){if(st.audio)st.audio.muted=!audible;}
+   else if(st.gain){st.gain.gain.setTargetAtTime(audible?1:0,getContext().currentTime,.015);}
+   else if(st.audio)st.audio.muted=!audible;
+   card.classList.toggle('is-muted',!audible);
+  });
+ }
+ function setPan(card,value){
+  const st=stateFor(card);if(!st)return;
+  st.pan=Number(value)||0;
+  if(st.main){if(window.studioAudioPanner)window.studioAudioPanner.pan.setTargetAtTime(st.pan/100,window.studioAudioPanner.context.currentTime,.015);}
+  else if(st.panner){st.panner.pan.setTargetAtTime(st.pan/100,getContext().currentTime,.015);}
+  say('PAN · '+(st.pan<0?'L '+Math.abs(st.pan):st.pan>0?'R '+st.pan:'CENTRE'));
+ }
  function sizeCanvas(){
   if(!canvas||!ctx)return;
   const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
@@ -518,102 +567,120 @@ body.dock-resizing{user-select:none;cursor:ns-resize}
   ctx.setTransform(dpr,0,0,dpr,0,0);
  }
  function draw(){
-  if(!recording||!analyser||!ctx)return;
-  const w=canvas.clientWidth,h=canvas.clientHeight,data=new Uint8Array(analyser.fftSize);
-  analyser.getByteTimeDomainData(data);ctx.clearRect(0,0,w,h);
+  if(!recording||!recordingAnalyser||!ctx)return;
+  const w=canvas.clientWidth,h=canvas.clientHeight,data=new Uint8Array(recordingAnalyser.fftSize);
+  recordingAnalyser.getByteTimeDomainData(data);ctx.clearRect(0,0,w,h);
   ctx.beginPath();ctx.lineWidth=1.5;ctx.strokeStyle='#d9f4ff';
   const step=w/data.length;
   for(let i=0;i<data.length;i++){const y=(data[i]/255)*h;i?ctx.lineTo(i*step,y):ctx.moveTo(0,y);}
   ctx.stroke();raf=requestAnimationFrame(draw);
  }
- async function startRecording(button){
-  if(recording){stopRecording();return;}
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
-   say('Recording is unavailable in this browser. Use HTTPS and allow microphone access.');return;
-  }
-  try{
-   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-   chunks=[];recorder=new MediaRecorder(stream);
-   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-   recorder.onstop=()=>{
-    const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
-    const url=URL.createObjectURL(blob);
-    // Feed the captured take into the existing studio transport/player.
-    const dt=new DataTransfer(),file=new File([blob],'Studio-Recording.'+(blob.type.includes('mp4')?'m4a':'webm'),{type:blob.type});
-    dt.items.add(file);fileInput.files=dt.files;fileInput.dispatchEvent(new Event('change',{bubbles:true}));
-    const player=document.querySelector('audio');
-    if(player){player.src=url;player.load();}
-    stream.getTracks().forEach(t=>t.stop());stream=null;
-    say('Recording saved · ready to play');
-   };
-   const AC=window.AudioContext||window.webkitAudioContext;
-   if(AC){ac=ac||new AC();await ac.resume();analyser=ac.createAnalyser();analyser.fftSize=2048;source=ac.createMediaStreamSource(stream);source.connect(analyser);}
-   sizeCanvas();recording=true;recordButtons().forEach(b=>{b.setAttribute('aria-pressed','true');b.textContent='■ STOP';});
-   say('● Recording… speak or play audio into the microphone');draw();recorder.start(150);
-  }catch(err){say(err&&err.name==='NotAllowedError'?'Microphone permission denied. Allow microphone access to record.':'Could not start recording: '+(err.message||'microphone error'));}
+ function loadFileIntoCard(card,file){
+  if(!file||!file.type.startsWith('audio/')){say('Choose a valid audio file.');return;}
+  let st=stateFor(card);if(!st)st=makeExtraAudio(card);
+  if(st.url)URL.revokeObjectURL(st.url);
+  st.url=URL.createObjectURL(file);st.audio.src=st.url;st.audio.load();
+  const label=card.querySelector('.file-name');if(label)label.textContent=file.name;
+  st.audio.oncanplay=async()=>{try{await getContext()?.resume();await st.audio.play();say('Playing · '+file.name);}catch(e){say('Audio loaded. Tap LOAD AUDIO again if playback is blocked.');}};
+  st.audio.onerror=()=>say('Could not load '+file.name);
+  applyMix();
  }
- function stopRecording(){
-  if(!recording)return;recording=false;cancelAnimationFrame(raf);
-  recordButtons().forEach(b=>{b.setAttribute('aria-pressed','false');b.textContent='● REC';});
-  if(recorder&&recorder.state!=='inactive')recorder.stop();
-  if(ctx&&canvas)ctx.clearRect(0,0,canvas.width,canvas.height);
-  say('Finishing recording…');
+ function openPicker(card){
+  const picker=document.createElement('input');picker.type='file';picker.accept='audio/*';picker.hidden=true;
+  document.body.appendChild(picker);
+  picker.addEventListener('change',()=>{const file=picker.files&&picker.files[0];if(file)loadFileIntoCard(card,file);picker.remove();},{once:true});
+  picker.click();
  }
- function addChannel(){
+ function makeChannel(){
   channelCount++;
-  const original=channelArea.querySelector('.channel-preview');
-  const clone=original.cloneNode(true);clone.classList.remove('is-muted','is-solo','removed');
+  const clone=mainCard.cloneNode(true);
+  clone.classList.remove('is-muted','is-solo','removed');
   clone.querySelector('.channel-heading').textContent='CHANNEL '+channelCount;
   const load=clone.querySelector('.audio-source-button');load.removeAttribute('id');load.textContent='♫ LOAD AUDIO';
   clone.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  clone.querySelector('.channel-pan').value='0';
+  clone.querySelector('.output-mini').value='master';
   channelArea.insertBefore(clone,document.getElementById('addAudioChannel'));
-  say('Channel '+channelCount+' added. Load audio using its LOAD AUDIO button.');
+  makeExtraAudio(clone);
+  say('CHANNEL '+channelCount+' added · load an audio file into it.');
  }
- function processWaveAction(action){
-  const player=document.querySelector('audio');
-  if(action==='analyze'){
-   if(!player||!player.src){say('Load or record audio before analysis.');return;}
-   say('Audio analysis: duration '+(Number.isFinite(player.duration)?player.duration.toFixed(1)+' seconds':'loading')+'.');return;
-  }
-  if(action==='mono'||action==='stereo'){
-   say(action.toUpperCase()+' selected for the next recording/export. Existing source audio is unchanged.');timeline.dataset.channelMode=action;return;
-  }
-  if(action==='normalize'){say('Normalize: load or record a take first. Peak normalization is not available until the audio is decoded.');return;}
-  if(action==='cleanup'){say('Cleanup: noise reduction is not available on this take yet.');return;}
+ async function startRecording(card){
+  if(recording){if(recorder&&recorder.state!=='inactive')recorder.stop();return;}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){say('Recording needs HTTPS, microphone permission and MediaRecorder support.');return;}
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+   recordingCard=card;chunks=[];recorder=new MediaRecorder(stream);
+   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+   recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+    const ext=blob.type.includes('mp4')?'m4a':'webm';
+    const file=new File([blob],'Studio-Recording.'+ext,{type:blob.type});
+    if(recordingCard===mainCard){
+     const dt=new DataTransfer();dt.items.add(file);fileInput.files=dt.files;fileInput.dispatchEvent(new Event('change',{bubbles:true}));
+    }else loadFileIntoCard(recordingCard,file);
+    stream?.getTracks().forEach(t=>t.stop());stream=null;
+    recordButtons().forEach(b=>{b.setAttribute('aria-pressed','false');b.textContent='● REC';});
+    say('Recording saved to '+(recordingCard.querySelector('.channel-heading')?.textContent||'channel')+'.');
+    recordingCard=null;
+   };
+   const ac=getContext();
+   if(ac){recordingAnalyser=ac.createAnalyser();recordingAnalyser.fftSize=2048;recordingSource=ac.createMediaStreamSource(stream);recordingSource.connect(recordingAnalyser);}
+   recording=true;recordButtons().forEach(b=>{b.setAttribute('aria-pressed',String(b.closest('.channel-preview')===card));b.textContent=b.closest('.channel-preview')===card?'■ STOP':'● REC';});
+   sizeCanvas();say('● Recording · tap STOP on this channel to finish.');draw();recorder.start(150);
+  }catch(err){say(err?.name==='NotAllowedError'?'Microphone permission denied. Allow microphone access.':'Recording failed: '+(err.message||'microphone error'));}
+ }
+ function stopRecording(){
+  recording=false;cancelAnimationFrame(raf);
+  if(recorder&&recorder.state!=='inactive')recorder.stop();
+  if(recordingSource){try{recordingSource.disconnect();}catch(e){}recordingSource=null;}
+  if(recordingAnalyser){try{recordingAnalyser.disconnect();}catch(e){}recordingAnalyser=null;}
+  if(ctx&&canvas)ctx.clearRect(0,0,canvas.width,canvas.height);
  }
  channelArea.addEventListener('click',e=>{
   const load=e.target.closest('.audio-source-button');
-  if(load){if(load===audioSource){fileInput.click();}else{say('Additional channel selected. The current file picker loads the main studio audio track.');}return;}
+  if(load){const card=load.closest('.channel-preview');if(card===mainCard)fileInput.click();else openPicker(card);return;}
   const name=e.target.closest('[data-role="channel-name"]');
-  if(name){const old=name.textContent.trim(),next=prompt('Rename channel:',old);if(next&&next.trim())name.textContent=next.trim().slice(0,32);return;}
-  const b=e.target.closest('[data-action]');if(!b)return;
-  const card=b.closest('.channel-preview'),action=b.dataset.action;
-  if(action==='record'){startRecording(b);return;}
+  if(name){const next=prompt('Rename channel:',name.textContent.trim());if(next&&next.trim())name.textContent=next.trim().slice(0,32);return;}
+  const button=e.target.closest('[data-action]');if(!button)return;
+  const card=button.closest('.channel-preview'),action=button.dataset.action,st=stateFor(card);
+  if(action==='record'){if(recording&&recordingCard===card)stopRecording();else if(recording){say('Stop the current recording first.');}else startRecording(card);return;}
   if(action==='remove'){
-   if(card===activeChannel){say('The main audio channel cannot be removed.');return;}
-   card.remove();say('Channel removed.');return;
+   if(card===mainCard){say('The main channel cannot be removed.');return;}
+   const state=stateFor(card);if(state){state.audio.pause();state.audio.src='';if(state.url)URL.revokeObjectURL(state.url);try{state.source?.disconnect();state.gain?.disconnect();state.panner?.disconnect();}catch(e){}}
+   if(recording&&recordingCard===card)stopRecording();
+   if(soloCard===card)soloCard=null;card.remove();applyMix();say('Channel removed.');return;
   }
-  if(action==='solo'){
-   const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));card.classList.toggle('is-solo',on);
-   if(on){soloChannel=card;document.querySelectorAll('.channel-preview').forEach(c=>{if(c!==card)c.classList.add('is-muted');});if(card===activeChannel&&window.studioAudioElement)window.studioAudioElement.muted=false;}
-   else{soloChannel=null;document.querySelectorAll('.channel-preview').forEach(c=>c.classList.remove('is-muted'));}
-   say(on?'Solo enabled':'Solo disabled');return;
-  }
-  if(action==='mute'){
-   const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));card.classList.toggle('is-muted',on);
-   if(card===activeChannel&&window.studioAudioElement)window.studioAudioElement.muted=on;
-   say(on?'Channel muted':'Channel unmuted');
+  if(action==='solo'||action==='mute'){
+   const on=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(on));
+   if(action==='mute'&&st)st.muted=on;
+   if(action==='solo'&&!on)soloCard=null;else if(action==='solo'&&on)soloCard=card;
+   applyMix();say(action.toUpperCase()+(on?' enabled':' disabled'));return;
   }
  });
- channelArea.addEventListener('input',e=>{
-  if(e.target.matches('.channel-pan')){const v=Number(e.target.value);if(window.studioAudioPanner)window.studioAudioPanner.pan.value=v/100;say('Pan: '+(v<0?'L '+Math.abs(v):v>0?'R '+v:'Centre'));}
+ channelArea.addEventListener('input',e=>{if(e.target.matches('.channel-pan'))setPan(e.target.closest('.channel-preview'),e.target.value);});
+ channelArea.addEventListener('change',e=>{
+  if(!e.target.matches('.output-mini'))return;
+  const card=e.target.closest('.channel-preview'),st=stateFor(card);if(st)st.output=e.target.value;
+  applyMix();say(e.target.value==='none'?'Output set to NONE':'Output routed to MASTER');
  });
- channelArea.addEventListener('change',e=>{if(e.target.matches('.output-mini')){const disconnected=e.target.value==='none';if(e.target.closest('.channel-preview')===activeChannel&&window.studioAudioElement)window.studioAudioElement.muted=disconnected;say(disconnected?'Channel output disconnected':'Channel routed to master output');}});
- document.getElementById('addAudioChannel').addEventListener('click',addChannel);
- timeline.addEventListener('click',e=>{const b=e.target.closest('[data-wave-action]');if(b)processWaveAction(b.dataset.waveAction);});
+ document.getElementById('addAudioChannel').addEventListener('click',makeChannel);
+ timeline.addEventListener('click',e=>{
+  const button=e.target.closest('[data-wave-action]');if(!button)return;
+  const action=button.dataset.waveAction,player=mainAudio;
+  if(action==='analyze'){
+   if(!player?.src){say('Load or record audio before analysis.');return;}
+   const duration=Number.isFinite(player.duration)?player.duration.toFixed(1)+' seconds':'loading';
+   say('ANALYSIS · '+duration+' · '+(player.audioTracks?.length||1)+' audio track(s).');return;
+  }
+  if(action==='normalize'){
+   say('NORMALIZE requires decoding and rendering the selected audio; this source is left unchanged.');return;
+  }
+  if(action==='cleanup'){say('CLEANUP requires a noise-reduction processor; no destructive change was made.');return;}
+  if(action==='mono'||action==='stereo'){timeline.dataset.channelMode=action;say(action.toUpperCase()+' mode selected for the next recording.');return;}
+ });
  window.addEventListener('resize',sizeCanvas);
- recordButtons().forEach(b=>b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click();}}));
  window.addEventListener('beforeunload',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());cancelAnimationFrame(raf);});
+ applyMix();
 })();
 </script>
 

@@ -3328,7 +3328,7 @@ body[data-studio-mode="mixing"] main{
 }
 body[data-studio-mode="mixing"] .reference-top{
   min-height:92px!important;height:92px!important;padding:0!important;
-  border:10px solid #050505!important;border-bottom:0!important;
+  border:1px solid #050505!important;border-bottom:0!important;
   border-radius:0!important;background:linear-gradient(110deg,#111821,#1a2531 55%,#101720)!important;
   display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
   position:relative!important;overflow:hidden!important;
@@ -3356,7 +3356,7 @@ body[data-studio-mode="mixing"] .reference-brand .reference-brand-title{
 }
 body[data-studio-mode="mixing"] .transport{
   min-height:50px!important;margin:0!important;padding:5px 8px!important;
-  border:10px solid #050505!important;border-top:0!important;border-radius:0!important;
+  border:1px solid #050505!important;border-top:0!important;border-radius:0!important;
   background:linear-gradient(90deg,#111923,#1b2632 50%,#111923)!important;
   color:#e8edf4!important;display:flex!important;align-items:center!important;
   flex-wrap:nowrap!important;gap:5px!important;overflow-x:auto!important;overflow-y:hidden!important;
@@ -3379,7 +3379,7 @@ body[data-studio-mode="mixing"] .transport .export-format{display:flex!important
 body[data-studio-mode="mixing"] .transport .export-format label{font-size:7px!important;color:#dce8f4!important}
 body[data-studio-mode="mixing"] .transport select{max-width:65px!important;font-size:8px!important}
 body[data-studio-mode="mixing"] .reference-studio-frame{
-  border:10px solid #050505!important;border-top:0!important;border-radius:0!important;
+  border:1px solid #050505!important;border-top:0!important;border-radius:0!important;
   background:radial-gradient(ellipse at 52% 10%,rgba(40,73,99,.16),transparent 58%),repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 1px,transparent 1px 5px),linear-gradient(145deg,#171e27 0%,#0c121a 55%,#151d27 100%)!important;
   overflow:hidden!important;box-shadow:0 16px 48px rgba(0,0,0,.48),inset 0 0 0 1px rgba(176,203,225,.08)!important;
 }
@@ -3389,7 +3389,7 @@ body[data-studio-mode="mixing"] .reference-studio-grid{
   background:transparent!important;
 }
 body[data-studio-mode="mixing"] .reference-audio{
-  min-width:0!important;border-right:10px solid #050505!important;background:transparent!important;
+  min-width:0!important;border-right:1px solid #050505!important;background:transparent!important;
 }
 body[data-studio-mode="mixing"] .reference-mixer{min-width:0!important;background:transparent!important}
 body[data-studio-mode="mixing"] .studio-foldout{margin:0!important;border:0!important;border-radius:0!important;background:transparent!important}
@@ -3430,7 +3430,7 @@ body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{
   display:grid!important;grid-template-columns:minmax(100px,17%) minmax(0,1fr)!important;
   grid-template-rows:60px!important;gap:0!important;column-gap:0!important;row-gap:0!important;
   width:100%!important;min-width:0!important;min-height:60px!important;height:60px!important;
-  margin:0!important;padding:0!important;border:0!important;border-bottom:5px solid #050505!important;
+  margin:0!important;padding:0!important;border:0!important;border-bottom:1px solid #050505!important;
   border-radius:0!important;background:rgba(7,20,38,.92)!important;align-items:stretch!important;
 }
 body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info{
@@ -3526,14 +3526,14 @@ body[data-studio-mode="mixing"] .reference-mixer .bus-plugin-slot *{color:#e8edf
 body[data-studio-mode="mixing"] #masteringChannelShell{margin:14px 0 0!important}
 @media(max-width:760px){
  body[data-studio-mode="mixing"] main{padding:0 4px 20px!important}
- body[data-studio-mode="mixing"] .reference-top{height:66px!important;min-height:66px!important;border-width:6px!important}
+ body[data-studio-mode="mixing"] .reference-top{height:66px!important;min-height:66px!important;border-width:1px!important}
  body[data-studio-mode="mixing"] .reference-brand img{width:58px!important;flex-basis:58px!important;padding:3px!important}
  body[data-studio-mode="mixing"] .reference-brand .reference-brand-title{font-size:clamp(20px,5vw,34px)!important;padding:0 7px!important}
- body[data-studio-mode="mixing"] .transport{min-height:50px!important;border-width:6px!important;padding:4px!important;gap:3px!important}
+ body[data-studio-mode="mixing"] .transport{min-height:50px!important;border-width:1px!important;padding:4px!important;gap:3px!important}
  body[data-studio-mode="mixing"] .transport button,body[data-studio-mode="mixing"] .transport a{height:21px!important;padding:2px 5px!important;font-size:7px!important}
- body[data-studio-mode="mixing"] .reference-studio-frame{border-width:6px!important}
+ body[data-studio-mode="mixing"] .reference-studio-frame{border-width:1px!important}
  body[data-studio-mode="mixing"] .reference-studio-grid{grid-template-columns:minmax(0,76%) minmax(0,24%)!important;min-height:430px!important}
- body[data-studio-mode="mixing"] .reference-audio{border-right-width:6px!important}
+ body[data-studio-mode="mixing"] .reference-audio{border-right-width:1px!important}
  body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{grid-template-columns:minmax(76px,17%) minmax(0,1fr)!important}
  body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-info{padding:2px!important}
  body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel-routing{min-width:76px!important;width:17%!important;gap:1px!important;padding:0 1px!important}
@@ -3542,3 +3542,11 @@ body[data-studio-mode="mixing"] #masteringChannelShell{margin:14px 0 0!important
  body[data-studio-mode="mixing"] .reference-mixer .bus-strip-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  body[data-studio-mode="mixing"] .reference-mixer .bus-strip-grid>.compact-bus{flex-basis:72px!important;width:72px!important;min-width:72px!important}
 }
+
+/* REPLACEMENT STUDIO FRAME / CHANNEL DIVIDERS — replaces heavy legacy table borders */
+body[data-studio-mode="mixing"] .reference-studio-frame{border:1px solid #050505!important}
+body[data-studio-mode="mixing"] .reference-top{border:1px solid #050505!important;border-bottom:0!important}
+body[data-studio-mode="mixing"] .transport{border:1px solid #050505!important;border-top:0!important}
+body[data-studio-mode="mixing"] .reference-audio{border-right:1px solid #050505!important}
+body[data-studio-mode="mixing"] #audioChannelsBody .starter-channel{border-bottom:1px solid #050505!important}
+@media(max-width:760px){body[data-studio-mode="mixing"] .reference-studio-frame{border-width:1px!important}body[data-studio-mode="mixing"] .reference-audio{border-right-width:1px!important}}

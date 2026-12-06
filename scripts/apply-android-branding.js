@@ -1,0 +1,3 @@
+const fs=require("node:fs");const path=require("node:path");const sharp=require("sharp");
+async function main(){const root=path.resolve(__dirname,"..");const svg=fs.readFileSync(path.join(root,"public","studio","km-logo.svg"));const res=path.join(root,"android","app","src","main","res");const sizes={mdpi:48,hdpi:72,xhdpi:96,xxhdpi:144,xxxhdpi:192};for(const [density,size] of Object.entries(sizes)){const dir=path.join(res,"mipmap-"+density);fs.mkdirSync(dir,{recursive:true});const png=await sharp(svg).resize(size,size,{fit:"contain"}).png().toBuffer();fs.writeFileSync(path.join(dir,"ic_launcher.png"),png);fs.writeFileSync(path.join(dir,"ic_launcher_round.png"),png);}console.log("Original KM logo applied.");}
+main().catch(e=>{console.error(e);process.exit(1);});

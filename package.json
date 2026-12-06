@@ -1,11 +1,12 @@
 {
   "name": "general-music-ai",
   "version": "1.0.0",
-  "description": "GENERAL MUSIC AI - Create. Separate. Produce.",
+  "description": "GENERAL MUSIC AI — existing production application packaged for Android",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "android:sync": "cap sync android"
   },
   "engines": {
     "node": ">=20"
@@ -13,6 +14,11 @@
   "dependencies": {
     "express": "^5.1.0",
     "helmet": "^8.1.0",
-    "multer": "^2.0.2"
+    "multer": "^2.0.2",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/android": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
   }
 }

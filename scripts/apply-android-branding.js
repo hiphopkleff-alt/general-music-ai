@@ -30,9 +30,10 @@ async function main() {
   const colors = path.join(res, "values");
   fs.mkdirSync(colors, { recursive: true });
   const colorsFile = path.join(colors, "colors.xml");
-  let xml = fs.existsSync(colorsFile) ? fs.readFileSync(colorsFile, "utf8") : '<resources>\\n</resources>\\n';
+  const nl = String.fromCharCode(10);
+  let xml = fs.existsSync(colorsFile) ? fs.readFileSync(colorsFile, "utf8") : `<resources>${nl}</resources>${nl}`;
   if (xml.includes("</resources>")) {
-    xml = xml.replace("</resources>", '    <color name="launcher_background">#071426</color>\\n</resources>');
+    xml = xml.replace("</resources>", `    <color name="launcher_background">#071426</color>${nl}</resources>`);
   }
   fs.writeFileSync(colorsFile, xml);
   console.log("Mr Kleff Music Studio launcher icon installed.");

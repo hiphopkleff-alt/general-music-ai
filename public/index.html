@@ -6,6 +6,15 @@
 <title>GENERAL MUSIC AI V1.0</title>
 
 <link rel="stylesheet" href="/style.css">
+<script>
+(function () {
+  try {
+    if (window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) {
+      window.location.replace("/mobile-studio.html");
+    }
+  } catch (_) {}
+})();
+</script>
 
 </head><body><div class="app"><!-- ==================================
      SIDEBAR

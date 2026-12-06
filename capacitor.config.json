@@ -1,6 +1,6 @@
 {
-  "appId": "com.mrkleff.generalmusicai",
-  "appName": "GENERAL MUSIC AI",
+  "appId": "com.mrkleff.musikstudio",
+  "appName": "Mr Kleff Music Studio",
   "webDir": "public",
   "android": {
     "allowMixedContent": false

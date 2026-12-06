@@ -1,7 +1,7 @@
 {
-  "name": "general-music-ai",
+  "name": "mr-kleff-music-studio",
   "version": "1.0.0",
-  "description": "GENERAL MUSIC AI - Create. Separate. Produce.",
+  "description": "Mr Kleff Music Studio - Create. Record. Produce.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -17,7 +17,8 @@
     "helmet": "^8.1.0",
     "multer": "^2.0.2",
     "@capacitor/core": "^7.4.3",
-    "@capacitor/android": "^7.4.3"
+    "@capacitor/android": "^7.4.3",
+    "sharp": "^0.34.3"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3"

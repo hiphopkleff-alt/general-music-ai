@@ -2,11 +2,6 @@
   "appId": "com.mrkleff.generalmusicai",
   "appName": "GENERAL MUSIC AI",
   "webDir": "public",
-  "server": {
-    "url": "https://general-music-ai.onrender.com",
-    "cleartext": false,
-    "androidScheme": "https"
-  },
   "android": {
     "allowMixedContent": false
   }

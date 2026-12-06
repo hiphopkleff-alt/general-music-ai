@@ -1,0 +1,15 @@
+{
+  "appId": "com.mrkleff.musikstudio",
+  "appName": "Mr Kleff Musik Studio",
+  "webDir": "public",
+  "server": {
+    "url": "https://general-music-ai.onrender.com",
+    "cleartext": false,
+    "allowNavigation": [
+      "general-music-ai.onrender.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

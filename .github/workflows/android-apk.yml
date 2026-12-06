@@ -10,6 +10,7 @@ on:
       - "capacitor.config.json"
       - ".github/workflows/android-apk.yml"
       - "public/**"
+      - "scripts/**"
 
 permissions:
   contents: read

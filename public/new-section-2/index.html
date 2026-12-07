@@ -176,7 +176,6 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
  <div class="plugin-settings-head"><strong id="pluginSettingsTitle">PLUGIN SETTINGS</strong><span id="pluginSettingsHint"></span></div>
  <div id="pluginSettingsControls" class="plugin-settings-controls"></div>
 </div>
-<div class="rack-plugin" id="channelPluginRack">
 <section class="signal-monitor" id="channelSignalMonitor" aria-label="Live channel signal monitor">
 <div class="signal-monitor-head"><span>LIVE SIGNAL</span><span id="signalMonitorState">WAITING</span></div>
 <div class="signal-grid">
@@ -185,6 +184,7 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
 <div class="signal-cell neutral" id="signalBassCell"><span class="signal-label">BASS</span><output id="signalBassValue">— %</output><small id="signalBassState">PROFILE GUIDE</small></div>
 <div class="signal-cell neutral" id="signalStereoCell"><span class="signal-label">STEREO</span><output id="signalStereoValue">—</output><small id="signalStereoState">WAITING</small></div>
 </div></section>
+<div class="rack-plugin" id="channelPluginRack">
 <button type="button" id="rackAnalyze" class="rack-analyze">ANALYZE SELECTED CHANNEL</button>
 <section id="channelAnalysisReport" class="channel-analysis-report" hidden aria-live="polite">
  <div class="channel-analysis-head"><strong id="channelAnalysisTitle">CHANNEL ANALYSIS</strong><button type="button" id="closeChannelAnalysis" aria-label="Close analysis">×</button></div>
@@ -240,20 +240,20 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
 </body></html>
 <style>
 /* MKM live signal monitor: compact readouts, no AI report panel. */
-.signal-monitor{margin:5px 0 7px;padding:5px;background:#0a1526;border:1px solid #344d6b;border-radius:6px}
-.signal-monitor-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;color:#9fb5ce;font-size:6px;letter-spacing:.08em;font-weight:400}
-#signalMonitorState{color:#55d9e8;font-size:6px}
-.signal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-.signal-cell{min-width:0;min-height:38px;padding:4px 5px;background:#101f34;border:1px solid #304763;border-radius:4px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:3px}
+/* Signal readings sit directly below the Channel Rack title, outside the plugin container. */
+#channelSignalMonitor{margin:3px 0 7px;padding:0;background:transparent;border:0;border-radius:0}
+.signal-monitor-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 4px;color:#9fb5ce;font-size:6px;letter-spacing:.08em;font-weight:400}
+#signalMonitorState{color:#55d9e8;font-size:6px;display:inline-flex;align-items:center;gap:4px}
+#signalMonitorState:before{content:"";width:5px;height:5px;border-radius:50%;background:#65788e;box-shadow:0 0 0 1px #65788e55}
+#signalMonitorState[data-state="LIVE"]:before{background:#65e6a5;box-shadow:0 0 6px #65e6a5aa}
+.signal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.signal-cell{min-width:0;min-height:0;padding:2px 0;background:transparent;border:0;border-radius:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
 .signal-label{font-size:6px;color:#a8bad0;letter-spacing:.07em;font-weight:400}
-.signal-cell output{font-size:9px;color:#eaf4ff;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.signal-cell small{grid-column:1/-1;font-size:5.5px;line-height:1.15;color:#8da4bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
-.signal-cell.good{border-color:#3a9c73}.signal-cell.good small{color:#72dca9}
-.signal-cell.warn{border-color:#b18a43}.signal-cell.warn small{color:#f1c86e}
-.signal-cell.bad{border-color:#b94d5d}.signal-cell.bad small{color:#ff8998}
-.signal-cell.neutral{border-color:#304763}
+.signal-cell output{font-size:8px;color:#eaf4ff;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+.signal-cell small{font-size:5px;line-height:1.15;color:#8da4bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;max-width:100%}
+.signal-cell.good small{color:#72dca9}.signal-cell.warn small{color:#f1c86e}.signal-cell.bad small{color:#ff8998}
 #rackMiniPanel .signal-monitor *{font-weight:400!important}
-@media(max-width:520px){.signal-cell{min-height:36px}.signal-cell output{font-size:8px}}
+@media(max-width:520px){.signal-grid{gap:5px}.signal-cell output{font-size:7px}.signal-cell small{font-size:4.5px}}
 </style>
 </body>
 </html>

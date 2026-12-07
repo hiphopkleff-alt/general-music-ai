@@ -83,6 +83,9 @@ var fx={eq:false,reverb:false,delay:false,compressor:false,limiter:false};
 var el=function(id){return document.getElementById(id)};
 function tell(msg){var n=el('notice');n.textContent=msg;n.style.display='block';clearTimeout(noticeTimer);noticeTimer=setTimeout(function(){n.style.display='none'},3200)}
 function setStatus(s,color){el('status').textContent='● '+s;el('status').style.color=color||'#00ff88'}
+window.addEventListener('error',function(e){try{setStatus('SCRIPT ERROR','#ff5577');tell('Studio error: '+(e.message||'Unknown JavaScript error'));}catch(ignore){}});
+window.addEventListener('unhandledrejection',function(e){try{setStatus('AUDIO ERROR','#ff5577');tell('Studio operation failed: '+(e.reason&&e.reason.message?e.reason.message:String(e.reason||'Unknown error')));}catch(ignore){}});
+
 function fmt(ms){ms=Math.max(0,ms||0);var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),z=Math.floor(ms%1000);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(z).padStart(3,'0')}
 function getTime(){return playing?playOffset+(performance.now()-playStartedAt):playOffset}
 function updateClock(){el('time').textContent=fmt(getTime());}
@@ -124,7 +127,29 @@ function seekBy(sec){var max=longestDuration()*1000;playOffset=Math.max(0,Math.m
 function startMeters(){stopMeters();meterTimer=setInterval(function(){if(!masterAnalyser)return;var a=new Uint8Array(masterAnalyser.frequencyBinCount);masterAnalyser.getByteFrequencyData(a);var v=Math.max(4,Math.min(100,a.reduce(function(x,y){return x+y},0)/a.length/2.55));el('mL').style.height=v+'%';el('mR').style.height=Math.max(4,v*.94)+'%';channels.forEach(function(c,i){var f=el('chFill'+i);if(f)f.style.height=(c.muted?2:Math.max(3,v*(c.volume/100)))+'%'})},70)}
 function stopMeters(){clearInterval(meterTimer);el('mL').style.height='3%';el('mR').style.height='3%';channels.forEach(function(c,i){var f=el('chFill'+i);if(f)f.style.height='3%'})}
 function addAudioBuffer(buffer,name){var c=channels[selected];if(c.buffer){addChannel(name.replace(/\.[^.]+$/,''));c=channels[selected]}c.name=name.replace(/\.[^.]+$/,'')||c.name;c.buffer=buffer;renderAll();tell('Audio loaded: '+c.name)}
-async function importFiles(files){if(!files||!files.length)return;try{await ensureAudio();for(var i=0;i<files.length;i++){var file=files[i];if(!file.type.startsWith('audio/'))continue;var ab=await file.arrayBuffer();var buffer=await audioCtx.decodeAudioData(ab.slice(0));addAudioBuffer(buffer,file.name)}if(!channels.some(function(c){return c.buffer}))tell('No supported audio file was imported')}catch(e){tell('Could not read audio: '+e.message)}el('audioFiles').value=''}
+async function importFiles(files){
+ if(!files||!files.length)return;
+ var loaded=0,failed=[];
+ setStatus('IMPORTING','#ffcc00');tell('Reading '+files.length+' audio file(s)…');
+ try{
+  await ensureAudio();
+  for(var i=0;i<files.length;i++){
+   var file=files[i];
+   if(!file||!file.size) {failed.push((file&&file.name)||'Empty file');continue;}
+   try{
+    // Android file providers sometimes report application/octet-stream or an empty MIME type.
+    // Attempt decoding based on file contents instead of rejecting by MIME label.
+    var ab=await file.arrayBuffer();
+    var buffer=await audioCtx.decodeAudioData(ab.slice(0));
+    addAudioBuffer(buffer,file.name||('Imported audio '+(i+1)));
+    loaded++;
+   }catch(fileError){failed.push((file.name||'Audio file')+': '+fileError.message);}
+  }
+  if(loaded){setStatus('AUDIO LOADED');tell(loaded+' audio file(s) added to the workspace'+(failed.length?'; '+failed.length+' could not be decoded.':''));}
+  else{setStatus('IMPORT FAILED','#ff5577');tell('No audio was loaded. '+(failed.join(' | ')||'Choose a supported MP3, WAV, M4A or AAC file.'));}
+ }catch(e){setStatus('AUDIO ERROR','#ff5577');tell('Audio engine could not start: '+e.message);}
+ el('audioFiles').value='';
+}
 async function toggleRecord(){
  if(recorder&&recorder.state==='recording'){recorder.stop();return}
  try{var device=el('mic').value;micStream=await navigator.mediaDevices.getUserMedia({audio:device?{deviceId:{exact:device}}:true});await ensureAudio();var micSource=audioCtx.createMediaStreamSource(micStream),micGainNode=audioCtx.createGain(),micDestination=audioCtx.createMediaStreamDestination();micGainNode.gain.value=Number(el('inputGain').value)/100;micSource.connect(micGainNode);micGainNode.connect(micDestination);recChunks=[];var mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';recorder=new MediaRecorder(micDestination.stream,{mimeType:mime});recorder.ondataavailable=function(e){if(e.data.size)recChunks.push(e.data)};recorder.onstop=async function(){var blob=new Blob(recChunks,{type:recorder.mimeType});micStream.getTracks().forEach(function(t){t.stop()});micDestination.stream.getTracks().forEach(function(t){t.stop()});micSource.disconnect();micGainNode.disconnect();micStream=null;try{await ensureAudio();var buf=await audioCtx.decodeAudioData(await blob.arrayBuffer());addAudioBuffer(buf,'Recording '+new Date().toLocaleTimeString())}catch(e){tell('Recording captured but browser could not decode it: '+e.message)}el('recBtn').classList.remove('on');setStatus('READY')};recorder.start();el('recBtn').classList.add('on');setStatus('RECORDING','#ff5577');tell('Microphone recording started. Press Record again to finish.')}
@@ -157,12 +182,12 @@ el('masterVol').oninput=function(){el('masterVal').textContent=this.value+'%';ap
 el('channelVol').oninput=function(){var c=channels[selected];c.volume=Number(this.value);el('volVal').textContent=c.volume+'%';renderStrips();applyLiveVolumes()};
 el('channelPan').oninput=function(){var c=channels[selected];c.pan=Number(this.value);el('panVal').textContent=c.pan+'%';if(c.panNode)c.panNode.pan.value=c.pan/100};
 el('inputGain').oninput=function(){el('gainVal').textContent=this.value+'%';if(recorder&&recorder.state==='recording')tell('Input gain setting applies to the next recording session.')};
-document.querySelectorAll('[data-fx]').forEach(function(b){b.onclick=function(){var k=b.dataset.fx;fx[k]=!fx[k];updateFxButtons();tell(k.toUpperCase()+(fx[k]?' enabled':' bypassed')+' on master output.')}});
+document.querySelectorAll('[data-fx]').forEach(function(b){b.onclick=function(){var k=b.dataset.fx;fx[k]=!fx[k];updateFxButtons();if(audioCtx)rebuildLiveFx();tell(k.toUpperCase()+(fx[k]?' enabled':' bypassed')+' on master output.')}});
 document.querySelectorAll('[data-view]').forEach(function(b){b.onclick=function(){switchView(b.dataset.view)}});
 el('exportBtn').onclick=exportWav;el('settingsBtn').onclick=function(){el('settingsBpm').value=el('bpm').value;el('settingsKey').value=el('key').value;el('settingsPanel').style.display='block'};
 el('closeSettings').onclick=function(){el('bpm').value=el('settingsBpm').value;el('key').value=el('settingsKey').value;el('settingsPanel').style.display='none';tell('Project settings updated.')};
 el('fullscreenBtn').onclick=function(){if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}else{document.exitFullscreen&&document.exitFullscreen()}};
-setInterval(updateClock,40);renderAll();refreshMics();if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',refreshMics);
+setInterval(updateClock,40);try{renderAll();refreshMics();if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',refreshMics);setStatus('STUDIO READY');}catch(initError){setStatus('STARTUP ERROR','#ff5577');tell('Studio could not initialize: '+initError.message);}
 })();
 </script>
 </body></html>

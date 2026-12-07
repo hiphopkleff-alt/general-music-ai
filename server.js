@@ -119,7 +119,7 @@ app.use(helmet({
 ========================================== */
 
 app.use(express.json({
-    limit: "100kb"
+    limit: "10mb"
 }));
 
 
@@ -1074,6 +1074,43 @@ app.get(
     }
 );
 
+
+
+/* INTELLIGENT MIXING ASSISTANT — user-triggered audio analysis */
+app.post("/api/studio/ai-mix-analysis", async (req, res) => {
+ try {
+  if (!process.env.OPENAI_API_KEY) return res.status(503).json({success:false,code:"AI_NOT_CONFIGURED",message:"The Intelligent Mixing Assistant is not configured on the server."});
+  const {audioBase64,metrics}=req.body||{};
+  if(typeof audioBase64!=="string"||audioBase64.length<1000||audioBase64.length>5500000||!/^[A-Za-z0-9+/]+={0,2}$/.test(audioBase64))
+   return res.status(400).json({success:false,message:"Audio sample is missing or exceeds the analysis limit."});
+  const safeMetrics={};
+  for(const key of ["duration","sampleRate","channels","rmsDb","peakDb","crest","bassPct","corr","clipPct"]){const v=Number(metrics?.[key]);if(Number.isFinite(v))safeMetrics[key]=v;}
+  const response=await fetch("https://api.openai.com/v1/chat/completions",{
+   method:"POST",headers:{"Authorization":"Bearer "+process.env.OPENAI_API_KEY,"Content-Type":"application/json"},
+   body:JSON.stringify({
+    model:process.env.OPENAI_AUDIO_MODEL||"gpt-audio-1.5",
+    modalities:["text","audio"],audio:{voice:"alloy",format:"wav"},max_completion_tokens:900,store:false,
+    messages:[
+     {role:"system",content:"You are a careful professional audio-mix analysis assistant. Listen to the supplied music excerpt and combine what you hear with the objective measurements. Return ONLY valid JSON: {\\"summary\\":string,\\"source_type\\":string,\\"detected_issues\\":[{\\"issue\\":string,\\"evidence\\":string,\\"confidence\\":number}],\\"recommendations\\":[{\\"processor\\":string,\\"reason\\":string,\\"starting_settings\\":string,\\"priority\\":string}],\\"do_not_change\\":[string]}. Recommend only processors justified by audible evidence and measurements. Do not force EQ, compression, reverb or delay into every answer. Reverb and delay are creative effects, not default mastering fixes. Never recommend bass or overall gain boost by default. Do not claim exact EQ frequencies from listening alone. If already balanced, say no processing is needed. If clipping is measured, explain it cannot be restored by processing. Keep recommendations conservative. Never apply audio changes automatically."},
+     {role:"user",content:[{type:"text",text:"Analyze this music excerpt. Objective DSP measurements: "+JSON.stringify(safeMetrics)+". Assess audible tonal balance, masking, dynamics, distortion, stereo image, and whether processing is actually needed."},{type:"input_audio",input_audio:{data:audioBase64,format:"wav"}}]}
+    ]
+   }),
+   signal:AbortSignal.timeout(90000)
+  });
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok){const detail=payload?.error?.message||"Audio analysis service failed.";console.error("OpenAI mix analysis:",response.status,detail);return res.status(response.status===429?429:502).json({success:false,message:response.status===429?"OpenAI API rate or billing limit reached. Check the API project limits.":"AI listening analysis failed: "+detail.slice(0,180)});}
+  const message=payload?.choices?.[0]?.message;
+  const raw=typeof message?.content==="string"?message.content:Array.isArray(message?.content)?message.content.map(x=>x?.text||"").join("\\n"):"";
+  if(!raw.trim())return res.status(502).json({success:false,message:"AI returned no written analysis."});
+  let parsed;
+  try{const clean=raw.replace(/^\`\`\`(?:json)?\\s*/i,"").replace(/\\s*\`\`\`$/,"");const a=clean.indexOf("{"),b=clean.lastIndexOf("}");parsed=JSON.parse(a>=0&&b>a?clean.slice(a,b+1):clean);}catch{return res.status(502).json({success:false,message:"AI response could not be parsed safely. Please analyze again."});}
+  const txt=(v,n=400)=>typeof v==="string"?v.trim().slice(0,n):"";
+  const issues=Array.isArray(parsed.detected_issues)?parsed.detected_issues.slice(0,6).map(x=>({issue:txt(x.issue,140),evidence:txt(x.evidence,220),confidence:Math.max(0,Math.min(1,Number(x.confidence)||0))})).filter(x=>x.issue):[];
+  const recommendations=Array.isArray(parsed.recommendations)?parsed.recommendations.slice(0,6).map(x=>({processor:txt(x.processor,60),reason:txt(x.reason,220),starting_settings:txt(x.starting_settings,220),priority:txt(x.priority,24)})).filter(x=>x.processor&&x.reason):[];
+  const doNotChange=Array.isArray(parsed.do_not_change)?parsed.do_not_change.slice(0,5).map(x=>txt(x,150)).filter(Boolean):[];
+  res.json({success:true,analysis:{summary:txt(parsed.summary,450),source_type:txt(parsed.source_type,80),detected_issues:issues,recommendations,do_not_change:doNotChange}});
+ }catch(error){console.error("AI mix analysis failed:",error.message);res.status(502).json({success:false,message:"The Intelligent Mixing Assistant could not complete the listening analysis. Please try again."});}
+});
 
 /* ==========================================
    UNKNOWN API ROUTES

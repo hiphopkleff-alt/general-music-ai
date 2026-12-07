@@ -271,6 +271,45 @@ function analysisScore(m,source){
  return Math.max(0,Math.min(100,Math.round(score)));
 }
 
+
+async function analyzeSelectedChannel(){
+ const t=selected();
+ if(!t?.buffer){status('Select a channel with imported or recorded audio before analysis.','error');return}
+ const button=$('rackAnalyze'),panel=$('channelAnalysisReport'),body=$('channelAnalysisBody');
+ button.disabled=true;button.textContent='ANALYSING…';panel.hidden=false;
+ body.textContent='Rendering the selected channel through its active insert chain and measuring the audio…';
+ try{
+  const processed=await renderChannelForAnalysis(t);
+  const m=measureAudio(processed),sourceMetrics=processed===t.buffer?null:measureAudio(t.buffer);
+  const relativeGain=sourceMetrics?m.rmsDb-sourceMetrics.rmsDb:0;
+  const score=analysisScore(m,sourceMetrics),quality=analysisQuality(m,score,relativeGain);
+  const recommendations=[];
+  if(m.clipPct>.001)recommendations.push('Near-full-scale samples were detected. This is a warning, not proof of audible clipping; inspect the waveform and reduce gain before any further limiting if distortion is audible.');
+  if(m.peakDb>-.5)recommendations.push('Very little peak headroom remains. Lower the channel or insert output gain before adding more processing; do not compensate by raising the master.');
+  else if(m.peakDb<-12&&m.rmsDb<-30)recommendations.push('The signal is relatively quiet. Check recording/input gain and noise floor before applying gain; avoid normalizing noise along with the wanted audio.');
+  if(m.rmsDb>-8)recommendations.push('Average level is dense. Listen for pumping or flattened transients and reduce compressor/makeup gain if dynamics have been lost.');
+  if(m.crest<5)recommendations.push('Low crest factor suggests limited peak-to-average dynamics. Check whether compression or limiting is excessive for this source.');
+  if(m.crest>22)recommendations.push('High crest factor indicates large peaks relative to average level. Inspect transient peaks before using compression; preserve the source dynamics where appropriate.');
+  if(m.corr<-.05)recommendations.push('Stereo correlation is low or negative. Check polarity, stereo widening and mono compatibility; audition in mono before delivery.');
+  if(m.bassPct>65)recommendations.push('Low-frequency energy dominates this measurement. Audition on full-range speakers and check kick/bass masking; do not cut bass solely to meet a percentage.');
+  if(relativeGain>3)recommendations.push('The active insert chain raises average level by about '+relativeGain.toFixed(1)+' dB. Check plugin makeup/output gain and leave headroom.');
+  if(!recommendations.length)recommendations.push('No major technical warning was triggered by these measurements. Listen in context and make tonal or dynamic decisions by ear; this report does not certify mix quality.');
+  const fmt=v=>Number.isFinite(v)?v.toFixed(1):'—';
+  $('channelAnalysisTitle').textContent='ANALYSIS · '+t.name;
+  body.innerHTML='<div><strong>TECHNICAL SCREENING: '+quality+' · '+score+'/100</strong></div>'+
+   '<div class="analysis-metrics">'+
+   '<span>Peak: <b>'+fmt(m.peakDb)+' dBFS</b></span><span>RMS: <b>'+fmt(m.rmsDb)+' dBFS</b></span>'+
+   '<span>Crest: <b>'+fmt(m.crest)+' dB</b></span><span>Near-FS samples: <b>'+fmt(m.clipPct)+'%</b></span>'+
+   '<span>Bass energy (&lt;250 Hz): <b>'+fmt(m.bassPct)+'%</b></span><span>Mid energy: <b>'+fmt(m.midPct)+'%</b></span>'+
+   '<span>High energy: <b>'+fmt(m.highPct)+'%</b></span><span>Stereo correlation: <b>'+fmt(m.corr)+'</b></span>'+
+   '<span>Noise-floor estimate: <b>'+fmt(m.noiseDb)+' dBFS</b></span><span>Channels: <b>'+m.channels+'</b></span>'+
+   '</div><strong>RECOMMENDATIONS</strong><ul>'+recommendations.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
+   '<div class="analysis-note">This is an offline technical measurement of the selected channel after its enabled insert chain. It does not use OpenAI, does not perform AI listening, and does not change your audio or apply a preset. The score is a screening heuristic, not a mastering standard. Bass balance depends on genre and source material.</div>';
+  status('Channel analysis completed for '+t.name+'. No processing was applied.','good');
+ }catch(e){body.textContent='Analysis failed: '+(e?.message||e);status('Channel analysis failed: '+(e?.message||e),'error')}
+ finally{button.disabled=false;button.textContent='ANALYZE SELECTED CHANNEL'}
+}
+
 function cleanup(t){if(!t?.buffer)return status('Import audio before cleanup.','error');const sameOpen=$('cleanupPanel').classList.contains('open')&&selectedId===t.id;if(sameOpen){$('cleanupPanel').classList.remove('open');return}$('cleanupPanel').classList.add('open');$('cleanupPanel').scrollIntoView({behavior:'smooth',block:'nearest'});status('Adjust the cleanup controls, then apply them to '+t.name+'.','good')}
 function pcmWav(buffer){const ch=buffer.numberOfChannels,len=buffer.length,rate=buffer.sampleRate,bytes=2,dataSize=len*ch*bytes,ab=new ArrayBuffer(44+dataSize),v=new DataView(ab);const str=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};str(0,'RIFF');v.setUint32(4,36+dataSize,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,rate,true);v.setUint32(28,rate*ch*bytes,true);v.setUint16(32,ch*bytes,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,dataSize,true);let o=44;for(let i=0;i<len;i++)for(let c=0;c<ch;c++){let s=Math.max(-1,Math.min(1,buffer.getChannelData(c)[i]));v.setInt16(o,s<0?s*32768:s*32767,true);o+=2}return new Blob([ab],{type:'audio/wav'})}
 async function exportMix(){try{const active=tracks.filter(t=>t.buffer);if(!active.length)return status('Nothing to export. Import or record audio first.','error');status('Rendering mix offline…');const duration=Math.max(...active.map(t=>t.buffer.duration)),rate=active[0].buffer.sampleRate,channels=stereo?2:1,off=new OfflineAudioContext(channels,Math.ceil(duration*rate),rate);const mg=off.createGain(),mp=off.createStereoPanner(),lim=off.createDynamicsCompressor();mg.gain.value=+$('masterVol').value;mp.pan.value=+$('masterPan').value;lim.threshold.value=$('limiterToggle').classList.contains('active')?-1:0;lim.ratio.value=12;mg.connect(mp);mp.connect(lim);lim.connect(off.destination);for(const t of active){const src=off.createBufferSource(),g=off.createGain(),p=off.createStereoPanner();src.buffer=t.buffer;g.gain.value=(t.mute||(soloId&&soloId!==t.id)?0:t.gain);p.pan.value=t.pan;src.connect(g);const exportNodes=[];const processed=buildPluginChain(t,g,off,exportNodes);processed.connect(p);p.connect(mg);src.start(0)}const rendered=await off.startRendering(),blob=pcmWav(rendered),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Mr-Kleff-Musik-Mix.wav';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);status('WAV mix exported successfully.','good')}catch(e){status('Export failed: '+e.message,'error')}}
@@ -293,6 +332,7 @@ node.connect(off.destination);src.start();const processed=await off.startRenderi
 for(let c=0;c<processed.numberOfChannels;c++){const a=processed.getChannelData(c);if($('clGate').checked){const threshold=Math.pow(10,+$('clGateDb').value/20);const fade=Math.floor(processed.sampleRate*.012);for(let i=0;i<a.length;i++){const amp=Math.abs(a[i]);if(amp<threshold){const k=Math.max(0,1-(threshold-amp)/threshold);a[i]*=k*.12}if(i<fade)a[i]*=i/fade;}}if($('clDenoise').checked){const factor=+$('clDenoiseAmt').value/100;let prev=0;for(let i=0;i<a.length;i++){const x=a[i];a[i]=x*(1-factor*.10)+(x-prev)*factor*.025;prev=x}}if($('clClicks').checked){const sensitivity=+$('clClickAmt').value;for(let i=1;i<a.length-1;i++){const avg=(a[i-1]+a[i+1])*.5;if(Math.abs(a[i]-avg)>.55-(sensitivity*.035))a[i]=avg*.65+a[i]*.35}}}
 t.buffer=processed;t.analyzed=false;t.normalized=false;t.duration=processed.duration;t.offset=0;render();status('CLEANUP APPLIED ✓ '+t.name,'good')
 }catch(e){status('Cleanup processing failed: '+e.message,'error')}};
+$('rackAnalyze').onclick=analyzeSelectedChannel;$('closeChannelAnalysis').onclick=()=>$('channelAnalysisReport').hidden=true;
 $('rackInsert').onclick=()=>insertPlugin($('rackManualChoice').value);
 $('rackManual').onclick=()=>{const t=selected();if(t){t.autoMode=false;renderPluginRack();status('Manual mode selected. Choose and insert processors one at a time.','good')}};
 $('rackAutomatic').onclick=()=>{const t=selected();if(t){t.autoMode=true;renderPluginRack();status('Automatic preset library selected. Choose a named preset and load it.','good')}};

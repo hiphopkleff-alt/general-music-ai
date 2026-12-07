@@ -74,7 +74,7 @@ function renderPluginSettings(){
  const t=selected(),panel=$('pluginSettingsPanel'),controls=$('pluginSettingsControls'),title=$('pluginSettingsTitle'),hint=$('pluginSettingsHint');
  if(!panel||!controls)return;
  const p=t&&t.pluginChain?.[t.selectedPluginIndex];
- if(!p){title.textContent='PLUGIN SETTINGS';hint.textContent='Select an inserted plugin';controls.innerHTML='<div class="plugin-settings-empty">Tap a plugin in the list below. Its controls will appear in this space.</div>';return}
+ if(!p){title.textContent='PLUGIN SETTINGS';hint.textContent='';controls.innerHTML='<div class="plugin-settings-empty" aria-hidden="true">▤</div>';return}
  const name=pluginNames[p.type]||p.type,defs=pluginSettingDefs[p.type]||[];
  title.textContent=name.toUpperCase()+' · SETTINGS';hint.textContent=(p.bypass?'BYPASSED':'ACTIVE')+' · '+(t.name||'Channel');
  controls.innerHTML=defs.map(([key,label,min,max,def,unit])=>{
@@ -87,8 +87,8 @@ function renderPluginSettings(){
 function renderPluginRack(){
  const t=selected(),list=$('rackPluginList');if(!list)return;list.innerHTML='';
  $('rackManual').classList.toggle('active',!t?.autoMode);$('rackAutomatic').classList.toggle('active',!!t?.autoMode);
- if(!t){list.innerHTML='<div class="rack-note">Add or select a channel first.</div>';renderPluginSettings();return}
- if(!t.pluginChain.length){list.innerHTML='<div class="rack-note">No plugins inserted on '+escapeHtml(t.name)+'.</div>';t.selectedPluginIndex=-1;renderPluginSettings();return}
+ if(!t){list.innerHTML='';renderPluginSettings();return}
+ if(!t.pluginChain.length){list.innerHTML='';t.selectedPluginIndex=-1;renderPluginSettings();return}
  if(!Number.isInteger(t.selectedPluginIndex)||t.selectedPluginIndex<0||t.selectedPluginIndex>=t.pluginChain.length)t.selectedPluginIndex=0;
  t.pluginChain.forEach((p,i)=>{
   const row=document.createElement('div');row.className='plugin-item'+(i===t.selectedPluginIndex?' selected-plugin':'');
@@ -121,7 +121,7 @@ function startLiveWave(canvas){if(!micAnalyser||!canvas)return;cancelAnimationFr
 async function record(){try{ensureAudio();if(recorder&&recorder.state==='recording'){recorder.stop();return}const t=selected()||makeTrack('Recording');recordingTrackId=t.id;mediaStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});recordChunks=[];micSource=ctx.createMediaStreamSource(mediaStream);micAnalyser=ctx.createAnalyser();micAnalyser.fftSize=2048;micSource.connect(micAnalyser);recorder=new MediaRecorder(mediaStream);recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=async()=>{cancelAnimationFrame(liveWaveRAF);try{const blob=new Blob(recordChunks,{type:recorder.mimeType||'audio/webm'});const ab=await blob.arrayBuffer();const decoded=await ctx.decodeAudioData(ab);t.buffer=decoded;t.analyzed=false;t.normalized=false;t.duration=decoded.duration;t.fileName='Microphone recording';t.name='Recording '+new Date().toLocaleTimeString();t.offset=0;status('Recording saved directly to '+t.name,'good')}catch(e){status('Recording was captured but could not be decoded: '+e.message,'error')}finally{mediaStream?.getTracks().forEach(x=>x.stop());try{micSource?.disconnect();micAnalyser?.disconnect()}catch{}mediaStream=null;micSource=null;micAnalyser=null;recordingTrackId=null;setRecordingUI(false);render()}};recorder.start(100);setRecordingUI(true);render();status('Recording live microphone input. Press either REC button to stop and save to this channel.','good')}catch(e){cancelAnimationFrame(liveWaveRAF);mediaStream?.getTracks().forEach(x=>x.stop());mediaStream=null;micSource=null;micAnalyser=null;recordingTrackId=null;setRecordingUI(false);render();status('Microphone unavailable: '+e.message,'error')}}
 function normalizeTrack(t){if(!t?.buffer)return status('Select a channel with audio first.','error');const b=t.buffer;let peak=0;for(let c=0;c<b.numberOfChannels;c++){const a=b.getChannelData(c);for(let i=0;i<a.length;i++)peak=Math.max(peak,Math.abs(a[i]))}if(!peak)return status('This track is silent.','error');const out=ctx.createBuffer(b.numberOfChannels,b.length,b.sampleRate);const scale=.94/peak;for(let c=0;c<b.numberOfChannels;c++){const src=b.getChannelData(c),dst=out.getChannelData(c);for(let i=0;i<src.length;i++)dst[i]=src[i]*scale}t.buffer=out;t.normalized=true;render();status('NORMALIZED ✓ '+t.name+' — peak level set to -0.5 dBFS.','good')}
 function analyze(t,kind=$('rackAnalysisType').value){
-if(!t?.buffer){$('rackAnalysisReport').innerHTML='No audio is loaded on the selected channel. Import or record audio, then analyze again.';return status('Select a channel containing audio before analysis.','error')}
+if(!t?.buffer){$('rackAnalysisReport').innerHTML='<strong>No audio loaded</strong><span class="metric">Import or record audio on the selected channel, then analyze again.</span>';$('analysisOverlay').classList.add('open');$('analysisOverlay').setAttribute('aria-hidden','false');return status('No audio is loaded on the selected channel.','error')}
 const b=t.buffer,n=b.length,ch=b.numberOfChannels,rate=b.sampleRate;let sum=0,peak=0,clipped=0;const channelRms=[];
 for(let c=0;c<ch;c++){const a=b.getChannelData(c);let cs=0;for(let i=0;i<n;i++){const v=a[i];cs+=v*v;const av=Math.abs(v);if(av>peak)peak=av;if(av>=.999)clipped++}channelRms.push(Math.sqrt(cs/n));sum+=cs}
 const rms=Math.sqrt(sum/(n*ch)),rmsDb=20*Math.log10(Math.max(rms,1e-9)),peakDb=20*Math.log10(Math.max(peak,1e-9)),crest=peakDb-rmsDb,clipPct=clipped/(n*ch)*100;
@@ -159,8 +159,24 @@ findings.push('Instrument separation, audible distortion and musical balance sti
 }
 const map={lead:'lead_clean',rap:'rap_forward',backing:'back_soft',instrumental:'inst_balanced',drums:'drum_punch','808':'bass_control',piano:'keys_clear',guitar:'guitar_natural'};
 const rec=map[kind]||'lead_clean';t.recommendedPreset=rec;t.analysisType=kind;t.analyzed=true;
-$('rackAutomaticChoice').value=rec;$('rackAnalysisReport').innerHTML='<strong>ANALYSIS REPORT · '+(type==='vocal'?'VOCAL':'INSTRUMENTAL')+'</strong><span class="metric">Channel: '+escapeHtml(t.name)+' · '+ch+' ch · '+rate+' Hz · '+formatTime(b.duration)+'</span><span class="metric">RMS '+rmsDb.toFixed(1)+' dBFS · Peak '+peakDb.toFixed(1)+' dBFS · Crest '+crest.toFixed(1)+' dB · '+bandText+'</span>'+findings.map(x=>'<span class="metric">• '+escapeHtml(x)+'</span>').join('')+'<span class="recommend">RECOMMENDED AUTOMATIC PRESET: '+presetLibrary[rec].name+'</span><span class="metric">Recommendation is highlighted in the Automatic preset menu. Analysis is a technical guide, not a substitute for listening.</span>';
-render();renderPluginRack();status('Analysis complete for '+t.name+'. Recommended: '+presetLibrary[rec].name+'. Choose it under AUTOMATIC to load its chain.','good')
+$('rackAutomaticChoice').value=rec;
+const quality=(clipPct>.1||rmsDb>-6)?'POOR':(clipPct>.01||rmsDb>-12||rmsDb<-32?'FAIR':'GOOD');
+const manual=[];
+if(clipPct>.01||rmsDb>-12)manual.push('Gain: reduce input by 2–4 dB and preserve headroom.');
+if(type==='vocal'){
+ if(ratio(mids)>58)manual.push('EQ: audition a gentle 1–3 dB cut around 250–500 Hz if boxiness is audible.');
+ if(ratio(highs)>48)manual.push('De-Esser: start around 6–8 kHz; use only 2–4 dB reduction if sibilance is audible.');
+ else if(ratio(highs)<12)manual.push('EQ: audition a gentle 1–2 dB presence lift around 3–5 kHz if the vocal sounds dull.');
+ manual.push('Compressor: start at 2:1–3:1 ratio, about −18 dB threshold; adjust for 2–4 dB gain reduction.');
+}else{
+ if(ratio(bass)>58)manual.push('EQ: check 80–200 Hz for excess low-end; make small cuts only where needed.');
+ if(ratio(mids)>58)manual.push('EQ: inspect 250–500 Hz for buildup; avoid cuts unless confirmed by listening.');
+ manual.push('Bus compressor: start at 2:1 ratio, slow attack, medium release, with 1–3 dB gain reduction.');
+}
+const summary=findings.slice(0,4);
+$('rackAnalysisReport').innerHTML='<strong>QUALITY: '+quality+'</strong><span class="metric">Channel: '+escapeHtml(t.name)+' · '+ch+' ch · '+rate+' Hz · '+formatTime(b.duration)+'</span><span class="metric">DETECTED ISSUES</span>'+summary.map(x=>'<span class="metric">• '+escapeHtml(x)+'</span>').join('')+'<span class="recommend">BEST AUTOMATIC PRESET: '+escapeHtml(presetLibrary[rec].name)+'</span><span class="metric">MANUAL PROCESSING</span>'+manual.map(x=>'<span class="metric">• '+escapeHtml(x)+'</span>').join('')+'<span class="metric">Band-energy and noise readings are estimates. EQ/De-Esser suggestions must be confirmed by listening; this analysis does not directly hear harshness or sibilance.</span>';
+$('analysisOverlay').classList.add('open');$('analysisOverlay').setAttribute('aria-hidden','false');
+render();renderPluginRack();status('Analysis complete for '+t.name+'.','good')
 }
 function cleanup(t){if(!t?.buffer)return status('Import audio before cleanup.','error');const sameOpen=$('cleanupPanel').classList.contains('open')&&selectedId===t.id;if(sameOpen){$('cleanupPanel').classList.remove('open');return}$('cleanupPanel').classList.add('open');$('cleanupPanel').scrollIntoView({behavior:'smooth',block:'nearest'});status('Adjust the cleanup controls, then apply them to '+t.name+'.','good')}
 function pcmWav(buffer){const ch=buffer.numberOfChannels,len=buffer.length,rate=buffer.sampleRate,bytes=2,dataSize=len*ch*bytes,ab=new ArrayBuffer(44+dataSize),v=new DataView(ab);const str=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};str(0,'RIFF');v.setUint32(4,36+dataSize,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,rate,true);v.setUint32(28,rate*ch*bytes,true);v.setUint16(32,ch*bytes,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,dataSize,true);let o=44;for(let i=0;i<len;i++)for(let c=0;c<ch;c++){let s=Math.max(-1,Math.min(1,buffer.getChannelData(c)[i]));v.setInt16(o,s<0?s*32768:s*32767,true);o+=2}return new Blob([ab],{type:'audio/wav'})}
@@ -189,6 +205,9 @@ $('rackManual').onclick=()=>{const t=selected();if(t){t.autoMode=false;renderPlu
 $('rackAutomatic').onclick=()=>{const t=selected();if(t){t.autoMode=true;renderPluginRack();status('Automatic preset library selected. Choose a named preset and load it.','good')}};
 $('rackApplyPreset').onclick=applyAutoPreset;
 $('rackAnalyze').onclick=()=>analyze(selected(),$('rackAnalysisType').value);
+$('closeAnalysis').onclick=()=>{$('analysisOverlay').classList.remove('open');$('analysisOverlay').setAttribute('aria-hidden','true')};
+$('analysisOverlay').addEventListener('click',e=>{if(e.target===$('analysisOverlay'))$('closeAnalysis').click()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('analysisOverlay').classList.contains('open'))$('closeAnalysis').click()});
 $('rackPluginList').addEventListener('click',e=>{const t=selected();if(!t)return;const b=e.target.closest('[data-plugin-action]');if(!b){const row=e.target.closest('.plugin-item');if(row){t.selectedPluginIndex=[...$('rackPluginList').children].indexOf(row);renderPluginRack();schedulePersistence()}return}const i=+b.dataset.index;if(!t.pluginChain[i])return;const action=b.dataset.pluginAction;if(action==='remove'){t.pluginChain.splice(i,1);t.selectedPluginIndex=Math.min(i,t.pluginChain.length-1)}else if(action==='bypass'){t.pluginChain[i].bypass=!t.pluginChain[i].bypass;t.selectedPluginIndex=i}else if(action==='up'&&i>0){[t.pluginChain[i-1],t.pluginChain[i]]=[t.pluginChain[i],t.pluginChain[i-1]];t.selectedPluginIndex=i-1}else if(action==='down'&&i<t.pluginChain.length-1){[t.pluginChain[i+1],t.pluginChain[i]]=[t.pluginChain[i],t.pluginChain[i+1]];t.selectedPluginIndex=i+1}restartSelectedChain()});
 $('pluginSettingsControls').addEventListener('input',e=>{
  const input=e.target.closest('[data-plugin-param]');if(!input)return;

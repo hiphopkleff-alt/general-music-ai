@@ -34,7 +34,7 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
 .plugin-item{grid-template-columns:minmax(0,1fr) 18px 18px 18px 18px}
 .plugin-item button{font-size:7px}
 
-.plugin-settings{margin:5px 0 8px;padding:7px;background:linear-gradient(145deg,#0a1729,#13243a);border:1px solid #45617f;border-radius:6px;min-height:72px;box-shadow:inset 0 1px 5px #0005}
+.plugin-settings{margin:0;padding:0;background:transparent;border:0;min-height:0;box-shadow:none}
 .plugin-settings-head{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px}
 .plugin-settings-head strong{font-size:7px;letter-spacing:.07em;color:var(--gold);font-weight:700}
 .plugin-settings-head span{font-size:6px;color:#91a9c4;text-align:right}
@@ -79,21 +79,21 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
  <div class="fx"><label><input type="checkbox" id="clClicks"> Click / pop softener</label><label>Sensitivity <input id="clClickAmt" type="range" min="1" max="10" value="5"></label><small id="clClickVal">5 / 10</small></div>
  </div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="applyCleanup" class="primary">Apply Cleanup</button><button id="closeCleanup">Close</button></div></section>
  </section>
- <div class="right-stack"><section class="rack-mini" id="rackMiniPanel"><h2>CHANNEL RACK</h2><div class="rack-icon">▤</div><div class="rack-count" id="rackMiniCount">1 channel loaded</div><button type="button" id="rackAnalyze" class="rack-analyze">ANALYZE</button>
-<div class="plugin-settings" id="pluginSettingsPanel" aria-live="polite">
- <div class="plugin-settings-head"><strong id="pluginSettingsTitle">PLUGIN SETTINGS</strong><span id="pluginSettingsHint">Select an inserted plugin</span></div>
- <div id="pluginSettingsControls" class="plugin-settings-controls"><div class="plugin-settings-empty">Your selected plugin's controls will appear here.</div></div>
-</div><div class="rack-count">Select a channel in the main layer. Analyze its audio to receive processing recommendations.</div><div class="rack-plugin" id="channelPluginRack">
+ <div class="right-stack"><section class="rack-mini" id="rackMiniPanel"><h2>CHANNEL RACK</h2><div class="rack-icon" id="pluginSettingsPanel" aria-live="polite">
+ <div class="plugin-settings-head"><strong id="pluginSettingsTitle">PLUGIN SETTINGS</strong><span id="pluginSettingsHint"></span></div>
+ <div id="pluginSettingsControls" class="plugin-settings-controls"></div>
+</div><div class="rack-count" id="rackMiniCount"></div>
+<div class="rack-plugin" id="channelPluginRack">
 <span class="mini-label">SOUND TYPE</span><select id="rackAnalysisType"><option value="lead">Lead Vocal</option><option value="rap">Rap Vocal</option><option value="backing">Backing Vocal</option><option value="instrumental">Instrumental / Beat</option><option value="drums">Drums</option><option value="808">808 / Bass</option><option value="piano">Piano / Keys</option><option value="guitar">Guitar</option></select>
-<div class="analysis-report" id="rackAnalysisReport" aria-live="polite">Press ANALYZE above to inspect the selected channel and receive mixing recommendations.</div>
+<button type="button" id="rackAnalyze" class="rack-analyze">ANALYZE</button>
 <div class="mode-row"><button type="button" id="rackManual" class="active">MANUAL</button><button type="button" id="rackAutomatic">AUTOMATIC</button></div>
 <div class="rack-menu-grid">
 <div class="rack-menu-column"><select id="rackManualChoice" aria-label="Manual plugin library"><optgroup label="Equalization"><option value="eq">Parametric EQ</option></optgroup><optgroup label="Dynamics"><option value="compressor">Compressor</option><option value="limiter">Limiter</option></optgroup><optgroup label="Vocal Processing"><option value="deesser">De-Esser</option></optgroup><optgroup label="Harmonics"><option value="saturation">Saturation</option></optgroup><optgroup label="Modulation"><option value="flanger">Flanger</option><option value="chorus">Chorus</option><option value="phaser">Phaser</option></optgroup><optgroup label="Time Based"><option value="delay">Delay</option><option value="reverb">Reverb</option></optgroup><optgroup label="Stereo"><option value="stereo">Stereo Widener</option></optgroup></select>
 <button type="button" id="rackInsert" class="rack-insert">＋ INSERT</button></div>
 <div class="rack-menu-column"><select id="rackAutomaticChoice" aria-label="Automatic preset library"><optgroup label="Lead Vocal"><option value="lead_clean">MKM Clean &amp; Present Lead Vocal</option><option value="lead_warm">MKM Warm Studio Lead Vocal</option></optgroup><optgroup label="Rap Vocal"><option value="rap_forward">MKM Forward Rap Vocal</option><option value="rap_gritty">MKM Gritty Rap Vocal</option></optgroup><optgroup label="Backing Vocal"><option value="back_soft">MKM Smooth Backing Vocal</option></optgroup><optgroup label="Instrumental"><option value="inst_balanced">MKM Balanced Instrumental</option><option value="inst_wide">MKM Wide Instrumental</option></optgroup><optgroup label="Drums"><option value="drum_punch">MKM Punchy Drum Bus</option></optgroup><optgroup label="808 / Bass"><option value="bass_control">MKM Controlled 808 &amp; Bass</option></optgroup><optgroup label="Piano / Keys"><option value="keys_clear">MKM Clear Piano &amp; Keys</option></optgroup><optgroup label="Guitar"><option value="guitar_natural">MKM Natural Guitar</option></optgroup></select>
 <button type="button" id="rackApplyPreset" class="rack-apply">LOAD PRESET</button></div></div>
-<div class="plugin-list" id="rackPluginList"><div class="rack-note">Select a channel to view its plugins.</div></div>
-<div class="rack-note">Built-in processing is applied to the selected channel and included in WAV export. Desktop VST/VST3 hosting and true pitch-correction plug-ins are not available in this browser build.</div></div></section><aside class="master" id="masterPanel"><h2>MASTER</h2><div class="meter"><div class="meterbar" id="meterL"></div><div class="meterbar" id="meterR"></div></div><div class="meter-label">LEFT / RIGHT OUTPUT METER</div>
+<div class="plugin-list" id="rackPluginList"></div>
+<div class="analysis-overlay" id="analysisOverlay" aria-hidden="true"><section class="analysis-popup" role="dialog" aria-modal="true" aria-labelledby="analysisPopupTitle"><div class="analysis-popup-head"><strong id="analysisPopupTitle">ANALYSIS REPORT</strong><button type="button" id="closeAnalysis" class="analysis-close" aria-label="Close analysis report">✕</button></div><div class="analysis-report" id="rackAnalysisReport" aria-live="polite"></div></section></div></div></section><aside class="master" id="masterPanel"><h2>MASTER</h2><div class="meter"><div class="meterbar" id="meterL"></div><div class="meterbar" id="meterR"></div></div><div class="meter-label">LEFT / RIGHT OUTPUT METER</div>
  <label>Master Output</label><input id="masterVolSide" type="range" min="0" max="1.5" step=".01" value=".85">
  <label>Master Pan</label><input id="masterPan" type="range" min="-1" max="1" step=".01" value="0">
  <label>Mastering Preset</label><select id="masterPreset"><option value="none">Manual / No preset</option><option value="clean">Clean Headroom</option><option value="balanced">Balanced Mix</option><option value="loud">Loudness Control</option><option value="wide">Stereo Presence</option></select>
@@ -101,4 +101,29 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
  <div class="note">Master controls affect the live output. Presets are starting points; always check your mix before export.</div>
  </aside></div></div>
 </main><footer>MR KLEFF MUSIK STUDIO · LOCAL BROWSER AUDIO ENGINE · SESSION DATA STAYS ON THIS DEVICE</footer>
-<script src="/new-section-2/studio.js" defer></script></body></html>
+<script src="/new-section-2/studio.js" defer></script></body></html><style>
+/* Compact plugin controls live inside the original Channel Rack screen. */
+.rack-mini .rack-icon{height:44px;min-height:44px;margin-bottom:7px;padding:3px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden}
+.rack-icon .plugin-settings-head{display:flex;align-items:center;justify-content:space-between;gap:3px;margin:0 0 2px;min-height:8px}
+.rack-icon .plugin-settings-head strong{font-size:6px;color:var(--gold);letter-spacing:.04em}
+.rack-icon .plugin-settings-head span{font-size:5px}
+.rack-icon .plugin-settings-controls{display:grid;grid-template-columns:1fr 1fr;gap:1px 4px;overflow:auto;min-height:0}
+.rack-icon .plugin-setting{gap:0}
+.rack-icon .plugin-setting label{font-size:5px;line-height:1.05}
+.rack-icon .plugin-setting input{height:7px}
+.rack-icon .plugin-setting output{font-size:5px}
+.rack-icon .plugin-settings-empty{font-size:6px;padding:0}
+#channelPluginRack>.mini-label{margin-top:0}
+#channelPluginRack>select{margin-bottom:5px}
+#rackMiniPanel>.rack-analyze{margin:0 0 6px}
+#channelPluginRack .rack-note{display:none}
+.analysis-overlay{display:none;position:fixed;inset:0;z-index:1000;background:#020817b8;align-items:center;justify-content:center;padding:16px}
+.analysis-overlay.open{display:flex}
+.analysis-popup{width:min(520px,100%);max-height:min(78vh,620px);overflow:auto;background:linear-gradient(155deg,#1b304a,#0c1728);border:1px solid #55d9e8;border-radius:11px;box-shadow:0 18px 60px #000b;padding:10px}
+.analysis-popup-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
+.analysis-popup-head strong{font-size:10px;letter-spacing:.08em;color:var(--cyan)}
+.analysis-close{width:25px;height:25px;min-width:25px;padding:0;border-radius:50%;font-size:13px;font-weight:800;background:#632d3a;border-color:#b85b70}
+.analysis-popup .analysis-report{margin:0;max-height:none;font-size:10px;line-height:1.5;padding:9px}
+.analysis-popup .analysis-report .metric{margin-top:4px}
+.analysis-popup .analysis-report .recommend{display:block;margin-top:7px}
+</style>

@@ -20,7 +20,7 @@ function peakDb(data){let peak=0;for(let i=0;i<data.length;i++)peak=Math.max(pea
 function meterHeight(db){return Math.max(0,Math.min(100,(db+60)/60*100))}
 function meterLoop(){if(!masterAnalyserL||!masterAnalyserR)return;const tick=()=>{if(!masterAnalyserL||!masterAnalyserR)return;masterAnalyserL.getFloatTimeDomainData(masterMeterLeft);masterAnalyserR.getFloatTimeDomainData(masterMeterRight);const l=peakDb(masterMeterLeft),r=peakDb(masterMeterRight);$('meterL').style.height=meterHeight(l)+'%';$('meterR').style.height=meterHeight(r)+'%';$('meterL').title=Number.isFinite(l)?l.toFixed(1)+' dBFS':'-∞ dBFS';$('meterR').title=Number.isFinite(r)?r.toFixed(1)+' dBFS':'-∞ dBFS';meterRAF=requestAnimationFrame(tick)};tick()}
 function makeTrack(name='Audio '+(tracks.length+1)){const t={id:uid(),name,analyzed:false,normalized:false,buffer:null,fileName:'',duration:0,offset:0,gain:.85,pan:0,mute:false,solo:false,source:null,gainNode:null,panNode:null,monitor:null,sourceClipPct:null,signalProfile:'general',fx:{eq:false,comp:false,delay:false,reverb:false},pluginChain:[],fxNodes:[]};tracks.push(t);selectedId=t.id;render();renderPluginRack();return t}
-function clearTrackMonitor(t){if(!t.monitor)return;try{t.monitor.splitter.disconnect()}catch{}try{t.monitor.left.disconnect()}catch{}try{t.monitor.right.disconnect()}catch{}t.monitor=null}
+function clearTrackMonitor(t){if(!t.monitor)return;try{t.panNode?.disconnect(t.monitor.splitter)}catch{}try{t.monitor.splitter.disconnect()}catch{}try{t.monitor.left.disconnect()}catch{}try{t.monitor.right.disconnect()}catch{}t.monitor=null}
 function clearSource(t){if(t.source){try{t.source.stop()}catch{}try{t.source.disconnect()}catch{}t.source=null}clearTrackMonitor(t)}
 function connectTrack(t){clearSource(t);if(!t.buffer)return;const source=ctx.createBufferSource();source.buffer=t.buffer;const gain=ctx.createGain();const pan=ctx.createStereoPanner();gain.gain.value=(t.mute||(soloId&&soloId!==t.id)?0:t.gain);pan.pan.value=t.pan;source.connect(gain);let node=gain;const nodes=[];
 if(t.fx.eq){const low=ctx.createBiquadFilter(),mid=ctx.createBiquadFilter(),high=ctx.createBiquadFilter();low.type='lowshelf';low.frequency.value=180;low.gain.value=+$('eqLow').value;mid.type='peaking';mid.frequency.value=1000;mid.Q.value=.8;mid.gain.value=+$('eqMid').value;high.type='highshelf';high.frequency.value=5000;high.gain.value=+$('eqHigh').value;node.connect(low);low.connect(mid);mid.connect(high);node=high;nodes.push(low,mid,high)}
@@ -133,7 +133,7 @@ function updateChannelSignalMonitor(){
  Object.values(cells).forEach(el=>{if(el)el.className='signal-cell neutral'});
  if(!t||!t.monitor||!playing){
   set('signalMonitorState',!t?.buffer?'NO AUDIO':'STOPPED');set('signalPeakValue','— dBFS');set('signalPeakState','WAITING FOR PLAYBACK');
-  set('signalClipValue','OUT —');set('signalClipState',t?.buffer?'SOURCE '+(t.sourceClipPct??sourceClipPercent(t.buffer)).toFixed(3)+'%':'SOURCE —');
+  set('signalClipValue','OUT —');set('signalClipState',t?.buffer?'SOURCE '+(t.sourceClipPct??(t.sourceClipPct=sourceClipPercent(t.buffer))).toFixed(3)+'%':'SOURCE —');
   set('signalBassValue','— %');set('signalBassState','NO LIVE SPECTRUM');set('signalStereoValue','—');set('signalStereoState','WAITING FOR PLAYBACK');return
  }
  const m=t.monitor,L=m.leftTime,R=m.rightTime,LF=m.leftFreq,RF=m.rightFreq;
@@ -142,7 +142,7 @@ function updateChannelSignalMonitor(){
  for(let i=0;i<L.length;i++){if(Math.abs(L[i])>=.999)clipped++;if(Math.abs(R[i])>=.999)clipped++;sumLR+=L[i]*R[i];sumL+=L[i]*L[i];sumR+=R[i]*R[i]}
  const clipPct=clipped/total*100,correlation=sumL&&sumR?sumLR/Math.sqrt(sumL*sumR):0;
  let bassPower=0,totalPower=0;const nyquist=ctx.sampleRate/2,bins=LF.length;
- for(let i=1;i<bins;i++){const hz=i*nyquist/(bins-1);if(hz<20||hz>20000)continue;const dl=LF[i],dr=RF[i];const power=(Number.isFinite(dl)?Math.pow(10,dl/10):0)+(Number.isFinite(dr)?Math.pow(10,dr/10):0);totalPower+=power;if(hz<=150)bassPower+=power}
+ for(let i=1;i<bins;i++){const hz=i*nyquist/(bins*1);if(hz<20||hz>20000)continue;const dl=LF[i],dr=RF[i];const power=(Number.isFinite(dl)?Math.pow(10,dl/10):0)+(Number.isFinite(dr)?Math.pow(10,dr/10):0);totalPower+=power;if(hz<=150)bassPower+=power}
  const bassPct=totalPower?bassPower/totalPower*100:0,guide=signalBassGuide(t.signalProfile||'general'),sourceClip=t.sourceClipPct??(t.sourceClipPct=sourceClipPercent(t.buffer));
  set('signalMonitorState','LIVE · POST-INSERT');set('signalPeakValue',Number.isFinite(peak)?peak.toFixed(1)+' dBFS':'−∞ dBFS');
  set('signalPeakState',peak>=-1?'OUTPUT HOT':peak>=-6?'HEADROOM LOW':'HEADROOM OK');cells.peak.className='signal-cell '+(peak>=-1?'bad':peak>=-6?'warn':'good');

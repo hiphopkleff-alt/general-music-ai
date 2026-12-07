@@ -74,7 +74,7 @@ function renderPluginSettings(){
  const t=selected(),panel=$('pluginSettingsPanel'),controls=$('pluginSettingsControls'),title=$('pluginSettingsTitle'),hint=$('pluginSettingsHint');
  if(!panel||!controls)return;
  const p=t&&t.pluginChain?.[t.selectedPluginIndex];
- if(!p){title.textContent='PLUGIN SETTINGS';hint.textContent='Select an inserted plugin';controls.innerHTML='<div class="plugin-settings-empty">Tap a plugin in the list below. Its controls will appear in this space.</div>';return}
+ if(!p){title.textContent='PLUGIN SETTINGS';hint.textContent='';controls.innerHTML='<div class="plugin-settings-empty" aria-hidden="true">▤</div>';return}
  const name=pluginNames[p.type]||p.type,defs=pluginSettingDefs[p.type]||[];
  title.textContent=name.toUpperCase()+' · SETTINGS';hint.textContent=(p.bypass?'BYPASSED':'ACTIVE')+' · '+(t.name||'Channel');
  controls.innerHTML=defs.map(([key,label,min,max,def,unit])=>{

@@ -112,13 +112,27 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
 #pluginSettingsControls .plugin-setting input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:6px;margin-top:-2px;border-radius:50%;background:#42d6ce}
 #pluginSettingsControls .plugin-setting input[type=range]::-moz-range-thumb{width:6px;height:6px;border:0;border-radius:50%;background:#42d6ce}
 
+
+/* Playback cursor and compact auto-sizing analysis summary */
+.track-wave{overflow:hidden}
+.wave-playhead{position:absolute;z-index:4;top:0;width:2px;pointer-events:none;background:#ffcf65;box-shadow:0 0 5px #ffcf65;opacity:0;transition:opacity .08s}
+.wave-playhead.playing{opacity:1}
+.wave-progress{position:absolute;z-index:2;top:0;pointer-events:none;background:linear-gradient(90deg,#48cbd82b,#48cbd80b);height:100%;opacity:0}
+.wave-progress.playing{opacity:1}
+#play.active{background:#27b8a9!important;border-color:#7ef4e7!important;color:#061523!important;box-shadow:0 0 0 2px #27b8a955,0 0 14px #27b8a955!important}
+#play:not(.active){box-shadow:none!important;filter:none!important}
+#rackMiniPanel .analysis-popup{height:auto;max-height:min(82vh,620px);overflow-y:auto;overflow-x:hidden;display:block}
+#rackMiniPanel .analysis-popup .analysis-report{overflow:visible;max-height:none;min-height:0}
+#rackMiniPanel .analysis-popup .analysis-report .metric{display:block;margin-top:5px}
+#rackMiniPanel .analysis-popup .analysis-report .recommend{display:block;margin-top:7px}
+#rackMiniPanel .analysis-popup .analysis-report strong{display:block}
 </style>
 </head>
 <body>
 <header><div class="brand"><div class="logo">KM</div><div><h1>MR KLEFF MUSIK STUDIO</h1></div></div><div class="header-actions"><button id="masterOpen">🎚 Mixer / Master</button><button id="addTrackTop">＋ Add Channel</button><button id="backDashboard">← Dashboard</button></div></header>
 <main>
 <section class="transport">
- <div class="group"><button id="rewind" title="Rewind">⏮</button><button id="play" class="primary" title="Play">▶</button><button id="pause" title="Pause">Ⅱ</button><button id="stop" title="Stop">■</button><button id="record" class="record-btn" title="Record from microphone" aria-pressed="false">● REC</button></div>
+ <div class="group"><button id="rewind" title="Rewind">⏮</button><button id="play" title="Play">▶</button><button id="pause" title="Pause">Ⅱ</button><button id="stop" title="Stop">■</button><button id="record" class="record-btn" title="Record from microphone" aria-pressed="false">● REC</button></div>
  <div class="group"><button id="loop" aria-pressed="false">↻ LOOP OFF</button><label class="field">BAR <select id="bar"><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option></select></label></div>
  <div class="display" id="clock">00:00.0</div>
  <label class="field">BPM <input id="bpm" type="number" min="40" max="240" value="120"></label>

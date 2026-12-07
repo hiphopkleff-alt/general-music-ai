@@ -1089,7 +1089,7 @@ app.post("/api/studio/ai-mix-analysis", async (req, res) => {
    method:"POST",headers:{"Authorization":"Bearer "+process.env.OPENAI_API_KEY,"Content-Type":"application/json"},
    body:JSON.stringify({
     model:process.env.OPENAI_AUDIO_MODEL||"gpt-audio-1.5",
-    modalities:["text","audio"],audio:{voice:"alloy",format:"wav"},max_completion_tokens:900,store:false,
+    modalities:["text"],max_completion_tokens:650,store:false,
     messages:[
      {role:"system",content:"You are a careful professional audio-mix analysis assistant. Listen to the supplied music excerpt and combine what you hear with objective measurements. Return only a JSON object with these fields: summary (string), source_type (string), detected_issues (array of issue, evidence, confidence), recommendations (array of processor, reason, starting_settings, priority), and do_not_change (array of strings). Recommend only processors justified by audible evidence and measurements. Do not force EQ, compression, reverb or delay into every answer. Reverb and delay are creative effects, not default mastering fixes. Never recommend bass or overall gain boost by default. Do not claim exact EQ frequencies from listening alone. If already balanced, say no processing is needed. If clipping is measured, explain it cannot be restored by processing. Keep recommendations conservative. Never apply audio changes automatically."},
      {role:"user",content:[{type:"text",text:"Analyze this music excerpt. Objective DSP measurements: "+JSON.stringify(safeMetrics)+". Assess audible tonal balance, masking, dynamics, distortion, stereo image, and whether processing is actually needed."},{type:"input_audio",input_audio:{data:audioBase64,format:"wav"}}]}
@@ -1098,9 +1098,9 @@ app.post("/api/studio/ai-mix-analysis", async (req, res) => {
    signal:AbortSignal.timeout(90000)
   });
   const payload=await response.json().catch(()=>({}));
-  if(!response.ok){const detail=payload?.error?.message||"Audio analysis service failed.";console.error("OpenAI mix analysis:",response.status,detail);return res.status(response.status===429?429:502).json({success:false,message:response.status===429?"OpenAI API rate or billing limit reached. Check the API project limits.":"AI listening analysis failed: "+detail.slice(0,180)});}
+  if(!response.ok){const apiError=payload?.error||{},detail=apiError.message||"Audio analysis service failed.",apiCode=String(apiError.code||apiError.type||"").toLowerCase();console.error("OpenAI mix analysis:",response.status,apiCode,detail);if(response.status===429){const billing=apiCode.includes("insufficient_quota")||apiCode.includes("billing")||/quota|billing|spending limit/i.test(detail);const rate=apiCode.includes("rate_limit")||/rate limit|requests per minute|tokens per minute/i.test(detail);return res.status(429).json({success:false,code:billing?"AI_BILLING_LIMIT":rate?"AI_RATE_LIMIT":"AI_PROVIDER_LIMIT",message:billing?"OpenAI API project quota or spending limit has been reached. Check API billing, usage and project limits.":rate?"OpenAI API rate limit reached. Wait briefly before retrying.":"OpenAI returned a 429 limit response: "+detail.slice(0,150)});}return res.status(502).json({success:false,code:"AI_PROVIDER_ERROR",message:"AI listening analysis failed: "+detail.slice(0,180)});}
   const message=payload?.choices?.[0]?.message;
-  const raw=typeof message?.content==="string"?message.content:Array.isArray(message?.content)?message.content.map(x=>x?.text||"").join(" "):"";
+  const raw=typeof message?.content==="string"?message.content:Array.isArray(message?.content)?message.content.map(x=>x?.text||"").join(" "):typeof message?.audio?.transcript==="string"?message.audio.transcript:"";
   if(!raw.trim())return res.status(502).json({success:false,message:"AI returned no written analysis."});
   let parsed;
   try{const clean=raw.replaceAll("```json","").replaceAll("```","").trim();const a=clean.indexOf("{"),b=clean.lastIndexOf("}");parsed=JSON.parse(a>=0&&b>a?clean.slice(a,b+1):clean);}catch{return res.status(502).json({success:false,message:"AI response could not be parsed safely. Please analyze again."});}

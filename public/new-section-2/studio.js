@@ -182,13 +182,42 @@ function measureAudio(b){
  const n=b.length,ch=b.numberOfChannels,rate=b.sampleRate;let sum=0,peak=0,clipped=0;
  for(let c=0;c<ch;c++){const a=b.getChannelData(c);for(let i=0;i<n;i++){const v=a[i];sum+=v*v;const av=Math.abs(v);if(av>peak)peak=av;if(av>=.999)clipped++}}
  const rms=Math.sqrt(sum/(n*ch)),rmsDb=20*Math.log10(Math.max(rms,1e-9)),peakDb=20*Math.log10(Math.max(peak,1e-9)),crest=peakDb-rmsDb,clipPct=clipped/(n*ch)*100;
- const mono=b.getChannelData(0),stride=Math.max(1,Math.floor(rate/12000)),freqs=[100,250,1000,4000,8000];
- const powers=freqs.map(f=>{const w=2*Math.PI*f/rate,co=2*Math.cos(w);let q0=0,q1=0,q2=0;for(let i=0;i<n;i+=stride){q0=co*q1-q2+mono[i];q2=q1;q1=q0}return Math.max(1e-12,q1*q1+q2*q2-co*q1*q2)});
- const bass=powers[0]+powers[1],mids=powers[2],highs=powers[3]+powers[4],total=Math.max(1e-12,bass+mids+highs),ratio=v=>100*v/total;
- let corr=1,width=0;if(ch>1){const l=b.getChannelData(0),r=b.getChannelData(1);let xy=0,ll=0,rr=0;for(let i=0;i<n;i+=stride){xy+=l[i]*r[i];ll+=l[i]*l[i];rr+=r[i]*r[i]}corr=xy/Math.sqrt(Math.max(1e-12,ll*rr));width=Math.sqrt(Math.max(0,1-Math.min(1,Math.abs(corr))))}
+ // Windowed FFT broad-band energy replaces the old incorrectly sampled
+ // five-frequency estimate. Bands are 20–250 Hz, 250 Hz–4 kHz, and 4–11.025 kHz.
+ const targetRate=22050,fftSize=4096,hop=2048,half=fftSize>>1,totalSamples=Math.max(1,Math.floor(b.duration*targetRate));
+ const totalFrames=Math.max(1,Math.ceil(totalSamples/hop)),frameCount=Math.min(96,totalFrames),powers=[0,0,0];
+ const starts=Array.from({length:frameCount},(_,i)=>Math.floor(i*(totalFrames-1)/Math.max(1,frameCount-1))*hop);
+ const real=new Float64Array(fftSize),imag=new Float64Array(fftSize),window=new Float64Array(fftSize),reverse=new Uint16Array(fftSize);
+ for(let i=0;i<fftSize;i++){window[i]=.5-.5*Math.cos(2*Math.PI*i/(fftSize-1));let x=i,r=0;for(let bit=fftSize>>1;bit;bit>>=1){r=(r<<1)|(x&1);x>>=1}reverse[i]=r;}
+ for(let c=0;c<ch;c++){
+  const data=b.getChannelData(c);
+  for(const frameStart of starts){
+   for(let i=0;i<fftSize;i++){
+    const pos=(frameStart+i)*rate/targetRate,idx=Math.floor(pos),frac=pos-idx,a=idx<n?data[idx]:0,z=idx+1<n?data[idx+1]:0;
+    real[reverse[i]]=(a+(z-a)*frac)*window[i];imag[reverse[i]]=0;
+   }
+   for(let size=2;size<=fftSize;size<<=1){
+    const angle=-2*Math.PI/size,stepR=Math.cos(angle),stepI=Math.sin(angle),mid=size>>1;
+    for(let base=0;base<fftSize;base+=size){
+     let wr=1,wi=0;
+     for(let j=0;j<mid;j++){
+      const even=base+j,odd=even+mid,tr=wr*real[odd]-wi*imag[odd],ti=wr*imag[odd]+wi*real[odd];
+      real[odd]=real[even]-tr;imag[odd]=imag[even]-ti;real[even]+=tr;imag[even]+=ti;
+      const nextR=wr*stepR-wi*stepI;wi=wr*stepI+wi*stepR;wr=nextR;
+     }
+    }
+   }
+   for(let k=1;k<half;k++){
+    const hz=k*targetRate/fftSize,p=real[k]*real[k]+imag[k]*imag[k];
+    if(hz>=20&&hz<250)powers[0]+=p;else if(hz>=250&&hz<4000)powers[1]+=p;else if(hz>=4000&&hz<=targetRate/2)powers[2]+=p;
+   }
+  }
+ }
+ const total=Math.max(1e-20,powers[0]+powers[1]+powers[2]),ratio=v=>100*v/total;
+ let corr=1,width=0;if(ch>1){const l=b.getChannelData(0),r=b.getChannelData(1),stride=Math.max(1,Math.floor(rate/12000));let xy=0,ll=0,rr=0;for(let i=0;i<n;i+=stride){xy+=l[i]*r[i];ll+=l[i]*l[i];rr+=r[i]*r[i]}corr=xy/Math.sqrt(Math.max(1e-12,ll*rr));width=Math.sqrt(Math.max(0,1-Math.min(1,Math.abs(corr))))}
  const windows=[],win=Math.max(1,Math.floor(rate*.05));for(let s=0;s<n;s+=win){let v=0,k=0;for(let c=0;c<ch;c++){const a=b.getChannelData(c),end=Math.min(n,s+win);for(let i=s;i<end;i++){v+=a[i]*a[i];k++}}if(k)windows.push(Math.sqrt(v/k))}
  windows.sort((a,b)=>a-b);const noiseDb=20*Math.log10(Math.max(1e-9,windows[Math.floor(windows.length*.05)]||0));
- return {rmsDb,peakDb,crest,clipPct,bassPct:ratio(bass),midPct:ratio(mids),highPct:ratio(highs),corr,width,noiseDb,channels:ch,rate,duration:b.duration};
+ return {rmsDb,peakDb,crest,clipPct,bassPct:ratio(powers[0]),midPct:ratio(powers[1]),highPct:ratio(powers[2]),corr,width,noiseDb,channels:ch,rate,duration:b.duration};
 }
 function analysisQuality(m,score,relativeGain=0){
  if(m.rmsDb<-65||m.peakDb<-60||m.clipPct>.1||m.peakDb>-.1||m.rmsDb>-3||m.corr<-.35||score<55||relativeGain>6)return 'POOR';
@@ -207,20 +236,16 @@ function analysisScore(m,source){
  if(relativeGain>6)score-=35;else if(relativeGain>3)score-=20;else if(relativeGain>1.5)score-=10;
  return Math.max(0,Math.min(100,Math.round(score)));
 }
-function chooseAnalysisPreset(m){
- if(m.bassPct>56)return 'bass_control';
- return 'inst_balanced';
-}
 
 async function requestAIMixAnalysis(buffer, metrics) {
  const sampleRate=22050,seconds=Math.min(25,buffer.duration),frames=Math.max(1,Math.floor(seconds*sampleRate));
- const offline=new OfflineAudioContext(1,frames,sampleRate),source=offline.createBufferSource();
+ const offline=new OfflineAudioContext(2,frames,sampleRate),source=offline.createBufferSource();
  source.buffer=buffer;source.connect(offline.destination);source.start(0,0,seconds);
  const wav=pcmWav(await offline.startRendering());
  if(wav.size>4000000)throw new Error("Prepared listening sample is too large. Try a shorter clip.");
  const bytes=new Uint8Array(await wav.arrayBuffer());let binary="";
  for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
- const response=await fetch("/api/studio/ai-mix-analysis",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({audioBase64:btoa(binary),metrics:{duration:seconds,sampleRate,channels:1,rmsDb:metrics.rmsDb,peakDb:metrics.peakDb,crest:metrics.crest,bassPct:metrics.bassPct,corr:metrics.corr,clipPct:metrics.clipPct}})});
+ const response=await fetch("/api/studio/ai-mix-analysis",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({audioBase64:btoa(binary),metrics:{duration:seconds,sampleRate,channels:2,rmsDb:metrics.rmsDb,peakDb:metrics.peakDb,crest:metrics.crest,bassPct:metrics.bassPct,corr:metrics.corr,clipPct:metrics.clipPct}})});
  const result=await response.json().catch(()=>({}));
  if(!response.ok||!result.success)throw new Error(result.message||"AI listening analysis failed.");
  return result.analysis;
@@ -250,28 +275,30 @@ async function analyze(t){
   const rendered=await renderChannelForAnalysis(t);
   const m=measureAudio(rendered),previous=t.lastAnalysis||null;
   const hasActive=Object.values(t.fx||{}).some(Boolean)||(t.pluginChain||[]).some(p=>!p.bypass);
-  const relativeGain=m.rmsDb-sourceMetrics.rmsDb,score=analysisScore(m,sourceMetrics),quality=analysisQuality(m,score,relativeGain),rec=chooseAnalysisPreset(m);
-  t.recommendedPreset=rec;t.analyzed=true;$('rackAutomaticChoice').value=rec;
+  const relativeGain=m.rmsDb-sourceMetrics.rmsDb,score=analysisScore(m,sourceMetrics),technicalStatus=analysisQuality(m,score,relativeGain);
+  // Do not select an automatic preset from a single spectral ratio.
+  t.recommendedPreset=null;t.analyzed=true;
   const activePlugins=(t.pluginChain||[]).filter(p=>!p.bypass);
   const pluginValue=(type,key,fallback)=>{const p=activePlugins.find(x=>x.type===type);return p&&Number.isFinite(Number(p.params?.[key]))?Number(p.params[key]):fallback};
   const fmt=(v,d=1)=>Number(v).toFixed(d);
   const stage=hasActive?'FULL CHANNEL CHAIN':'SOURCE AUDIO';
   const lines=[];
-  lines.push('<strong>QUALITY: '+quality+' · '+score+'/100</strong>');
-  lines.push('<span class="metric">AUTO PRESET: '+escapeHtml(presetLibrary[rec].name)+'</span>');
+  lines.push('<strong>TECHNICAL READINESS: '+technicalStatus+' · '+score+'/100</strong>');
+  lines.push('<span class="metric">AUTO PRESET: WITHHELD — technical measurements alone cannot choose a safe preset.</span>');
   lines.push('<span class="metric"><strong>TECHNICAL MEASUREMENTS</strong></span>');
-  lines.push('<span class="metric">Peak '+fmt(m.peakDb)+' dBFS · RMS '+fmt(m.rmsDb)+' dBFS · Crest '+fmt(m.crest)+' dB · Bass share '+fmt(m.bassPct)+'% · Stereo correlation '+fmt(m.corr,2)+'</span>');
+  lines.push('<span class="metric">Peak '+fmt(m.peakDb)+' dBFS · RMS '+fmt(m.rmsDb)+' dBFS · Crest '+fmt(m.crest)+' dB · Bass-band energy '+fmt(m.bassPct)+'% · Stereo correlation '+fmt(m.corr,2)+'</span>');
   let ai=null,aiWarning='';
-  try{status('Preparing a short audio excerpt for AI listening analysis…');ai=await requestAIMixAnalysis(t.buffer,sourceMetrics);t.aiMixAnalysis=ai;}
+  try{status('Preparing a short audio excerpt for AI listening analysis…');ai=await requestAIMixAnalysis(rendered,m);t.aiMixAnalysis=ai;}
   catch(aiError){aiWarning=aiError.message;t.aiMixAnalysis=null;}
-  if(ai)lines.push(renderAIMixFindings(ai));
-  else lines.push('<span class="metric"><strong>AI LISTENING ANALYSIS UNAVAILABLE</strong><br>'+escapeHtml(aiWarning||'Objective DSP measurements are shown above.')+'</span>');
+  if(ai){lines.push('<span class="metric"><strong>MIX QUALITY: AI LISTENING REVIEW COMPLETED</strong><br>The score above measures technical readiness, not subjective sound quality.</span>');lines.push(renderAIMixFindings(ai));}
+  else lines.push('<span class="metric"><strong>MIX QUALITY: NOT VERIFIED</strong><br><strong>AI LISTENING ANALYSIS UNAVAILABLE</strong><br>'+escapeHtml(aiWarning||'Objective DSP measurements are shown above.')+'</span>');
   if(activePlugins.length)lines.push('<span class="metric">ACTIVE INSERTS: '+activePlugins.map(p=>escapeHtml(pluginNames[p.type]||p.type)).join(' · ')+'</span>');
-  if(m.clipPct>.005)lines.push('<span class="metric">NOTE: Source clipping detected ('+fmt(m.clipPct,3)+'%). A preset cannot restore clipped audio.</span>');
+  if(sourceMetrics.clipPct>.005)lines.push('<span class="metric">NOTE: SOURCE clipping detected ('+fmt(sourceMetrics.clipPct,3)+'%). A preset cannot restore clipped audio.</span>');
+  if(m.clipPct>.005)lines.push('<span class="metric">WARNING: OUTPUT clipping remains after the active channel chain ('+fmt(m.clipPct,3)+'%). Reduce processing or gain.</span>');
   if(relativeGain>3)lines.push('<span class="metric">WARNING: Processing raised average level by '+fmt(relativeGain)+' dB. This is penalized in the score; reduce gain or processor intensity.</span>');
   if(m.corr<-.05)lines.push('<span class="metric">NOTE: Check stereo phase and mono compatibility.</span>');
-  if(quality==='GOOD')lines.push('<span class="metric">Measured levels are within the target range. Confirm by listening before export.</span>');
-  else if(quality==='FAIR')lines.push('<span class="metric">Some technical levels need attention. Use the manual values above and re-analyze.</span>');
+  if(technicalStatus==='GOOD')lines.push('<span class="metric">Measured technical levels are within the configured range. This is not a substitute for listening review.</span>');
+  else if(technicalStatus==='FAIR')lines.push('<span class="metric">Some technical levels need attention. Use the manual values above and re-analyze.</span>');
   else lines.push('<span class="metric">Major technical issue detected. Do not load a louder chain; correct gain, clipping or phase first.</span>');
   $('rackAnalysisReport').innerHTML=lines.join('');
   t.lastAnalysis=m;t.lastAnalysisStage=stage;t.lastAnalysisSource=sourceMetrics;

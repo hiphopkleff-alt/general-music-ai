@@ -33,6 +33,19 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
 .analysis-report strong{color:#7fe4c0}.analysis-report .recommend{color:#f5d17e;font-weight:700}.analysis-report .metric{display:block;color:#a9bdd4}
 .plugin-item{grid-template-columns:minmax(0,1fr) 18px 18px 18px 18px}
 .plugin-item button{font-size:7px}
+
+.plugin-settings{margin:5px 0 8px;padding:7px;background:linear-gradient(145deg,#0a1729,#13243a);border:1px solid #45617f;border-radius:6px;min-height:72px;box-shadow:inset 0 1px 5px #0005}
+.plugin-settings-head{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px}
+.plugin-settings-head strong{font-size:7px;letter-spacing:.07em;color:var(--gold);font-weight:700}
+.plugin-settings-head span{font-size:6px;color:#91a9c4;text-align:right}
+.plugin-settings-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px 7px}
+.plugin-setting{min-width:0;display:flex;flex-direction:column;gap:3px}
+.plugin-setting label{font-size:7px;color:#c9d8e9;display:flex;justify-content:space-between;gap:3px}
+.plugin-setting output{color:var(--cyan);font-size:7px}
+.plugin-setting input{width:100%;height:10px;margin:0;accent-color:var(--cyan)}
+.plugin-settings-empty{grid-column:1/-1;color:#8da3bd;font-size:7px;line-height:1.4;padding:4px 0}
+.plugin-item{cursor:pointer}
+.plugin-item.selected-plugin{border-color:var(--gold);background:#1b304a;box-shadow:inset 0 0 0 1px #f3c66d55}
 </style>
 </head>
 <body>
@@ -66,7 +79,11 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
  <div class="fx"><label><input type="checkbox" id="clClicks"> Click / pop softener</label><label>Sensitivity <input id="clClickAmt" type="range" min="1" max="10" value="5"></label><small id="clClickVal">5 / 10</small></div>
  </div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="applyCleanup" class="primary">Apply Cleanup</button><button id="closeCleanup">Close</button></div></section>
  </section>
- <div class="right-stack"><section class="rack-mini" id="rackMiniPanel"><h2>CHANNEL RACK</h2><div class="rack-icon">▤</div><div class="rack-count" id="rackMiniCount">1 channel loaded</div><button type="button" id="rackAnalyze" class="rack-analyze">ANALYZE</button><div class="rack-count">Select a channel in the main layer. Analyze its audio to receive processing recommendations.</div><div class="rack-plugin" id="channelPluginRack">
+ <div class="right-stack"><section class="rack-mini" id="rackMiniPanel"><h2>CHANNEL RACK</h2><div class="rack-icon">▤</div><div class="rack-count" id="rackMiniCount">1 channel loaded</div><button type="button" id="rackAnalyze" class="rack-analyze">ANALYZE</button>
+<div class="plugin-settings" id="pluginSettingsPanel" aria-live="polite">
+ <div class="plugin-settings-head"><strong id="pluginSettingsTitle">PLUGIN SETTINGS</strong><span id="pluginSettingsHint">Select an inserted plugin</span></div>
+ <div id="pluginSettingsControls" class="plugin-settings-controls"><div class="plugin-settings-empty">Your selected plugin's controls will appear here.</div></div>
+</div><div class="rack-count">Select a channel in the main layer. Analyze its audio to receive processing recommendations.</div><div class="rack-plugin" id="channelPluginRack">
 <span class="mini-label">SOUND TYPE</span><select id="rackAnalysisType"><option value="lead">Lead Vocal</option><option value="rap">Rap Vocal</option><option value="backing">Backing Vocal</option><option value="instrumental">Instrumental / Beat</option><option value="drums">Drums</option><option value="808">808 / Bass</option><option value="piano">Piano / Keys</option><option value="guitar">Guitar</option></select>
 <div class="analysis-report" id="rackAnalysisReport" aria-live="polite">Press ANALYZE above to inspect the selected channel and receive mixing recommendations.</div>
 <div class="mode-row"><button type="button" id="rackManual" class="active">MANUAL</button><button type="button" id="rackAutomatic">AUTOMATIC</button></div>

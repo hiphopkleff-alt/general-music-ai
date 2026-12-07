@@ -1,40 +1,190 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#070b1c">
-  <title>New Section | GENERAL MUSIC AI</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body { min-height: 100%; margin: 0; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: flex-start;
-      justify-content: flex-start;
-      padding: 22px;
-      background: #070b1c;
-      font-family: Arial, sans-serif;
-    }
-    .back-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 17px;
-      border: 1px solid #344568;
-      border-radius: 9px;
-      background: #111d38;
-      color: #fff;
-      font-size: 14px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .back-button:hover { background: #1a2b4d; border-color: #6b8fc9; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mr Kleff Musik - Professional Studio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#010a1a;color:#fff;overflow:hidden}
+.top{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#02122e;border-bottom:2px solid #00aaff}
+.logo{width:46px;height:46px;background:linear-gradient(135deg,#ffcc00,#ff8800);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#5a2d00;border:2px solid #ffe27a;box-shadow:0 0 12px #ffaa00}
+.logo small{font-size:10px;display:block}
+.brand{line-height:1.1}
+.brand b{color:#ffcc00;font-size:20px}
+.brand span{font-size:13px;color:#fff}
+.tab{border:1px solid #0099ff;background:#023a6b;border-radius:6px;padding:7px 12px;color:#fff;cursor:pointer;font-weight:700}
+.tab.active{background:#0099ff}
+.spacer{flex:1}
+.win{width:30px;height:30px;border-radius:5px;border:none;cursor:pointer;font-weight:900}
+.transport{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#01122e;border-bottom:1px solid #004488;flex-wrap:wrap}
+.tbtn{padding:8px 10px;border-radius:6px;border:1px solid #00aaff;background:#023a6b;color:#fff;cursor:pointer;font-weight:700}
+.tbtn.rec{background:#0055ff}
+.tbtn.on{background:#00ccff;color:#000}
+.timer{background:#000;border:2px solid #00ccff;padding:2px 10px;border-radius:6px;text-align:center}
+.timer b{color:#00ffff;font-size:22px}
+.timer span{font-size:9px;color:#00ccff}
+input[type=number],select{background:#001a33;color:#fff;border:1px solid #00aaff;padding:5px;border-radius:4px}
+.main{display:flex;height:calc(100vh - 155px)}
+.master{width:115px;background:#021a33;border:2px solid #00aaff;margin:6px;padding:6px;text-align:center}
+.master h3{color:#00ff88;background:#013d1a;padding:4px}
+.meters{display:flex;justify-content:center;gap:8px;margin:8px 0}
+.meter{width:18px;height:120px;background:#001122;border:1px solid #333;position:relative;overflow:hidden}
+.fill{position:absolute;bottom:0;width:100%;height:40%;background:linear-gradient(to top,green,yellow,red);transition:height .15s}
+.fader{width:100%;accent-color:#00aaff}
+.stage{flex:1;margin:6px 6px 6px 0;border:2px solid #00aaff;background:radial-gradient(circle,#062a55,#010a1a);position:relative;overflow:hidden}
+.stage-top{display:flex;gap:10px;align-items:center;padding:6px}
+.add{background:#0099ff;border:none;color:#fff;padding:6px 10px;border-radius:5px;font-weight:800;cursor:pointer}
+.ruler{display:flex;justify-content:space-between;font-size:11px;color:#cce;padding:0 10px}
+.cube{width:180px;height:150px;margin:12px auto 0;background:linear-gradient(135deg,#ffe066,#ff9500 55%,#ff6a00);border:2px solid #ffe27a;box-shadow:0 0 30px #ffaa00, inset 0 0 20px rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:82px;font-weight:900;color:#fff;text-shadow:3px 3px 0 #b35c00, -2px -2px 0 #ffdd66;transform:perspective(500px) rotateY(-18deg) rotateX(6deg)}
+.cube small{position:absolute;margin-top:-80px;font-size:28px;color:#5a2d00}
+.stage h1{text-align:center;color:#ff9900;font-size:36px;margin-top:6px;text-shadow:0 0 10px #ff8800}
+.track{height:26px;border-bottom:1px solid #004488;margin:2px 10px;background:rgba(0,60,120,.3);display:flex;align-items:center;padding:0 6px;font-size:12px}
+.track span{background:#0099ff;padding:2px 8px;border-radius:3px}
+.rack{width:195px;background:#021a33;border:2px solid #00aaff;margin:6px 6px 6px 0;padding:6px;overflow-y:auto}
+.rack h3{color:#00ccff}
+.rack label{font-size:12px;display:block;margin-top:8px}
+.rack input{width:100%}
+.fx{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.fx button{flex:1;padding:5px;border:none;border-radius:4px;color:#fff;cursor:pointer;font-weight:700}
+.fx .off{opacity:.45}
+.bottom{display:flex;gap:5px;padding:0 6px 6px;height:115px}
+.ch{flex:1;background:#021a33;border:2px solid #00aaff;border-radius:6px;padding:4px;text-align:center}
+.ch b{font-size:13px}
+.sm{display:flex;justify-content:center;gap:4px;margin:3px 0}
+.sm button{width:26px;height:20px;background:#003366;color:#fff;border:1px solid #00aaff;border-radius:3px;cursor:pointer;font-weight:800}
+.sm button.active{background:#ffcc00;color:#000}
+.ch .mini-meter{height:38px}
+.ch input[type=range]{writing-mode:vertical-lr;direction:rtl;width:20px;height:42px}
+.knob{width:26px;height:26px;border-radius:50%;background:#003366;border:2px solid #00aaff;margin:2px auto;color:#00ccff;display:flex;align-items:center;justify-content:center;font-size:10px}
+@media(max-width:700px){.main{height:auto;flex-direction:column;overflow-y:auto}body{overflow:auto}.bottom{flex-wrap:wrap;height:auto}.ch{min-width:100px}}
+</style>
 </head>
 <body>
-  <a class="back-button" href="/" aria-label="Back to dashboard">← Back to Dashboard</a>
+<div class="top">
+  <div class="logo">KM</div>
+  <div class="brand"><b>Mr Kleff Musik</b><br><span>Professional Studio</span></div>
+  <div style="width:2px;height:36px;background:#444"></div>
+  <button class="tab active" onclick="switchTab(this,'Studio')">🏠 Studio</button>
+  <button class="tab" onclick="switchTab(this,'Effects')">🎛️ Effects</button>
+  <button class="tab" onclick="switchTab(this,'Mixer')">🎚️ Mixer</button>
+  <button class="tab" onclick="exportSong()">⬆️ Export</button>
+  <button class="tab" onclick="alert('Settings: BPM, Key, Input Device in Mixer Rack')">⚙️ Settings</button>
+  <div class="spacer"></div>
+  <button class="win">—</button><button class="win">▢</button><button class="win" style="background:red;color:#fff">X</button>
+</div>
+<div class="transport">
+  <button class="tbtn rec" id="recBtn" onclick="toggleRec()">🔴 Record</button>
+  <button class="tbtn" id="playBtn" onclick="togglePlay()">▶ Play</button>
+  <button class="tbtn" onclick="pausePlay()">⏸ Pause</button>
+  <button class="tbtn" onclick="stopPlay()">⏹ Stop</button>
+  <button class="tbtn" onclick="seek(-5)">⏪ Rewind</button>
+  <button class="tbtn" onclick="seek(5)">⏭ Forward</button>
+  <div class="timer"><b id="time">00:00:00.000</b><br><span>HH:MM:SS.ms</span></div>
+  <label>BPM: <input type="number" id="bpm" value="120" min="60" max="200" onchange="alert('BPM set to '+this.value)"></label>
+  <label>Key: <select id="key"><option>C Major</option><option>G Major</option><option>A Minor</option><option>F Major</option><option>D Minor</option></select></label>
+  <span id="status" style="color:#00ff88;font-weight:700">● READY</span>
+</div>
+<div class="main">
+  <div class="master">
+    <h3>MASTER</h3>
+    <div class="meters">
+      <div class="meter"><div class="fill" id="mL"></div></div>
+      <div class="meter"><div class="fill" id="mR"></div></div>
+    </div>
+    <input type="range" class="fader" id="masterVol" min="0" max="100" value="80" oninput="setMaster(this.value)"><br>
+    <div style="font-size:12px">L <span style="color:#00ccff">◉</span> R<br>Pan</div>
+    <input type="range" min="-50" max="50" value="0" style="width:100%">
+    <div style="background:#001122;padding:4px;margin-top:6px;text-align:left;font-size:12px">+ Output<br><select style="width:100%"><option>Stereo</option><option>Mono</option><option>Headphones</option></select></div>
+  </div>
+  <div class="stage">
+    <div class="stage-top"><button class="add" onclick="addChannel()">+ ADD CHANNEL</button><span style="font-size:12px;color:#ffcc00">Click Play to see meters move • Click ADD CHANNEL to add track</span></div>
+    <div class="ruler"><span>0:00</span><span>0:05</span><span>0:10</span><span>0:15</span><span>0:20</span><span>0:25</span><span>0:30</span></div>
+    <div id="tracks"><div class="track"><span>Track 1 - Vocal</span> &nbsp; ▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮</div><div class="track"><span>Track 2 - Beat</span> &nbsp; ▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮</div></div>
+    <div style="position:relative;text-align:center"><div class="cube">KM</div></div>
+    <h1>Mr Kleff Musik</h1>
+  </div>
+  <div class="rack">
+    <h3>📊 MIXER RACK</h3>
+    <label>Input Device:</label>
+    <select id="mic"><option>Default Mic</option><option>USB Mic</option><option>Phone Mic</option></select>
+    <label>Gain: <b id="gainVal">70%</b></label>
+    <input type="range" min="0" max="100" value="70" oninput="document.getElementById('gainVal').innerText=this.value+'%'">
+    <div style="color:#00ccff;font-weight:800;margin-top:10px">🎵 TRACK SETTINGS</div>
+    <label>Volume: <b id="volVal">100%</b></label>
+    <input type="range" min="0" max="100" value="100" oninput="document.getElementById('volVal').innerText=this.value+'%'">
+    <label>Pan: <b id="panVal">0%</b></label>
+    <input type="range" min="-100" max="100" value="0" oninput="document.getElementById('panVal').innerText=this.value+'%'">
+    <div style="color:#ff00ff;font-weight:800;margin-top:10px">🎧 AUDIO EFFECTS</div>
+    <div class="fx">
+      <button style="background:#0099ff" onclick="toggleFx(this,'EQ')">EQ</button>
+      <button style="background:#ff00aa" onclick="toggleFx(this,'Reverb')">Reverb</button>
+      <button style="background:#00aa55" onclick="toggleFx(this,'Delay')">Delay</button>
+      <button style="background:#ff8800" onclick="toggleFx(this,'Compressor')">Compressor</button>
+      <button style="background:#0099cc" onclick="toggleFx(this,'Limiter')">Limiter</button>
+    </div>
+    <p id="fxStatus" style="font-size:11px;margin-top:6px;color:#00ff88">Effects: None ON</p>
+  </div>
+</div>
+<div class="bottom" id="channels"></div>
+<script>
+let playing=false, recording=false, startTime=0, elapsed=0, trackCount=2;
+let activeFx=new Set();
+let channels=[];
+for(let i=1;i<=8;i++){ channels.push({muted:false,solo:false,vol:80}); }
+function renderChannels(){
+  document.getElementById('channels').innerHTML = channels.map((c,i)=>`
+  <div class="ch"><b>CH ${i+1}</b>
+  <div class="sm"><button class="${c.solo?'active':''}" onclick="toggleSolo(${i})">S</button><button class="${c.muted?'active':''}" onclick="toggleMute(${i})">M</button></div>
+  <div style="display:flex;justify-content:center;gap:4px">
+    <input type="range" min="0" max="100" value="${c.vol}" oninput="channels[${i}].vol=this.value">
+    <div class="meter mini-meter"><div class="fill" id="chFill${i}" style="height:10%"></div></div>
+  </div>
+  <div class="knob">◉</div><span style="font-size:11px">L &nbsp; R</span>
+  </div>`).join('');
+}
+renderChannels();
+function fmt(ms){
+  let h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000), s=Math.floor(ms%60000/1000), mm=ms%1000;
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(mm).padStart(3,'0');
+}
+function tick(){
+  let now = playing ? Date.now()-startTime+elapsed : elapsed;
+  document.getElementById('time').innerText=fmt(now);
+  if(playing){
+    document.getElementById('mL').style.height=(30+Math.random()*60)+'%';
+    document.getElementById('mR').style.height=(30+Math.random()*60)+'%';
+    for(let i=0;i<channels.length;i++){ let el=document.getElementById('chFill'+i); if(el && !channels[i].muted) el.style.height=(20+Math.random()*70)+'%'; }
+  }
+}
+setInterval(tick,50);
+function togglePlay(){
+  if(!playing){ playing=true; startTime=Date.now(); document.getElementById('playBtn').classList.add('on'); document.getElementById('status').innerText='● PLAYING'; document.getElementById('status').style.color='#00ff88'; }
+  else { elapsed+=Date.now()-startTime; playing=false; document.getElementById('playBtn').classList.remove('on'); document.getElementById('status').innerText='⏸ PAUSED'; }
+}
+function pausePlay(){ if(playing){ elapsed+=Date.now()-startTime; playing=false; document.getElementById('playBtn').classList.remove('on'); document.getElementById('status').innerText='⏸ PAUSED'; } }
+function stopPlay(){ playing=false; recording=false; elapsed=0; document.getElementById('playBtn').classList.remove('on'); document.getElementById('recBtn').classList.remove('on'); document.getElementById('status').innerText='● READY'; document.getElementById('mL').style.height='10%'; document.getElementById('mR').style.height='10%'; }
+function seek(sec){ elapsed=Math.max(0, elapsed+sec*1000); if(playing){ startTime=Date.now(); } }
+async function toggleRec(){
+  recording=!recording;
+  document.getElementById('recBtn').classList.toggle('on',recording);
+  document.getElementById('status').innerText= recording ? '● RECORDING...' : '● READY';
+  document.getElementById('status').style.color= recording ? 'red' : '#00ff88';
+  if(recording){
+    try{ await navigator.mediaDevices.getUserMedia({audio:true}); alert('Mic ready - Recording started'); if(!playing) togglePlay(); }
+    catch(e){ alert('Mic blocked - Allow mic permission in browser to record. Timer will still run.'); }
+  } else { alert('Recording saved to track!'); }
+}
+function addChannel(){ trackCount++; document.getElementById('tracks').insertAdjacentHTML('beforeend',`<div class="track"><span>Track ${trackCount} - New</span> &nbsp; ▮▮▮▮▮▮▮▮▮▮</div>`); alert('Channel '+trackCount+' added'); }
+function toggleMute(i){ channels[i].muted=!channels[i].muted; channels[i].solo=false; renderChannels(); }
+function toggleSolo(i){ channels[i].solo=!channels[i].solo; if(channels[i].solo) channels[i].muted=false; renderChannels(); }
+function toggleFx(btn,name){
+  if(activeFx.has(name)){ activeFx.delete(name); btn.classList.add('off'); } else { activeFx.add(name); btn.classList.remove('off'); }
+  document.getElementById('fxStatus').innerText='Effects: '+(activeFx.size? [...activeFx].join(', ') : 'None ON');
+}
+function setMaster(v){ document.getElementById('mL').style.height=v+'%'; document.getElementById('mR').style.height=v+'%'; }
+function switchTab(btn,name){ document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); alert(name+' tab - You are in '+name); }
+function exportSong(){ let bpm=document.getElementById('bpm').value; let key=document.getElementById('key').value; alert('Exporting Song...\\nBPM: '+bpm+'\\nKey: '+key+'\\nTime: '+document.getElementById('time').innerText+'\\n\\nIn real app this would download MP3. In this demo, your mix settings are saved.'); }
+</script>
 </body>
 </html>

@@ -211,6 +211,32 @@ function chooseAnalysisPreset(m){
  if(m.bassPct>56)return 'bass_control';
  return 'inst_balanced';
 }
+
+async function requestAIMixAnalysis(buffer, metrics) {
+ const sampleRate=22050,seconds=Math.min(25,buffer.duration),frames=Math.max(1,Math.floor(seconds*sampleRate));
+ const offline=new OfflineAudioContext(1,frames,sampleRate),source=offline.createBufferSource();
+ source.buffer=buffer;source.connect(offline.destination);source.start(0,0,seconds);
+ const wav=pcmWav(await offline.startRendering());
+ if(wav.size>4000000)throw new Error("Prepared listening sample is too large. Try a shorter clip.");
+ const bytes=new Uint8Array(await wav.arrayBuffer());let binary="";
+ for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+ const response=await fetch("/api/studio/ai-mix-analysis",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({audioBase64:btoa(binary),metrics:{duration:seconds,sampleRate,channels:1,rmsDb:metrics.rmsDb,peakDb:metrics.peakDb,crest:metrics.crest,bassPct:metrics.bassPct,corr:metrics.corr,clipPct:metrics.clipPct}})});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.success)throw new Error(result.message||"AI listening analysis failed.");
+ return result.analysis;
+}
+function renderAIMixFindings(ai) {
+ if(!ai)return "";
+ const safe=s=>escapeHtml(String(s||"")),rows=[];
+ if(ai.summary)rows.push('<span class="metric"><strong>AI LISTENING SUMMARY</strong><br>'+safe(ai.summary)+'</span>');
+ if(ai.source_type)rows.push('<span class="metric">SOURCE: '+safe(ai.source_type)+'</span>');
+ if(ai.detected_issues?.length){rows.push('<span class="metric"><strong>WHAT THE AI HEARD</strong></span>');ai.detected_issues.forEach(x=>rows.push('<span class="metric">• '+safe(x.issue)+' — '+safe(x.evidence)+' ('+Math.round((x.confidence||0)*100)+'% confidence)</span>'));}
+ if(ai.recommendations?.length){rows.push('<span class="metric"><strong>RELEVANT PROCESSORS ONLY</strong></span>');ai.recommendations.forEach(x=>rows.push('<span class="metric"><strong>'+safe(x.processor)+'</strong> · '+safe(x.reason)+'<br>Starting point: '+safe(x.starting_settings)+(x.priority?' · '+safe(x.priority):'')+'</span>'));}
+ else rows.push('<span class="metric">No additional processing is recommended from this listening pass. Keep the current sound and confirm by listening.</span>');
+ if(ai.do_not_change?.length)rows.push('<span class="metric"><strong>LEAVE THESE ALONE</strong><br>'+ai.do_not_change.map(safe).join(' · ')+'</span>');
+ return rows.join("");
+}
+
 async function analyze(t){
  if(!t?.buffer){
   $('rackAnalysisReport').innerHTML='<strong>No audio loaded</strong><span class="metric">Import or record audio on the selected channel, then analyze again.</span>';
@@ -233,16 +259,14 @@ async function analyze(t){
   const lines=[];
   lines.push('<strong>QUALITY: '+quality+' · '+score+'/100</strong>');
   lines.push('<span class="metric">AUTO PRESET: '+escapeHtml(presetLibrary[rec].name)+'</span>');
-  const eq=activePlugins.find(p=>p.type==='eq'),comp=activePlugins.find(p=>p.type==='compressor'||p.type==='limiter'),rev=activePlugins.find(p=>p.type==='reverb'),del=activePlugins.find(p=>p.type==='delay');
-  const eqText=eq?'Parametric EQ · '+fmt(pluginValue('eq','frequency',1200),0)+' Hz · '+fmt(pluginValue('eq','gain',0))+' dB · Q '+fmt(pluginValue('eq','q',1),2):'Parametric EQ · Low '+fmt(+$('eqLow').value)+' dB · Mid '+fmt(+$('eqMid').value)+' dB · High '+fmt(+$('eqHigh').value)+' dB';
-  const compText=comp?'Compressor · Threshold '+fmt(pluginValue(comp.type,'threshold',-18))+' dB · Ratio '+fmt(pluginValue(comp.type,'ratio',2))+':1':'Compressor · Threshold '+fmt(+$('compThreshold').value)+' dB · Ratio '+fmt(+$('compRatio').value)+':1';
-  const revText=rev?'Reverb · Decay '+fmt(pluginValue('reverb','decay',1.6),2)+' s · Wet mix '+fmt(pluginValue('reverb','mix',.15)*100,0)+'%':'Reverb · Dry '+fmt(+$('reverbDry').value*100,0)+'% · Wet '+fmt(+$('reverbWet').value*100,0)+'% · Mix '+fmt(+$('reverbMix').value*100,0)+'%';
-  const delText=del?'Delay · Time '+fmt(pluginValue('delay','time',.28),2)+' s · Feedback '+fmt(pluginValue('delay','feedback',.22)*100,0)+'% · Mix '+fmt(pluginValue('delay','mix',.15)*100,0)+'%':'Delay · Dry '+fmt(+$('delayDry').value*100,0)+'% · Wet '+fmt(+$('delayWet').value*100,0)+'% · Mix '+fmt(+$('delayMix').value*100,0)+'%';
-  lines.push('<span class="metric">MANUAL SETTINGS</span>');
-  lines.push('<span class="metric">'+escapeHtml(eqText)+'</span>');
-  lines.push('<span class="metric">'+escapeHtml(compText)+'</span>');
-  lines.push('<span class="metric">'+escapeHtml(revText)+'</span>');
-  lines.push('<span class="metric">'+escapeHtml(delText)+'</span>');
+  lines.push('<span class="metric"><strong>TECHNICAL MEASUREMENTS</strong></span>');
+  lines.push('<span class="metric">Peak '+fmt(m.peakDb)+' dBFS · RMS '+fmt(m.rmsDb)+' dBFS · Crest '+fmt(m.crest)+' dB · Bass share '+fmt(m.bassPct)+'% · Stereo correlation '+fmt(m.corr,2)+'</span>');
+  let ai=null,aiWarning='';
+  try{status('Preparing a short audio excerpt for AI listening analysis…');ai=await requestAIMixAnalysis(t.buffer,sourceMetrics);t.aiMixAnalysis=ai;}
+  catch(aiError){aiWarning=aiError.message;t.aiMixAnalysis=null;}
+  if(ai)lines.push(renderAIMixFindings(ai));
+  else lines.push('<span class="metric"><strong>AI LISTENING ANALYSIS UNAVAILABLE</strong><br>'+escapeHtml(aiWarning||'Objective DSP measurements are shown above.')+'</span>');
+  if(activePlugins.length)lines.push('<span class="metric">ACTIVE INSERTS: '+activePlugins.map(p=>escapeHtml(pluginNames[p.type]||p.type)).join(' · ')+'</span>');
   if(m.clipPct>.005)lines.push('<span class="metric">NOTE: Source clipping detected ('+fmt(m.clipPct,3)+'%). A preset cannot restore clipped audio.</span>');
   if(relativeGain>3)lines.push('<span class="metric">WARNING: Processing raised average level by '+fmt(relativeGain)+' dB. This is penalized in the score; reduce gain or processor intensity.</span>');
   if(m.corr<-.05)lines.push('<span class="metric">NOTE: Check stereo phase and mono compatibility.</span>');
@@ -254,7 +278,7 @@ async function analyze(t){
   $('analysisOverlay').classList.add('open');$('analysisOverlay').setAttribute('aria-hidden','false');
   const rack=$('rackMiniPanel'),trigger=$('rackAnalyze'),overlay=$('analysisOverlay'),popup=overlay.querySelector('.analysis-popup');
   if(rack&&trigger&&popup){const rackRect=rack.getBoundingClientRect(),triggerRect=trigger.getBoundingClientRect();overlay.style.top='0';overlay.style.left='0';overlay.style.right='0';overlay.style.bottom='0';const desiredTop=triggerRect.top-rackRect.top-popup.offsetHeight-6;popup.style.top=Math.max(4,desiredTop)+'px';popup.style.right='4px';popup.style.left='auto';}
-  render();renderPluginRack();status('Analysis complete: '+quality+' quality result and recommendations generated for '+t.name+'.','good');
+  render();renderPluginRack();status(ai?'AI listening analysis and DSP checks completed for '+t.name+'.':'DSP checks completed; AI listening analysis unavailable.','good');
  }catch(e){
   status('Analysis could not complete: '+e.message,'error');
   $('rackAnalysisReport').innerHTML='<strong>ANALYSIS ERROR</strong><span class="metric">'+escapeHtml(e.message)+'</span>';

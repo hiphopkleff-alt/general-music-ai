@@ -73,6 +73,23 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
 .analysis-popup .analysis-report .metric{margin-top:4px}
 .analysis-popup .analysis-report .recommend{display:block;margin-top:7px}
 </style>
+
+/* MKM compact plugin screen and rack-anchored analysis report */
+.rack-icon .plugin-settings-head{margin:0 0 1px!important;min-height:6px!important}
+.rack-icon .plugin-settings-head strong{font-size:5px!important;line-height:1!important}
+.rack-icon .plugin-settings-head span{font-size:4px!important;line-height:1!important}
+.rack-icon .plugin-settings-controls{gap:0 3px!important;overflow-y:auto!important;overflow-x:hidden!important;max-height:30px!important;scrollbar-width:thin}
+.rack-icon .plugin-setting{gap:0!important;min-height:0!important}
+.rack-icon .plugin-setting label,.rack-icon .plugin-setting output{font-size:4px!important;line-height:1!important}
+.rack-icon .plugin-setting input{height:5px!important;min-height:5px!important;margin:0!important;padding:0!important}
+.rack-icon .plugin-settings-empty{font-size:5px!important;line-height:1!important;padding:0!important}
+#rackMiniPanel{position:sticky;isolation:isolate}
+#rackMiniPanel .analysis-overlay{display:none;position:absolute;inset:0;z-index:30;background:transparent;pointer-events:none;padding:0}
+#rackMiniPanel .analysis-overlay.open{display:block}
+#rackMiniPanel .analysis-popup{position:absolute;width:min(260px,calc(100vw - 20px));max-height:min(54vh,390px);overflow:hidden;display:flex;flex-direction:column;padding:7px;pointer-events:auto;border-radius:8px;box-shadow:0 10px 28px #000c}
+#rackMiniPanel .analysis-popup-head{flex:0 0 auto;margin-bottom:5px}
+#rackMiniPanel .analysis-popup .analysis-report{overflow-y:auto;overscroll-behavior:contain;max-height:none;min-height:0;font-size:8px;line-height:1.4;padding:7px}
+#rackMiniPanel .analysis-popup .analysis-close{flex:0 0 24px}
 </head>
 <body>
 <header><div class="brand"><div class="logo">KM</div><div><h1>MR KLEFF MUSIK STUDIO</h1></div></div><div class="header-actions"><button id="masterOpen">🎚 Mixer / Master</button><button id="addTrackTop">＋ Add Channel</button><button id="backDashboard">← Dashboard</button></div></header>

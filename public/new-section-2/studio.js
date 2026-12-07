@@ -120,63 +120,102 @@ function setRecordingUI(active){['record','recordBottom'].forEach(id=>{const b=$
 function startLiveWave(canvas){if(!micAnalyser||!canvas)return;cancelAnimationFrame(liveWaveRAF);const c=canvas.getContext('2d'),data=new Uint8Array(micAnalyser.fftSize);const tick=()=>{if(!micAnalyser||recordingTrackId===null)return;const w=canvas.width=Math.max(250,canvas.clientWidth*devicePixelRatio),h=canvas.height=canvas.clientHeight*devicePixelRatio;micAnalyser.getByteTimeDomainData(data);c.clearRect(0,0,w,h);c.strokeStyle=getComputedStyle(canvas.closest('.track')).getPropertyValue('--track-accent').trim()||'#55d9e8';c.lineWidth=1.6*devicePixelRatio;c.beginPath();for(let i=0;i<data.length;i++){const x=i/(data.length-1)*w,y=(data[i]/255)*h;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();c.strokeStyle='#ffffff22';c.beginPath();c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke();liveWaveRAF=requestAnimationFrame(tick)};tick()}
 async function record(){try{ensureAudio();if(recorder&&recorder.state==='recording'){recorder.stop();return}const t=selected()||makeTrack('Recording');recordingTrackId=t.id;mediaStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});recordChunks=[];micSource=ctx.createMediaStreamSource(mediaStream);micAnalyser=ctx.createAnalyser();micAnalyser.fftSize=2048;micSource.connect(micAnalyser);recorder=new MediaRecorder(mediaStream);recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=async()=>{cancelAnimationFrame(liveWaveRAF);try{const blob=new Blob(recordChunks,{type:recorder.mimeType||'audio/webm'});const ab=await blob.arrayBuffer();const decoded=await ctx.decodeAudioData(ab);t.buffer=decoded;t.analyzed=false;t.normalized=false;t.duration=decoded.duration;t.fileName='Microphone recording';t.name='Recording '+new Date().toLocaleTimeString();t.offset=0;status('Recording saved directly to '+t.name,'good')}catch(e){status('Recording was captured but could not be decoded: '+e.message,'error')}finally{mediaStream?.getTracks().forEach(x=>x.stop());try{micSource?.disconnect();micAnalyser?.disconnect()}catch{}mediaStream=null;micSource=null;micAnalyser=null;recordingTrackId=null;setRecordingUI(false);render()}};recorder.start(100);setRecordingUI(true);render();status('Recording live microphone input. Press either REC button to stop and save to this channel.','good')}catch(e){cancelAnimationFrame(liveWaveRAF);mediaStream?.getTracks().forEach(x=>x.stop());mediaStream=null;micSource=null;micAnalyser=null;recordingTrackId=null;setRecordingUI(false);render();status('Microphone unavailable: '+e.message,'error')}}
 function normalizeTrack(t){if(!t?.buffer)return status('Select a channel with audio first.','error');const b=t.buffer;let peak=0;for(let c=0;c<b.numberOfChannels;c++){const a=b.getChannelData(c);for(let i=0;i<a.length;i++)peak=Math.max(peak,Math.abs(a[i]))}if(!peak)return status('This track is silent.','error');const out=ctx.createBuffer(b.numberOfChannels,b.length,b.sampleRate);const scale=.94/peak;for(let c=0;c<b.numberOfChannels;c++){const src=b.getChannelData(c),dst=out.getChannelData(c);for(let i=0;i<src.length;i++)dst[i]=src[i]*scale}t.buffer=out;t.normalized=true;render();status('NORMALIZED ✓ '+t.name+' — peak level set to -0.5 dBFS.','good')}
-function analyze(t,kind=$('rackAnalysisType').value){
-if(!t?.buffer){$('rackAnalysisReport').innerHTML='<strong>No audio loaded</strong><span class="metric">Import or record audio on the selected channel, then analyze again.</span>';$('analysisOverlay').classList.add('open');$('analysisOverlay').setAttribute('aria-hidden','false');return status('No audio is loaded on the selected channel.','error')}
-const b=t.buffer,n=b.length,ch=b.numberOfChannels,rate=b.sampleRate;let sum=0,peak=0,clipped=0;const channelRms=[];
-for(let c=0;c<ch;c++){const a=b.getChannelData(c);let cs=0;for(let i=0;i<n;i++){const v=a[i];cs+=v*v;const av=Math.abs(v);if(av>peak)peak=av;if(av>=.999)clipped++}channelRms.push(Math.sqrt(cs/n));sum+=cs}
-const rms=Math.sqrt(sum/(n*ch)),rmsDb=20*Math.log10(Math.max(rms,1e-9)),peakDb=20*Math.log10(Math.max(peak,1e-9)),crest=peakDb-rmsDb,clipPct=clipped/(n*ch)*100;
-const mono=b.getChannelData(0),stride=Math.max(1,Math.floor(rate/12000)),freqs=[100,250,1000,4000,8000],powers=freqs.map(f=>{const w=2*Math.PI*f/rate,co=2*Math.cos(w);let q0=0,q1=0,q2=0;for(let i=0;i<n;i+=stride){q0=co*q1-q2+mono[i];q2=q1;q1=q0}return Math.max(1e-12,q1*q1+q2*q2-co*q1*q2)});
-const bass=powers[0]+powers[1],mids=powers[2],highs=powers[3]+powers[4],total=bass+mids+highs,ratio=(v)=>100*v/total;
-let corr=1,width=0;if(ch>1){const l=b.getChannelData(0),r=b.getChannelData(1);let xy=0,ll=0,rr=0;for(let i=0;i<n;i+=stride){xy+=l[i]*r[i];ll+=l[i]*l[i];rr+=r[i]*r[i]}corr=xy/Math.sqrt(Math.max(1e-12,ll*rr));width=Math.sqrt(Math.max(0,1-Math.min(1,Math.abs(corr))))}
-const windows=[];const win=Math.max(1,Math.floor(rate*.05));for(let s=0;s<n;s+=win){let v=0,k=0;for(let c=0;c<ch;c++){const a=b.getChannelData(c),end=Math.min(n,s+win);for(let i=s;i<end;i++){v+=a[i]*a[i];k++}}if(k)windows.push(Math.sqrt(v/k))}
-windows.sort((a,b)=>a-b);const noiseDb=20*Math.log10(Math.max(1e-9,windows[Math.floor(windows.length*.05)]||0));
-const type=kind==='instrumental'||kind==='drums'||kind==='808'||kind==='piano'||kind==='guitar'?'instrumental':'vocal';
-const bandText='Bass '+ratio(bass).toFixed(0)+'% · mids '+ratio(mids).toFixed(0)+'% · highs '+ratio(highs).toFixed(0)+'% (rough spectral energy estimate)';
-let findings=[];
-if(clipPct>.01)findings.push('Clipping: '+clipPct.toFixed(3)+'% of samples reach full scale; reduce source gain or repair clipped sections.');
-else findings.push('Clipping: no significant full-scale sample clipping detected.');
-if(crest<8)findings.push('Dynamics: low crest factor ('+crest.toFixed(1)+' dB); audio is dense/strongly limited.');
-else if(crest>18)findings.push('Dynamics: high crest factor ('+crest.toFixed(1)+' dB); peaks are much higher than average level.');
-else findings.push('Dynamics: crest factor '+crest.toFixed(1)+' dB; moderate peak-to-average range.');
-if(rmsDb>-12)findings.push('Average level is hot ('+rmsDb.toFixed(1)+' dBFS); check headroom before adding gain.');
-else if(rmsDb<-32)findings.push('Average level is quiet ('+rmsDb.toFixed(1)+' dBFS); inspect recording gain and noise before boosting.');
-else findings.push('Average level: '+rmsDb.toFixed(1)+' dBFS.');
-if(type==='vocal'){
-if(ratio(highs)<12)findings.push('Brightness/presence estimate: upper-band energy is relatively low; audition a gentle presence lift if the voice sounds dull.');
-if(ratio(highs)>48)findings.push('High-frequency energy is prominent; listen for sibilance or harshness before boosting further.');
-if(ratio(mids)>58)findings.push('Midrange is dominant; check for boxiness or masking and use narrow cuts only where heard.');
-if(noiseDb>-38)findings.push('Noise proxy: low-level windows are relatively high ('+noiseDb.toFixed(1)+' dBFS); inspect pauses for room noise/breaths.');
-else findings.push('Noise proxy: quiet-window level '+noiseDb.toFixed(1)+' dBFS; this is not a true isolated noise-floor measurement.');
-findings.push('Intelligibility, exact sibilance, and vocal cleanliness require listening; spectrum alone cannot confirm them.');
-}else{
-if(ratio(bass)>58)findings.push('Bass energy is dominant; check kick/bass masking and low-end headroom.');
-if(ratio(bass)<18)findings.push('Low-frequency energy is relatively light; verify whether the arrangement needs more bass weight.');
-if(ratio(mids)>58)findings.push('Midrange is dense; check competing instruments and muddy frequency buildup.');
-if(ratio(highs)<12)findings.push('High-frequency definition estimate is low; audition subtle top-end enhancement if the mix sounds dull.');
-if(ch>1)findings.push('Stereo correlation '+corr.toFixed(2)+'; estimated width '+(width*100).toFixed(0)+'%. Check mono compatibility when correlation is low.');
-else findings.push('Mono source: stereo balance/width cannot be assessed from this file.');
-findings.push('Instrument separation, audible distortion and musical balance still require critical listening.');
+async function renderChannelForAnalysis(t){
+ const source=t.buffer;
+ if(!source||!t.pluginChain?.some(p=>!p.bypass))return source;
+ const channels=source.numberOfChannels,rate=source.sampleRate;
+ const offline=new OfflineAudioContext(channels,source.length,rate);
+ const src=offline.createBufferSource(),gain=offline.createGain(),pan=offline.createStereoPanner(),nodes=[];
+ src.buffer=source;gain.gain.value=t.mute?0:(Number.isFinite(t.gain)?t.gain:1);pan.pan.value=Number.isFinite(t.pan)?t.pan:0;
+ src.connect(gain);
+ const processed=buildPluginChain(t,gain,offline,nodes);
+ processed.connect(pan);pan.connect(offline.destination);src.start(0);
+ return await offline.startRendering();
 }
-const map={lead:'lead_clean',rap:'rap_forward',backing:'back_soft',instrumental:'inst_balanced',drums:'drum_punch','808':'bass_control',piano:'keys_clear',guitar:'guitar_natural'};
-const rec=map[kind]||'lead_clean';t.recommendedPreset=rec;t.analysisType=kind;t.analyzed=true;
-$('rackAutomaticChoice').value=rec;
-const quality=(clipPct>.1||rmsDb>-6)?'POOR':(clipPct>.01||rmsDb>-12||rmsDb<-32?'FAIR':'GOOD');
-const manual=[];
-if(clipPct>.01||rmsDb>-12)manual.push('Gain: reduce input by 2–4 dB and preserve headroom.');
-if(type==='vocal'){
- if(ratio(mids)>58)manual.push('EQ: audition a gentle 1–3 dB cut around 250–500 Hz if boxiness is audible.');
- if(ratio(highs)>48)manual.push('De-Esser: start around 6–8 kHz; use only 2–4 dB reduction if sibilance is audible.');
- else if(ratio(highs)<12)manual.push('EQ: audition a gentle 1–2 dB presence lift around 3–5 kHz if the vocal sounds dull.');
- manual.push('Compressor: start at 2:1–3:1 ratio, about −18 dB threshold; adjust for 2–4 dB gain reduction.');
-}else{
- if(ratio(bass)>58)manual.push('EQ: check 80–200 Hz for excess low-end; make small cuts only where needed.');
- if(ratio(mids)>58)manual.push('EQ: inspect 250–500 Hz for buildup; avoid cuts unless confirmed by listening.');
- manual.push('Bus compressor: start at 2:1 ratio, slow attack, medium release, with 1–3 dB gain reduction.');
+function measureAudio(b){
+ const n=b.length,ch=b.numberOfChannels,rate=b.sampleRate;let sum=0,peak=0,clipped=0;
+ for(let c=0;c<ch;c++){const a=b.getChannelData(c);for(let i=0;i<n;i++){const v=a[i];sum+=v*v;const av=Math.abs(v);if(av>peak)peak=av;if(av>=.999)clipped++}}
+ const rms=Math.sqrt(sum/(n*ch)),rmsDb=20*Math.log10(Math.max(rms,1e-9)),peakDb=20*Math.log10(Math.max(peak,1e-9)),crest=peakDb-rmsDb,clipPct=clipped/(n*ch)*100;
+ const mono=b.getChannelData(0),stride=Math.max(1,Math.floor(rate/12000)),freqs=[100,250,1000,4000,8000];
+ const powers=freqs.map(f=>{const w=2*Math.PI*f/rate,co=2*Math.cos(w);let q0=0,q1=0,q2=0;for(let i=0;i<n;i+=stride){q0=co*q1-q2+mono[i];q2=q1;q1=q0}return Math.max(1e-12,q1*q1+q2*q2-co*q1*q2)});
+ const bass=powers[0]+powers[1],mids=powers[2],highs=powers[3]+powers[4],total=Math.max(1e-12,bass+mids+highs),ratio=v=>100*v/total;
+ let corr=1,width=0;if(ch>1){const l=b.getChannelData(0),r=b.getChannelData(1);let xy=0,ll=0,rr=0;for(let i=0;i<n;i+=stride){xy+=l[i]*r[i];ll+=l[i]*l[i];rr+=r[i]*r[i]}corr=xy/Math.sqrt(Math.max(1e-12,ll*rr));width=Math.sqrt(Math.max(0,1-Math.min(1,Math.abs(corr))))}
+ const windows=[],win=Math.max(1,Math.floor(rate*.05));for(let s=0;s<n;s+=win){let v=0,k=0;for(let c=0;c<ch;c++){const a=b.getChannelData(c),end=Math.min(n,s+win);for(let i=s;i<end;i++){v+=a[i]*a[i];k++}}if(k)windows.push(Math.sqrt(v/k))}
+ windows.sort((a,b)=>a-b);const noiseDb=20*Math.log10(Math.max(1e-9,windows[Math.floor(windows.length*.05)]||0));
+ return {rmsDb,peakDb,crest,clipPct,bassPct:ratio(bass),midPct:ratio(mids),highPct:ratio(highs),corr,width,noiseDb,channels:ch,rate,duration:b.duration};
 }
-const summary=findings.slice(0,4);
-$('rackAnalysisReport').innerHTML='<strong>QUALITY: '+quality+'</strong><span class="metric">Channel: '+escapeHtml(t.name)+' · '+ch+' ch · '+rate+' Hz · '+formatTime(b.duration)+'</span><span class="metric">DETECTED ISSUES</span>'+summary.map(x=>'<span class="metric">• '+escapeHtml(x)+'</span>').join('')+'<span class="recommend">BEST AUTOMATIC PRESET: '+escapeHtml(presetLibrary[rec].name)+'</span><span class="metric">MANUAL PROCESSING</span>'+manual.map(x=>'<span class="metric">• '+escapeHtml(x)+'</span>').join('')+'<span class="metric">Band-energy and noise readings are estimates. EQ/De-Esser suggestions must be confirmed by listening; this analysis does not directly hear harshness or sibilance.</span>';
-$('analysisOverlay').classList.add('open');$('analysisOverlay').setAttribute('aria-hidden','false');
-render();renderPluginRack();status('Analysis complete for '+t.name+'.','good')
+function analysisQuality(m){return (m.clipPct>.1||m.peakDb>-.5||m.rmsDb>-6)?'POOR':(m.clipPct>.01||m.peakDb>-1||m.rmsDb>-12||m.rmsDb<-32?'FAIR':'GOOD')}
+async function analyze(t,kind=$('rackAnalysisType').value){
+ if(!t?.buffer){$('rackAnalysisReport').innerHTML='<strong>No audio loaded</strong><span class="metric">Import or record audio on the selected channel, then analyze again.</span>';$('analysisOverlay').classList.add('open');$('analysisOverlay').setAttribute('aria-hidden','false');return status('No audio is loaded on the selected channel.','error')}
+ const button=$('rackAnalyze');button.disabled=true;status('Rendering the selected channel through its active plugin chain for analysis…');
+ try{
+  const hasActive=(t.pluginChain||[]).some(p=>!p.bypass),b=await renderChannelForAnalysis(t),m=measureAudio(b),previous=t.lastAnalysis||null;
+  const type=['instrumental','drums','808','piano','guitar'].includes(kind)?'instrumental':'vocal';
+  const findings=[];
+  if(m.clipPct>.01)findings.push('Clipping: '+m.clipPct.toFixed(3)+'% of samples reach full scale; lower gain or repair clipped source audio.');
+  else findings.push('Clipping: no significant full-scale sample clipping detected.');
+  if(m.peakDb>-.5)findings.push('Peak headroom is critically low ('+m.peakDb.toFixed(1)+' dBFS). Leave more peak margin before mastering.');
+  else if(m.peakDb> -1)findings.push('Peak headroom is tight ('+m.peakDb.toFixed(1)+' dBFS); check true-peak overs after export.');
+  else findings.push('Sample peak: '+m.peakDb.toFixed(1)+' dBFS.');
+  if(m.crest<8)findings.push('Dynamics: low crest factor ('+m.crest.toFixed(1)+' dB); signal is dense or strongly limited.');
+  else if(m.crest>18)findings.push('Dynamics: high crest factor ('+m.crest.toFixed(1)+' dB); peaks sit well above average level.');
+  else findings.push('Dynamics: crest factor '+m.crest.toFixed(1)+' dB.');
+  if(m.rmsDb>-12)findings.push('Average level is hot ('+m.rmsDb.toFixed(1)+' dBFS); preserve headroom and avoid adding gain.');
+  else if(m.rmsDb<-32)findings.push('Average level is quiet ('+m.rmsDb.toFixed(1)+' dBFS); inspect recording level and noise before boosting.');
+  else findings.push('Average level: '+m.rmsDb.toFixed(1)+' dBFS.');
+  if(type==='vocal'){
+   if(m.highPct<12)findings.push('Upper-band energy is relatively low; audition gentle presence only if the vocal sounds dull.');
+   if(m.highPct>48)findings.push('Upper-band energy is prominent; listen for sibilance/harshness before adding brightness.');
+   if(m.midPct>58)findings.push('Midrange energy is dominant; check boxiness and masking by ear before making cuts.');
+   findings.push('Quiet-window level: '+m.noiseDb.toFixed(1)+' dBFS (noise proxy, not a measured isolated noise floor).');
+  }else{
+   if(m.bassPct>58)findings.push('Bass-band energy is dominant; check kick/bass masking and low-end headroom.');
+   if(m.bassPct<18)findings.push('Low-frequency energy is relatively light; confirm whether the arrangement needs more bass weight.');
+   if(m.midPct>58)findings.push('Midrange energy is dense; listen for buildup and competing instruments.');
+   if(m.highPct<12)findings.push('High-band energy is relatively low; audition top-end definition only if needed.');
+   if(m.channels>1)findings.push('Stereo correlation '+m.corr.toFixed(2)+'; estimated width '+(m.width*100).toFixed(0)+'%. Check mono compatibility.');
+   else findings.push('Mono source: stereo width cannot be assessed.');
+  }
+  const map={lead:'lead_clean',rap:'rap_forward',backing:'back_soft',instrumental:'inst_balanced',drums:'drum_punch','808':'bass_control',piano:'keys_clear',guitar:'guitar_natural'};
+  const rec=map[kind]||'lead_clean';t.recommendedPreset=rec;t.analysisType=kind;t.analyzed=true;$('rackAutomaticChoice').value=rec;
+  const quality=analysisQuality(m),manual=[];
+  if(m.clipPct>.01||m.peakDb>-.5||m.rmsDb>-12)manual.push('Gain staging: reduce channel output/input as appropriate; aim for clean peaks with headroom before the master limiter.');
+  if(type==='vocal'){
+   if(m.midPct>58)manual.push('EQ: sweep the low-mid range and make small cuts only where boxiness is audible.');
+   if(m.highPct>48)manual.push('De-Esser: audition around 6–8 kHz and set only enough reduction to control audible sibilance.');
+   manual.push('Compression: start around 2:1–3:1 and adjust attack/release for natural vocal movement; verify gain reduction while listening.');
+  }else{
+   if(m.bassPct>58)manual.push('Low end: compare kick and bass in context; use complementary EQ rather than automatically cutting the whole bass range.');
+   if(m.midPct>58)manual.push('Mids: identify masking instruments and make narrow, level-matched changes only where necessary.');
+   manual.push('Bus compression: begin gently (around 2:1, 1–3 dB gain reduction) and retain the groove/transients.');
+  }
+  const comparisons=[];
+  if(previous){
+   const delta=(key,digits=1)=>{const d=m[key]-previous[key];return (d>0?'+':'')+d.toFixed(digits)};
+   comparisons.push('RMS '+delta('rmsDb')+' dB · peak '+delta('peakDb')+' dB · crest '+delta('crest')+' dB · clipping '+delta('clipPct',3)+' percentage points');
+   const improved=[];
+   if(m.clipPct<previous.clipPct-.001)improved.push('sample clipping reduced');
+   if(m.peakDb<previous.peakDb-.2)improved.push('peak level lowered');
+   if(m.crest>previous.crest+.5)improved.push('crest factor increased');
+   if(m.noiseDb<previous.noiseDb-1)improved.push('quiet-window level reduced');
+   const worsened=[];
+   if(m.clipPct>previous.clipPct+.001)worsened.push('sample clipping increased');
+   if(m.peakDb>previous.peakDb+.2)worsened.push('peak level increased');
+   if(m.crest<previous.crest-.5)worsened.push('crest factor decreased');
+   if(m.noiseDb>previous.noiseDb+1)worsened.push('quiet-window level increased');
+   comparisons.push('Measured changes: '+(improved.length?'Improved — '+improved.join(', ')+'.':'No clear improvement in the measured indicators.')+(worsened.length?' Worsened — '+worsened.join(', ')+'.':''));
+  }else comparisons.push(hasActive?'First processed-chain measurement; run Analyze again after further adjustments to compare.':'Source baseline recorded. Apply a channel preset or adjust plugins, then Analyze again to compare.');
+  const summary=findings.slice(0,6),stage=hasActive?'PROCESSED CHANNEL OUTPUT':'SOURCE AUDIO';
+  const metricLine='RMS '+m.rmsDb.toFixed(1)+' dBFS · Peak '+m.peakDb.toFixed(1)+' dBFS · Crest '+m.crest.toFixed(1)+' dB · Clip '+m.clipPct.toFixed(3)+'%';
+  const bandLine='Band-energy estimate: bass '+m.bassPct.toFixed(0)+'% · mids '+m.midPct.toFixed(0)+'% · highs '+m.highPct.toFixed(0)+'%'+(m.channels>1?' · stereo corr '+m.corr.toFixed(2):' · mono');
+  $('rackAnalysisReport').innerHTML='<strong>QUALITY: '+quality+' · '+stage+'</strong><span class="metric">Channel: '+escapeHtml(t.name)+' · '+m.channels+' ch · '+m.rate+' Hz · '+formatTime(m.duration)+'</span><span class="metric">'+metricLine+'</span><span class="metric">'+bandLine+'</span><span class="metric">MEASURED FINDINGS</span>'+summary.map(x=>'<span class="metric">• '+escapeHtml(x)+'</span>').join('')+'<span class="recommend">BEST AUTOMATIC PRESET: '+escapeHtml(presetLibrary[rec].name)+'</span><span class="metric">MANUAL MIXING GUIDANCE</span>'+manual.map(x=>'<span class="metric">• '+escapeHtml(x)+'</span>').join('')+'<span class="metric"><strong>BEFORE / AFTER</strong><br>'+comparisons.map(escapeHtml).join('<br>')+'</span><span class="metric">This measures the rendered channel plugin chain (including its channel gain/pan), not the Master bus. Band ratios and quiet-window level are estimates. True peak, loudness compliance, audible harshness, sibilance, separation and musical balance still require dedicated metering and critical listening.</span>';
+  t.lastAnalysis=m;t.lastAnalysisStage=stage;
+  $('analysisOverlay').classList.add('open');$('analysisOverlay').setAttribute('aria-hidden','false');
+  const rack=$('rackMiniPanel'),trigger=$('rackAnalyze'),overlay=$('analysisOverlay'),popup=overlay.querySelector('.analysis-popup');
+  if(rack&&trigger&&popup){const rackRect=rack.getBoundingClientRect(),triggerRect=trigger.getBoundingClientRect();overlay.style.top='0';overlay.style.left='0';overlay.style.right='0';overlay.style.bottom='0';const desiredTop=triggerRect.top-rackRect.top-popup.offsetHeight-6;popup.style.top=Math.max(4,desiredTop)+'px';popup.style.right='4px';popup.style.left='auto';}
+  render();renderPluginRack();status('Analysis complete: '+stage.toLowerCase()+' measured for '+t.name+'.','good');
+ }catch(e){status('Analysis could not render the channel chain: '+e.message,'error');$('rackAnalysisReport').innerHTML='<strong>ANALYSIS ERROR</strong><span class="metric">'+escapeHtml(e.message)+'</span>';$('analysisOverlay').classList.add('open');$('analysisOverlay').setAttribute('aria-hidden','false')}
+ finally{button.disabled=false}
 }
 function cleanup(t){if(!t?.buffer)return status('Import audio before cleanup.','error');const sameOpen=$('cleanupPanel').classList.contains('open')&&selectedId===t.id;if(sameOpen){$('cleanupPanel').classList.remove('open');return}$('cleanupPanel').classList.add('open');$('cleanupPanel').scrollIntoView({behavior:'smooth',block:'nearest'});status('Adjust the cleanup controls, then apply them to '+t.name+'.','good')}
 function pcmWav(buffer){const ch=buffer.numberOfChannels,len=buffer.length,rate=buffer.sampleRate,bytes=2,dataSize=len*ch*bytes,ab=new ArrayBuffer(44+dataSize),v=new DataView(ab);const str=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};str(0,'RIFF');v.setUint32(4,36+dataSize,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,rate,true);v.setUint32(28,rate*ch*bytes,true);v.setUint16(32,ch*bytes,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,dataSize,true);let o=44;for(let i=0;i<len;i++)for(let c=0;c<ch;c++){let s=Math.max(-1,Math.min(1,buffer.getChannelData(c)[i]));v.setInt16(o,s<0?s*32768:s*32767,true);o+=2}return new Blob([ab],{type:'audio/wav'})}

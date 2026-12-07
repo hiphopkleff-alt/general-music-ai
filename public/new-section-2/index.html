@@ -126,6 +126,19 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
 #rackMiniPanel .analysis-popup .analysis-report .metric{display:block;margin-top:5px}
 #rackMiniPanel .analysis-popup .analysis-report .recommend{display:block;margin-top:7px}
 #rackMiniPanel .analysis-popup .analysis-report strong{display:block}
+
+/* Restored technical channel analysis: compact, local/offline, no AI API call. */
+#rackAnalyze{display:block;width:100%;min-height:25px;margin:5px 0 6px;padding:4px 5px;font-size:7px;font-weight:500;letter-spacing:.02em;background:#174c62;border:1px solid #48bdd2;color:#eaffff}
+.channel-analysis-report{margin:5px 0 7px;padding:7px;background:#0b1729;border:1px solid #3b607d;border-radius:6px;color:#d7e4f4;font-size:8px;line-height:1.45;max-height:260px;overflow:auto}
+.channel-analysis-report[hidden]{display:none}
+.channel-analysis-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px}
+.channel-analysis-head strong{color:var(--cyan);font-size:8px;font-weight:600}
+.channel-analysis-head button{width:20px;height:20px;min-height:20px;padding:0;font-size:12px}
+.channel-analysis-report .analysis-metrics{display:grid;grid-template-columns:1fr 1fr;gap:3px 7px;margin:5px 0 7px}
+.channel-analysis-report .analysis-metrics span{color:#a9bdd4}
+.channel-analysis-report ul{margin:4px 0 6px;padding-left:15px}
+.channel-analysis-report li{margin:3px 0}
+.channel-analysis-report .analysis-note{color:#9eb2ca;font-size:7px;border-top:1px solid #30465f;padding-top:5px;margin-top:5px}
 </style>
 </head>
 <body>
@@ -172,6 +185,11 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
 <div class="signal-cell neutral" id="signalBassCell"><span class="signal-label">BASS</span><output id="signalBassValue">— %</output><small id="signalBassState">PROFILE GUIDE</small></div>
 <div class="signal-cell neutral" id="signalStereoCell"><span class="signal-label">STEREO</span><output id="signalStereoValue">—</output><small id="signalStereoState">WAITING</small></div>
 </div></section>
+<button type="button" id="rackAnalyze" class="rack-analyze">ANALYZE SELECTED CHANNEL</button>
+<section id="channelAnalysisReport" class="channel-analysis-report" hidden aria-live="polite">
+ <div class="channel-analysis-head"><strong id="channelAnalysisTitle">CHANNEL ANALYSIS</strong><button type="button" id="closeChannelAnalysis" aria-label="Close analysis">×</button></div>
+ <div id="channelAnalysisBody"></div>
+</section>
 <div class="mode-row"><button type="button" id="rackManual" class="active">MANUAL</button><button type="button" id="rackAutomatic">AUTOMATIC</button></div>
 <div class="rack-menu-grid">
 <div class="rack-menu-column"><select id="rackManualChoice" aria-label="Manual plugin library"><optgroup label="Equalization"><option value="eq">Parametric EQ</option></optgroup><optgroup label="Dynamics"><option value="compressor">Compressor</option><option value="limiter">Limiter</option></optgroup><optgroup label="Vocal Processing"><option value="deesser">De-Esser</option></optgroup><optgroup label="Harmonics"><option value="saturation">Saturation</option></optgroup><optgroup label="Modulation"><option value="flanger">Flanger</option><option value="chorus">Chorus</option><option value="phaser">Phaser</option></optgroup><optgroup label="Time Based"><option value="delay">Delay</option><option value="reverb">Reverb</option></optgroup><optgroup label="Stereo"><option value="stereo">Stereo Widener</option></optgroup></select>

@@ -125,7 +125,7 @@ function updateWavePlayheads(p){
 function drawWave(canvas,buffer){const c=canvas.getContext('2d'),w=canvas.width= Math.max(250,canvas.clientWidth*devicePixelRatio),h=canvas.height=canvas.clientHeight*devicePixelRatio;c.clearRect(0,0,w,h);c.strokeStyle='#48cbd8';c.lineWidth=1;const data=buffer.getChannelData(0),step=Math.max(1,Math.floor(data.length/w));c.beginPath();for(let x=0;x<w;x++){let min=1,max=-1;for(let j=0;j<step;j++){const v=data[x*step+j]||0;if(v<min)min=v;if(v>max)max=v}c.moveTo(x,(1+min)*h/2);c.lineTo(x,(1+max)*h/2)}c.stroke();c.strokeStyle='#ffffff22';c.beginPath();c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke()}
 
 function sourceClipPercent(buffer){if(!buffer)return 0;let clipped=0,total=0;for(let c=0;c<buffer.numberOfChannels;c++){const a=buffer.getChannelData(c);for(let i=0;i<a.length;i++){if(Math.abs(a[i])>=.999)clipped++;total++}}return total?clipped/total*100:0}
-function signalBassGuide(profile){const guides={lead:[0,28],rap:[0,32],backing:[0,30],instrumental:[12,52],drums:[18,68],808:[25,78],piano:[5,35],guitar:[5,38]};return guides[profile]||[10,50]}
+function signalBassGuide(profile){const guides={lead:[0,28],rap:[0,32],backing:[0,30],instrumental:[12,52],drums:[18,68],808:[25,100],piano:[5,35],guitar:[5,38]};return guides[profile]||[10,50]}
 function updateChannelSignalMonitor(){
  const t=selected(),state=$('signalMonitorState');if(!state)return;
  const cells={peak:$('signalPeakCell'),clip:$('signalClipCell'),bass:$('signalBassCell'),stereo:$('signalStereoCell')};

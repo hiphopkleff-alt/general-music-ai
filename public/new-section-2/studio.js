@@ -365,4 +365,3 @@ $('bpm').addEventListener('change',e=>{e.target.value=Math.max(40,Math.min(240,+
 if(!navigator.mediaDevices?.getUserMedia)$('record').title='Microphone recording requires a secure HTTPS browser';
 status('Studio loaded. Add channels, import audio, record, mix and export.','good');
 })();
-/* Touchable, draggable playback seek surface. */\n.wave-canvas:not(.live-wave){cursor:ew-resize;touch-action:none;outline-offset:2px}\n.wave-canvas:not(.live-wave):focus-visible{outline:1px solid #55d9e8}\n

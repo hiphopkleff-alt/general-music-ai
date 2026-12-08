@@ -255,6 +255,10 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
 #rackMiniPanel .signal-monitor *,
 #rackMiniPanel .signal-monitor *:before{font-weight:400!important}
 @media(max-width:520px){.signal-grid{gap:2px}.signal-cell output{font-size:5.5px!important}.signal-cell small{font-size:3.8px!important}.signal-monitor-head{font-size:4.5px!important}#signalMonitorState{font-size:4px!important}}
+
+/* Touchable, draggable playback seek surface. */
+.wave-canvas:not(.live-wave){cursor:ew-resize;touch-action:none;outline-offset:2px}
+.wave-canvas:not(.live-wave):focus-visible{outline:1px solid #55d9e8}
 </style>
 </body>
 </html>

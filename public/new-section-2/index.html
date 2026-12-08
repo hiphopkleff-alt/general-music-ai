@@ -150,13 +150,13 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
  <div class="display" id="clock">00:00.0</div>
  <label class="field">BPM <input id="bpm" type="number" min="40" max="240" value="120"></label>
  <label class="field">MASTER <input id="masterVol" type="range" min="0" max="1.5" step=".01" value=".85"></label>
- <div class="group"><button id="importAudio" class="primary">＋ Import Audio</button><input id="filePicker" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple hidden></div>
+ <div class="group"><label class="field import-guard-mode">IMPORT GUARD <select id="importGuardMode"><option value="automatic">AUTO PROTECT</option><option value="analysis">ANALYSIS ONLY</option></select></label><button id="importAudio" class="primary">＋ Import Audio</button><input id="filePicker" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple hidden></div>
 </section>
 <div class="workspace"><section class="left">
  <div class="section-head"><h2>CHANNEL RACK</h2><span class="sub" id="trackCount">1 CHANNEL</span></div>
  <div class="track-list" id="tracks"></div>
  <div class="bottom"><div class="left-tools"><button id="addTrack">＋ Add Channel</button><button id="importBottom">Import Audio</button><button id="recordBottom" class="record-btn" aria-pressed="false">● Record</button><button id="effectsToggle">♫ Effects Rack</button></div><div class="right-tools"><button id="mono">MONO</button><button id="stereo" class="active">STEREO</button><button id="exportMix">⇩ Export WAV</button></div></div>
- <div class="statusline" id="status" role="status" aria-live="polite">Ready. Import audio or record a new track. Audio is processed locally in this browser.</div>
+ <div class="statusline" id="status" role="status" aria-live="polite">Ready. Import audio or record a new track. Audio is processed locally in this browser.</div><section id="importGuardReport" class="import-guard-report" hidden aria-live="polite"><div class="import-guard-head">IMPORT GUARD · SOURCE CHECK <span>LOCAL ANALYSIS</span></div><div id="importGuardReportBody"></div></section>
  <section class="panel" id="effectsPanel"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><h3 style="margin:0">SELECTED CHANNEL · EFFECTS RACK</h3><button id="closeFx" type="button">✕ Close</button></div><div class="fxgrid">
  <div class="fx"><label><input type="checkbox" id="fxEq"> 3-Band EQ</label><label>Low <input id="eqLow" type="range" min="-18" max="18" value="0"></label><label>Mid <input id="eqMid" type="range" min="-18" max="18" value="0"></label><label>High <input id="eqHigh" type="range" min="-18" max="18" value="0"></label></div>
  <div class="fx"><label><input type="checkbox" id="fxComp"> Compressor</label><label>Threshold <input id="compThreshold" type="range" min="-60" max="0" value="-18"></label><label>Gain <input id="compGain" type="range" min="0" max="18" value="3"></label><label>Ratio <input id="compRatio" type="range" min="1" max="20" value="3"></label></div>

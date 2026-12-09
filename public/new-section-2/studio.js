@@ -172,6 +172,19 @@ async function loadFiles(files,trackId){
  }
  selectedId=trackId||tracks[tracks.length-1].id;render();renderImportGuardReport(selected());
 }
+window.mkmStudioImportBuffer=async function(buffer,name='Generated Audio'){
+ if(!buffer||!Number.isFinite(buffer.duration)||!buffer.numberOfChannels)throw new Error('Generated audio buffer is invalid.');
+ ensureAudio();
+ const t=makeTrack(String(name).slice(0,28));
+ t.buffer=buffer;t.duration=buffer.duration;t.fileName=String(name)+'.wav';t.offset=0;t.analyzed=false;t.normalized=false;
+ const m=measureAudio(buffer),mode=$('importGuardMode')?.value||'automatic';
+ const reductionDb=Number.isFinite(m.peakDb)&&m.peakDb>-6?(-6-m.peakDb):0;
+ t.importGuardGain=mode==='automatic'?Math.pow(10,reductionDb/20):1;
+ t.importGuardReport={mode,peakDb:m.peakDb,clipPct:m.clipPct,bassPct:m.bassPct,midPct:m.midPct,highPct:m.highPct,corr:m.corr,channels:m.channels,reductionDb:mode==='automatic'?reductionDb:0,sourceClipped:m.clipPct>0};
+ render();renderImportGuardReport(t);schedulePersistence();
+ status('Added generated '+t.name+' to Channel Rack.','good');
+ return t.id;
+};
 function renderImportGuardReport(t){
  const panel=$('importGuardReport'),body=$('importGuardReportBody');if(!panel||!body)return;
  const r=t?.importGuardReport;if(!r){panel.hidden=true;return}

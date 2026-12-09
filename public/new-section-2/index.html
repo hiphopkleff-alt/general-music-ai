@@ -257,6 +257,39 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
 .import-guard-report li{margin:2px 0}
 .import-guard-report small{display:block;color:#9eb2ca;font-size:7px;border-top:1px solid #294258;padding-top:5px}
 </style>
+
+<style id="mkm-reference-group-bus-strips">
+/* Reference-matched mixer strips: header, M/S/arm indicators, rotary pan, stereo meter, long fader and compact bottom selector. */
+.group-bus-track{gap:7px!important;align-items:stretch!important}
+.group-bus-card{position:relative!important;width:148px!important;min-width:148px!important;height:326px!important;min-height:326px!important;padding:7px 7px 8px!important;display:grid!important;grid-template-columns:1fr 38px!important;grid-template-rows:48px 34px 56px 128px 24px!important;gap:5px 5px!important;border:2px solid #1678c7!important;border-radius:9px!important;background:linear-gradient(180deg,#102d55 0%,#10213e 48%,#07172e 100%)!important;box-shadow:inset 0 0 12px #168cff33,0 3px 12px #0009!important;overflow:hidden!important}
+.group-bus-card.selected{border-color:#24bfff!important;box-shadow:inset 0 0 14px #168cff55,0 0 8px #168cff66!important}
+.group-bus-title{grid-column:1/-1!important;grid-row:1!important;display:grid!important;grid-template-columns:1fr!important;grid-template-rows:24px 17px!important;align-items:center!important;justify-items:center!important;gap:0!important;min-width:0!important;border-bottom:1px solid #4b8bc0!important;background:linear-gradient(180deg,#0758bd,#0b2f6a)!important;border-radius:5px!important}
+.group-bus-icon{display:block!important;font-size:20px!important;line-height:22px!important;color:#39f4ff!important;text-shadow:0 0 8px #00cfff!important}
+.group-bus-title button{font-size:11px!important;line-height:15px!important;font-weight:700!important;text-align:center!important;white-space:nowrap!important;color:#fff!important;text-shadow:0 1px 3px #000!important}
+.group-bus-title .group-bus-index{display:none!important}
+.group-bus-actions{grid-column:1/-1!important;grid-row:2!important;position:static!important;display:grid!important;grid-template-columns:1fr 1fr 1fr!important;gap:4px!important;align-items:center!important}
+.group-bus-actions button{width:100%!important;height:28px!important;font-size:14px!important;line-height:22px!important;background:linear-gradient(#17375e,#071a35)!important;border:1px solid #47678b!important;border-radius:4px!important}
+.group-bus-actions button.active{background:#812b3b!important;border-color:#ff5066!important}
+.group-bus-record-light{width:13px!important;height:13px!important;border-radius:50%!important;background:#f32246!important;box-shadow:0 0 8px #ff1744!important;justify-self:center!important}
+.group-bus-pan-control{grid-column:1/-1!important;grid-row:3!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important}
+.group-bus-pan-label{font-size:9px!important;color:#e4f4ff!important;font-weight:700!important}
+.group-bus-pan-dial{position:relative!important;width:43px!important;height:43px!important;border-radius:50%!important;background:radial-gradient(circle at 35% 28%,#315a80,#07182e 68%)!important;border:2px solid #1b8dca!important;box-shadow:inset 0 1px 5px #000b,0 0 5px #00bfff55!important}
+.group-bus-pan-dial:before{content:''!important;position:absolute!important;left:50%!important;top:50%!important;width:2px!important;height:17px!important;background:#38eaff!important;transform-origin:50% 100%!important;transform:translate(-50%,-100%) rotate(var(--pan-angle,0deg))!important;box-shadow:0 0 5px #00eaff!important;pointer-events:none!important}
+.group-bus-pan-dial input{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;margin:0!important;touch-action:pan-y!important}
+.group-bus-meter-stack{grid-column:1!important;grid-row:4!important;display:grid!important;grid-template-columns:14px 1fr 1fr!important;align-items:stretch!important;gap:4px!important;min-width:0!important;padding:3px!important;background:#061326!important;border:1px solid #294b70!important;border-radius:3px!important}
+.group-bus-meter-scale{display:flex!important;flex-direction:column!important;justify-content:space-between!important;font-size:6px!important;line-height:7px!important;color:#d8e9fa!important;text-align:right!important}
+.group-bus-meter{position:relative!important;width:100%!important;height:100%!important;min-height:0!important;border:1px solid #294766!important;border-radius:2px!important;background:repeating-linear-gradient(to top,#142a43 0 9px,#28415d 9px 10px)!important;overflow:hidden!important}
+.group-bus-meter-fill{position:absolute!important;left:1px!important;right:1px!important;bottom:1px!important;height:0%;background:linear-gradient(to top,#00e64d 0 58%,#c9f000 72%,#ffe52b 86%,#ff8a00 100%)!important;transition:height .055s linear!important}
+.group-bus-fader-wrap{grid-column:2!important;grid-row:4!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:space-between!important;gap:3px!important;margin:0!important;color:#d8eaff!important}
+.group-bus-fader-wrap input[data-bus-gain]{appearance:slider-vertical!important;-webkit-appearance:slider-vertical!important;writing-mode:vertical-lr!important;direction:rtl!important;width:24px!important;height:105px!important;min-height:105px!important;margin:0!important;padding:0!important;accent-color:#d9f4ff!important;cursor:ns-resize!important;touch-action:pan-y!important}
+.group-bus-fader-wrap b{font-size:10px!important;line-height:13px!important;font-weight:700!important;color:#fff!important;background:#06152a!important;border-radius:3px!important;padding:2px!important;white-space:nowrap!important}
+.group-bus-bottom{grid-column:1/-1!important;grid-row:5!important;min-width:0!important}
+.group-bus-bottom select{width:100%!important;height:25px!important;padding:2px 5px!important;text-align:center!important;font-size:10px!important;font-weight:700!important;color:#eaf6ff!important;background:linear-gradient(#1769e8,#073ba7)!important;border:1px solid #267bff!important;border-radius:5px!important}
+.group-bus-remove{position:absolute!important;right:3px!important;top:3px!important;width:13px!important;height:13px!important;padding:0!important;font-size:10px!important;line-height:10px!important;border:0!important;background:transparent!important;color:#d7eaff!important;opacity:.5!important}
+.group-bus-db{display:none!important}
+.group-bus-add{width:48px!important;min-width:48px!important;height:326px!important;min-height:326px!important}
+@media(max-width:700px){.group-bus-card{width:140px!important;min-width:140px!important;height:316px!important;min-height:316px!important;grid-template-rows:46px 32px 54px 126px 24px!important}.group-bus-fader-wrap input[data-bus-gain]{height:103px!important;min-height:103px!important}.group-bus-add{height:316px!important;min-height:316px!important}}
+</style>
 </body></html>
 <style>
 /* MKM live signal monitor: compact readouts, no AI report panel. */

@@ -100,7 +100,11 @@ app.use(helmet({
                 "https:"
             ],
 
-            connectSrc: ["'self'"],
+            connectSrc: [
+                "'self'",
+                "http://127.0.0.1:8765",
+                "http://localhost:8765"
+            ],
 
             mediaSrc: [
                 "'self'",

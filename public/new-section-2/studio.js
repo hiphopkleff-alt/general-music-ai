@@ -407,7 +407,7 @@ window.mkmStudioImportBuffer=async function(audioBuffer,name='Generated Audio'){
  for(let c=0;c<audioBuffer.numberOfChannels;c++)copy.copyToChannel(audioBuffer.getChannelData(c),c);
  const t=makeTrack(String(name).slice(0,28));
  t.buffer=copy;t.duration=copy.duration;t.fileName=String(name);
- t.name=String(name).replace(/\\.[^.]+$/,'').slice(0,28);
+ t.name=String(name).replace(/\.[^.]+$/,'').slice(0,28);
  t.offset=0;t.analyzed=false;t.normalized=false;t.signalProfile=/808|bass|log.?drum/i.test(name)?'808':'general';
  const m=measureAudio(copy),mode=$('importGuardMode')?.value||'automatic';
  const reductionDb=Number.isFinite(m.peakDb)&&m.peakDb>-6?(-6-m.peakDb):0;

@@ -205,7 +205,7 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
  <div class="master-buttons"><button id="limiterToggle">Limiter: OFF</button><button id="masterReset">Reset Master</button><button id="openFx">Channel FX</button><button id="saveSession">Save Session</button></div>
  <div class="note">Master controls affect the live output. Presets are starting points; always check your mix before export.</div>
  </aside></div></div>
-</main><footer>MR KLEFF MUSIK STUDIO · LOCAL BROWSER AUDIO ENGINE · SESSION DATA STAYS ON THIS DEVICE</footer>
+</main>
 <script src="/new-section-2/studio.js" defer></script>
 <script src="/new-section-2/voice-tools.js" defer></script>
 <style>
@@ -374,4 +374,28 @@ footer{display:none!important}
  .right-stack{grid-template-columns:minmax(0,1fr)!important}
  #cleanupPanel .fxgrid{grid-template-columns:minmax(0,1fr)!important}
 }
+
+html,body{margin:0!important;padding:0!important;width:100%!important;min-width:0!important;overflow-x:hidden!important}
+main{width:100%!important;max-width:none!important;margin:0 auto!important;padding:8px 12px!important}
+header{width:100%!important;min-width:0!important;box-sizing:border-box!important;padding-left:12px!important;padding-right:12px!important}
+.workspace,.left,.track-list,.track,.right-stack{width:100%;min-width:0;box-sizing:border-box}
+.workspace{grid-template-columns:minmax(0,1fr) 240px!important}
+.track{position:relative;height:var(--mkm-channel-height,150px);min-height:var(--mkm-channel-height,150px);overflow:hidden;padding-bottom:12px}
+.track-controls,.track-wave{min-height:0;height:100%;overflow:auto}
+.track-resize-handle{position:absolute;z-index:3;left:0;right:0;bottom:0;height:12px;display:flex;align-items:center;justify-content:center;background:#d9efff;border-top:1px solid #168ac4;touch-action:none;cursor:ns-resize}
+.track-resize-handle:after{content:"";width:42px;height:3px;border-radius:4px;background:#075fb8;box-shadow:0 -4px 0 #75bce8,0 4px 0 #75bce8}
+.track.is-collapsed{height:32px!important;min-height:32px!important}
+.track.is-collapsed .track-controls,.track.is-collapsed .track-wave{display:none!important}
+.track.is-collapsed .track-resize-handle{height:32px;background:#e6f5ff}
+.track.is-collapsed .track-resize-handle:after{content:"＋ OPEN CHANNEL";width:auto;height:auto;background:none;box-shadow:none;color:#075fb8;font-size:9px;font-weight:600}
+footer,.studio-footer,.bottom-css-note{display:none!important}
+@media(max-width:700px){
+ main{padding:8px 12px!important}
+ .workspace{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ .right-stack{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .track{grid-template-columns:minmax(0,1fr)!important;height:var(--mkm-channel-height,210px);min-height:var(--mkm-channel-height,210px)}
+ .track-controls{height:auto!important;overflow:visible!important;border-right:0!important;border-bottom:1px solid #8bbfe1!important}
+ .track-wave{height:auto!important;overflow:auto!important}
+}
+@media(max-width:360px){main{padding-left:12px!important;padding-right:12px!important}.right-stack{grid-template-columns:minmax(0,1fr)!important}}
 </style>

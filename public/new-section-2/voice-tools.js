@@ -28,38 +28,48 @@ $('vtInstrumental').onclick=async()=>{
  if(!buf)return out('vtInstStatus','Import or record a lead vocal first.');
  const tempo=Math.max(60,Math.min(200,+$('vtInstTempo').value||110)),style=$('vtBackingStyle').value,root=estimateKey();
  const sr=Math.min(48000,Math.max(22050,buf.sampleRate)),bar=240/tempo,dur=bar*8;
- out('vtInstStatus','Estimating key and rendering chords, 808 and Log Drum…');
+ out('vtInstStatus','Rendering separate chord, 808, Log Drum and drum channels…');
  try{
-  const off=new OfflineAudioContext(2,Math.ceil(dur*sr),sr),master=off.createGain(),lim=off.createDynamicsCompressor();
-  master.gain.value=.62;lim.threshold.value=-3;lim.ratio.value=8;master.connect(lim);lim.connect(off.destination);
   const scale=style==='rnb'?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],degrees=style==='rnb'?[0,5,3,4]:[0,4,5,3];
-  const freq=n=>440*Math.pow(2,(n-69)/12);
-  function tone(note,start,length,wave,gain,pan=0,attack=.04,release=.15){
-   const o=off.createOscillator(),g=off.createGain(),p=off.createStereoPanner();o.type=wave;o.frequency.setValueAtTime(freq(note),start);
-   g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(gain,start+attack);g.gain.setValueAtTime(gain,Math.max(start+attack,start+length-release));g.gain.linearRampToValueAtTime(0,start+length);
-   p.pan.value=pan;o.connect(g);g.connect(p);p.connect(master);o.start(start);o.stop(start+length+.01);
-  }
-  for(let rep=0;rep<2;rep++)for(let j=0;j<4;j++){
-   const t=(rep*4+j*2)*bar,deg=degrees[j],triad=[scale[deg%7],scale[(deg+2)%7],scale[(deg+4)%7]];
-   triad.forEach((iv,k)=>{tone(48+root+iv,t,bar*1.9,'triangle',style==='rnb'?.075:.055,k===0?-.22:k===2?.22:0,.18,.35);tone(60+root+iv,t,bar*1.85,'sine',.022,k===0?-.18:k===2?.18:0,.2,.3)});
-   for(let b=0;b<2;b++)tone(36+root+triad[0],t+b*bar,bar*.82,'sine',.19,0,.008,.12);
-  }
-  for(let b=0;b<8;b++){
-   const base=b*bar;
-   for(const beat of [0,.75,1.5,2.5,3.25]){
-    const t=base+beat*bar/4,n=36+root+scale[degrees[b%4]%7],o=off.createOscillator(),g=off.createGain();o.type='sine';
-    o.frequency.setValueAtTime(freq(n+17),t);o.frequency.exponentialRampToValueAtTime(Math.max(30,freq(n-7)),t+.19);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(style==='amapiano'?.24:.12,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.32);o.connect(g);g.connect(master);o.start(t);o.stop(t+.34);
+  const freq=n=>440*Math.pow(2,(n-69)/12),parts=[];
+  async function renderPart(kind){
+   const off=new OfflineAudioContext(2,Math.ceil(dur*sr),sr),master=off.createGain();
+   const lim=off.createDynamicsCompressor();master.gain.value=kind==='chords'?.72:.82;lim.threshold.value=-3;lim.ratio.value=8;master.connect(lim);lim.connect(off.destination);
+   function tone(note,start,length,wave,gain,pan=0,attack=.04,release=.15){
+    const o=off.createOscillator(),g=off.createGain(),p=off.createStereoPanner();o.type=wave;o.frequency.setValueAtTime(freq(note),start);
+    g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(gain,start+attack);g.gain.setValueAtTime(gain,Math.max(start+attack,start+length-release));g.gain.linearRampToValueAtTime(0,start+length);
+    p.pan.value=pan;o.connect(g);g.connect(p);p.connect(master);o.start(start);o.stop(start+length+.01);
    }
-   if(style!=='rnb')for(let h=0;h<8;h++){
-    const t=base+h*bar/8,noise=off.createBufferSource(),nb=off.createBuffer(1,Math.ceil(sr*.035),sr),d=nb.getChannelData(0);
-    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(sr*.006));
-    noise.buffer=nb;const hp=off.createBiquadFilter(),g=off.createGain();hp.type='highpass';hp.frequency.value=7000;g.gain.value=.025;noise.connect(hp);hp.connect(g);g.connect(master);noise.start(t);noise.stop(t+.035);
+   for(let rep=0;rep<2;rep++)for(let j=0;j<4;j++){
+    const t=(rep*4+j*2)*bar,deg=degrees[j],triad=[scale[deg%7],scale[(deg+2)%7],scale[(deg+4)%7]];
+    if(kind==='chords')triad.forEach((iv,k)=>{tone(48+root+iv,t,bar*1.9,'triangle',style==='rnb'?.105:.08,k===0?-.22:k===2?.22:0,.18,.35);tone(60+root+iv,t,bar*1.85,'sine',.03,k===0?-.18:k===2?.18:0,.2,.3)});
+    if(kind==='bass')for(let b=0;b<2;b++)tone(36+root+triad[0],t+b*bar,bar*.82,'sine',.28,0,.008,.12);
    }
+   if(kind==='log'||kind==='drums'||kind==='bass')for(let b=0;b<8;b++){
+    const base=b*bar;
+    if(kind==='log')for(const beat of [0,.75,1.5,2.5,3.25]){
+     const t=base+beat*bar/4,n=36+root+scale[degrees[b%4]%7],o=off.createOscillator(),g=off.createGain();
+     o.type='sine';o.frequency.setValueAtTime(freq(n+17),t);o.frequency.exponentialRampToValueAtTime(Math.max(30,freq(n-7)),t+.19);
+     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(style==='amapiano'?.28:.15,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.32);o.connect(g);g.connect(master);o.start(t);o.stop(t+.34);
+    }
+    if(kind==='drums'&&style!=='rnb')for(let h=0;h<8;h++){
+     const t=base+h*bar/8,noise=off.createBufferSource(),nb=off.createBuffer(1,Math.ceil(sr*.035),sr),d=nb.getChannelData(0);
+     for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(sr*.006));
+     noise.buffer=nb;const hp=off.createBiquadFilter(),g=off.createGain();hp.type='highpass';hp.frequency.value=7000;g.gain.value=.035;noise.connect(hp);hp.connect(g);g.connect(master);noise.start(t);noise.stop(t+.035);
+    }
+   }
+   return off.startRendering();
   }
-  const rendered=await off.startRendering();save(wav(rendered),'audio/wav','MKM_Voice_to_Instrumental_'+style+'.wav');if(window.mkmStudioImportBuffer)await window.mkmStudioImportBuffer(rendered,'Backing '+style+' 808 Log Drum');
+  const chord=await renderPart('chords');parts.push(['Chord Pad',chord]);
+  const bass=await renderPart('bass');parts.push(['808 Bass',bass]);
+  if(style==='amapiano'){const log=await renderPart('log');parts.push(['Amapiano Log Drum',log]);}
+  if(style!=='rnb'){const drums=await renderPart('drums');parts.push(['Drum Hats',drums]);}
+  for(const [name,audio] of parts)save(wav(audio),'audio/wav','MKM_'+name.replace(/\\s+/g,'_')+'.wav');
+  if(window.mkmStudioImportBuffer){
+   for(const [name,audio] of parts)await window.mkmStudioImportBuffer(audio,name);
+  }
   const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-  out('vtInstStatus',names[root]+'-centred '+style+' backing rendered with chord pads, 808 bass'+(style==='amapiano'?' and tuned Log Drum':'')+'. Review harmony against the vocal.');
+  out('vtInstStatus',names[root]+'-centred '+style+' backing: '+parts.map(p=>p[0]).join(', ')+'. Each part is a separate Channel Rack track with independent controls.');
  }catch(e){out('vtInstStatus','Backing render failed: '+e.message)}
-};
+}
 })();

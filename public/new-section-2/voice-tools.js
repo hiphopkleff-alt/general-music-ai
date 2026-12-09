@@ -80,7 +80,54 @@ function hits(){const x=mono(),sr=buf.sampleRate,hop=256,win=1024,eng=[];for(let
 $('vtBeat').onclick=()=>{if(!buf)return out('vtBeatStatus','Import or record beatboxing first.');const h=hits(),tempo=+ $('vtTempo').value||110;if(!h.length)return out('vtBeatStatus','No clear percussive attacks found.');save(midiFile(h.map(a=>({n:a.n,s:grooveTime(a.s,tempo),e:grooveTime(a.s,tempo)+.08,v:grooveVelocity(Math.round(a.s*tempo/15),a.n===42?68: a.n===38?88:102)})),tempo),'audio/midi','MKM_Voice_to_Drum_Pattern.mid');out('vtBeatStatus',h.length+' attacks mapped: 36 kick, 38 snare, 42 hi-hat. MIDI exported.')};
 function wav(b){const ch=b.numberOfChannels,len=b.length,bytes=44+len*ch*2,a=new ArrayBuffer(bytes),v=new DataView(a),str=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));str(0,'RIFF');v.setUint32(4,bytes-8,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,b.sampleRate,true);v.setUint32(28,b.sampleRate*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,bytes-44,true);let o=44;for(let i=0;i<len;i++)for(let c=0;c<ch;c++){let s=Math.max(-1,Math.min(1,b.getChannelData(c)[i]));v.setInt16(o,s<0?s*32768:s*32767,true);o+=2}return a}
 $('vtDrumWav').onclick=async()=>{if(!buf)return out('vtBeatStatus','Import or record beatboxing first.');const h=hits(),sr=buf.sampleRate,tempo=+$('vtTempo').value||110,dur=Math.max(4,Math.ceil(buf.duration*tempo/240)*240/tempo),b=new AudioBuffer({length:Math.ceil(dur*sr),numberOfChannels:2,sampleRate:sr});for(const hit of h){const p=Math.floor(grooveTime(hit.s,tempo)*sr),kick=hit.n===36,hat=hit.n===42,dec=kick?.3:hat?.05:.16,f=kick?55:hat?8500:180,vel=grooveVelocity(Math.round(hit.s*tempo/15),hat?68:kick?105:88)/100;for(let i=0;i<dec*sr&&p+i<b.length;i++){const t=i/sr,env=Math.exp(-t*(kick?13:hat?60:25)),noise=Math.random()*2-1,y=kick?Math.sin(2*Math.PI*(f-20*t)*t)*env*vel:(noise*.5+Math.sin(2*Math.PI*f*t)*.2)*env*.6*vel;for(let c=0;c<2;c++)b.getChannelData(c)[p+i]+=y}}save(wav(b),'audio/wav','MKM_Voice_to_Drums.wav');if(window.mkmStudioImportBuffer)await window.mkmStudioImportBuffer(b,'Voice Drums');out('vtBeatStatus',h.length+' vocal attacks rendered; WAV exported and added to Channel Rack.')};
-$('vtChoir').onclick=async()=>{if(!buf)return out('vtChoirStatus','Import or record a lead vocal first.');const parts=[...choirCard.querySelectorAll('.vt-parts input:checked')].map(e=>e.value),ratio={soprano:2**(7/12),alto:2**(4/12),tenor:2**(-3/12),bass:2**(-8/12)},pan={soprano:.62,alto:-.38,tenor:.38,bass:-.62},mix=+$('vtMix').value/100;if(!parts.length)return out('vtChoirStatus','Select at least one choir part.');out('vtChoirStatus','Rendering balanced stereo choir and harmony stems…');try{const sr=buf.sampleRate,minRate=Math.min(1,...parts.map(p=>ratio[p])),dur=buf.duration/minRate+.08,off=new OfflineAudioContext(2,Math.ceil(dur*sr),sr),sum=off.createGain();sum.gain.value=1/(1+parts.length*mix*.7);sum.connect(off.destination);const lead=off.createBufferSource(),leadPan=off.createStereoPanner();lead.buffer=buf;leadPan.pan.value=0;lead.connect(leadPan);leadPan.connect(sum);lead.start();const stems=[];for(const part of parts){const stemCtx=new OfflineAudioContext(2,Math.ceil(dur*sr),sr),src=stemCtx.createBufferSource(),g=stemCtx.createGain(),p=stemCtx.createStereoPanner();src.buffer=buf;src.playbackRate.value=ratio[part];g.gain.value=mix*.62;p.pan.value=pan[part];src.connect(g);g.connect(p);p.connect(stemCtx.destination);src.start();const stem=await stemCtx.startRendering();stems.push([part,stem]);const layer=off.createBufferSource(),lg=off.createGain(),lp=off.createStereoPanner();layer.buffer=stem;lg.gain.value=1;lp.pan.value=0;layer.connect(lg);lg.connect(lp);lp.connect(sum);layer.start()}const rendered=await off.startRendering();save(wav(rendered),'audio/wav','MKM_Choir_'+parts.join('_')+'_Stereo.wav');for(const [part,stem] of stems)save(wav(stem),'audio/wav','MKM_Choir_'+part+'_Stem.wav');if(window.mkmStudioImportBuffer){await window.mkmStudioImportBuffer(rendered,'Choir Mix');for(const [part,stem] of stems)await window.mkmStudioImportBuffer(stem,'Choir '+part)}out('vtChoirStatus','Stereo choir mix and '+parts.length+' individual harmony stems exported and added as separate Channel Rack tracks. Pitch-shifted layers; inspect vowel tone and tuning before release.')}catch(e){out('vtChoirStatus','Render error: '+e.message)}};
+function mkmPitchShiftKeepTime(source,semitones){
+ const ratio=Math.pow(2,semitones/12),length=source.length,channels=source.numberOfChannels;
+ const result=new AudioBuffer({length,numberOfChannels:channels,sampleRate:source.sampleRate});
+ const grain=2048,hop=512,half=grain/2;
+ for(let ch=0;ch<channels;ch++){
+  const input=source.getChannelData(ch),output=result.getChannelData(ch),weight=new Float32Array(length);
+  for(let center=0;center<length;center+=hop){
+   const start=center-half;
+   for(let n=0;n<grain;n++){
+    const outIndex=start+n;if(outIndex<0||outIndex>=length)continue;
+    const phase=n/(grain-1),window=.5-.5*Math.cos(2*Math.PI*phase);
+    const sourceIndex=center+(n-half)*ratio;
+    if(sourceIndex<0||sourceIndex>=length)continue;
+    const lo=Math.floor(sourceIndex),frac=sourceIndex-lo,hi=Math.min(length-1,lo+1);
+    output[outIndex]+=((input[lo]*(1-frac))+(input[hi]*frac))*window;
+    weight[outIndex]+=window;
+   }
+  }
+  for(let i=0;i<length;i++)if(weight[i]>.0001)output[i]/=weight[i];
+ }
+ return result;
+}
+$('vtChoir').onclick=async()=>{
+ if(!buf)return out('vtChoirStatus','Import or record a lead vocal first.');
+ const parts=[...choirCard.querySelectorAll('.vt-parts input:checked')].map(e=>e.value);
+ const semitones={soprano:7,alto:3,tenor:-3,bass:-7},pan={soprano:.58,alto:-.34,tenor:.34,bass:-.58},mix=+$('vtMix').value/100;
+ if(!parts.length)return out('vtChoirStatus','Select at least one choir part.');
+ out('vtChoirStatus','Creating same-length harmony layers; preserving lead timing…');
+ try{
+  const sr=buf.sampleRate,dur=buf.duration,off=new OfflineAudioContext(2,buf.length,sr),sum=off.createGain();
+  sum.gain.value=1/(1+parts.length*mix*.55);sum.connect(off.destination);
+  const lead=off.createBufferSource(),leadGain=off.createGain(),leadPan=off.createStereoPanner();
+  lead.buffer=buf;leadGain.gain.value=1;leadPan.pan.value=0;lead.connect(leadGain);leadGain.connect(leadPan);leadPan.connect(sum);lead.start(0);
+  const stems=[];
+  for(const part of parts){
+   const shifted=mkmPitchShiftKeepTime(buf,semitones[part]);
+   const stemCtx=new OfflineAudioContext(2,buf.length,sr),src=stemCtx.createBufferSource(),g=stemCtx.createGain(),p=stemCtx.createStereoPanner();
+   src.buffer=shifted;g.gain.value=mix*.62;p.pan.value=pan[part];src.connect(g);g.connect(p);p.connect(stemCtx.destination);src.start(0);
+   const stem=await stemCtx.startRendering();stems.push([part,stem]);
+   const layer=off.createBufferSource(),lg=off.createGain(),lp=off.createStereoPanner();layer.buffer=stem;lg.gain.value=1;lp.pan.value=0;layer.connect(lg);lg.connect(lp);lp.connect(sum);layer.start(0);
+  }
+  const rendered=await off.startRendering();
+  save(wav(rendered),'audio/wav','MKM_Choir_'+parts.join('_')+'_Stereo.wav');
+  for(const [part,stem] of stems)save(wav(stem),'audio/wav','MKM_Choir_'+part+'_Stem.wav');
+  if(window.mkmStudioImportBuffer){await window.mkmStudioImportBuffer(rendered,'Choir Mix');for(const [part,stem] of stems)await window.mkmStudioImportBuffer(stem,'Choir '+part)}
+  out('vtChoirStatus','Same-duration harmony layers exported. Lead timing is preserved; this is still a fixed-interval harmony effect, not yet note-by-note key-aware choir arranging.');
+ }catch(e){out('vtChoirStatus','Render error: '+e.message)}
+};
 
 function estimateKey(){
  const x=mono(),hist=Array(12).fill(0),sr=buf.sampleRate,win=4096,hop=2048;

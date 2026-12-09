@@ -450,3 +450,40 @@ footer{background:#0c1627!important;color:#8096b2!important;border-color:#344b68
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f3c66d!important;outline-offset:2px}
 @media(max-width:650px){body{background:#090f1d!important}.track-controls{border-right:0!important;border-bottom:1px solid #354c69!important}}
 </style>
+
+
+<style id="mkm-resize-fit-controls">
+/* Keep every channel control inside the resized channel. */
+.track{box-sizing:border-box!important;container-type:size}
+.track-controls,.track-wave{box-sizing:border-box!important;min-width:0!important;min-height:0!important}
+.track-controls{display:flex!important;flex-direction:column!important;justify-content:space-evenly!important;gap:3px!important;padding:5px!important;overflow:hidden!important}
+.track-top,.track-buttons,.knob-row,.route-row{min-width:0!important;max-width:100%!important}
+.track-buttons{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:3px!important}
+.track-buttons button,.route-row button{flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important;padding:3px 5px!important;font-size:9px!important;line-height:1.1!important}
+.knob-row{gap:4px!important}
+.knob-row label{min-width:0!important;font-size:9px!important;gap:1px!important}
+.knob-row input{min-width:0!important;height:13px!important;margin:0!important}
+.route-row{gap:3px!important}
+.route-row select{min-width:0!important;width:1px!important;flex:1 1 auto!important;padding:2px 4px!important;font-size:9px!important}
+.track-wave{overflow:hidden!important}
+.track-actions{min-width:0!important;flex-wrap:wrap!important;gap:3px!important}
+.track-actions button{min-width:0!important;white-space:nowrap!important;padding:3px 5px!important;font-size:9px!important}
+@container (max-height: 138px){
+ .track-controls{gap:2px!important;padding:3px!important;justify-content:space-around!important}
+ .track-top{min-height:12px!important}
+ .track-buttons{gap:2px!important}
+ .track-buttons button,.route-row button{font-size:8px!important;padding:2px 4px!important}
+ .knob-row{gap:3px!important}
+ .knob-row label{font-size:8px!important}
+ .knob-row input{height:10px!important}
+ .route-row select{font-size:8px!important;padding:1px 3px!important}
+}
+@media(max-width:700px){
+ .track{container-type:normal!important}
+ .track-controls{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:5px!important;padding:7px!important;overflow:visible!important;height:auto!important}
+ .track-buttons button,.route-row button,.route-row select{font-size:9px!important;padding:4px 5px!important}
+ .knob-row input{height:14px!important}
+ .track-wave{overflow:visible!important;height:auto!important}
+ .track-actions{padding-bottom:2px!important}
+}
+</style>

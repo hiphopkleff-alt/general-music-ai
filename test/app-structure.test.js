@@ -93,3 +93,17 @@ test("navigation loads independent page documents", () => {
     assert.match(app, /window\.location\.assign\(pagePaths\[destination\]\)/);
     assert.doesNotMatch(app, /event\.preventDefault\(\);\s*navigate\(destination\);/);
 });
+
+
+test("Studio provides horizontally scrollable group buses with safe routing", () => {
+    const studio = read(path.join("public", "new-section-2", "studio.js"));
+    const html = read(path.join("public", "new-section-2", "index.html"));
+    assert.match(html, /id="groupBusTrack"/);
+    assert.match(html, /id="groupBusViewport"/);
+    assert.match(html, /overflow-x:auto/);
+    assert.match(studio, /function makeBus\(\)/);
+    assert.match(studio, /function setTrackBusRoute\(/);
+    assert.match(studio, /function busWouldCreateCycle\(/);
+    assert.match(studio, /const busNodes=new Map\(\)/);
+    assert.match(studio, /buses:buses\.map/);
+});

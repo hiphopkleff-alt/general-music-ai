@@ -61,10 +61,20 @@ $('vtInstrumental').onclick=async()=>{
    };
    for(let b=0;b<8;b++){
     const base=b*bar;
-    if(kind==='log')for(const beat of [0,.75,1.5,2.5,3.25]){
-     const t=base+beat*bar/4,n=36+root+scale[degrees[b%4]%7],o=off.createOscillator(),g=off.createGain();
-     o.type='sine';o.frequency.setValueAtTime(freq(n+17),t);o.frequency.exponentialRampToValueAtTime(Math.max(30,freq(n-7)),t+.19);
-     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(style==='amapiano'?.28:.15,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.32);o.connect(g);g.connect(master);o.start(t);o.stop(t+.34);
+    if(kind==='log')for(let li=0;li<(style==='amapiano'?5:2);li++){
+     const beats=style==='amapiano'?[0,.75,1.5,2.5,3.25]:[0,2.5],beat=beats[li],t=base+beat*bar/4;
+     const degree=degrees[b%4],note=36+root+scale[degree%7]+(li===2?7:0);
+     const o=off.createOscillator(),g=off.createGain(),body=off.createOscillator(),bodyGain=off.createGain(),filter=off.createBiquadFilter();
+     const dur=style==='amapiano'?.38:.28,low=freq(note-7),high=freq(note+19);
+     o.type='sine';o.frequency.setValueAtTime(high,t);o.frequency.exponentialRampToValueAtTime(Math.max(28,low),t+(li===2?.24:.17));
+     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(style==='amapiano'?(li===0?.34:.24):.13,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+     body.type='triangle';body.frequency.setValueAtTime(freq(note-12),t);bodyGain.gain.setValueAtTime(.0001,t);bodyGain.gain.exponentialRampToValueAtTime(style==='amapiano'?.055:.025,t+.008);bodyGain.gain.exponentialRampToValueAtTime(.0001,t+.12);
+     filter.type='lowpass';filter.frequency.value=style==='amapiano'?1250:850;filter.Q.value=.7;
+     o.connect(g);g.connect(filter);filter.connect(master);body.connect(bodyGain);bodyGain.connect(filter);o.start(t);body.start(t);o.stop(t+dur+.01);body.stop(t+.13);
+    }
+    if(kind==='bass'){
+     const rootNote=36+root+scale[degrees[b%4]%7],sub=off.createOscillator(),sg=off.createGain(),lp=off.createBiquadFilter();
+     const t=base,bd=bar*1.8;sub.type='sine';sub.frequency.setValueAtTime(freq(rootNote-12),t);lp.type='lowpass';lp.frequency.value=style==='amapiano'?115:95;sg.gain.setValueAtTime(.0001,t);sg.gain.exponentialRampToValueAtTime(style==='amapiano'?.22:.25,t+.025);sg.gain.setValueAtTime(style==='amapiano'?.16:.20,t+bd*.72);sg.gain.exponentialRampToValueAtTime(.0001,t+bd);sub.connect(lp);lp.connect(sg);sg.connect(master);sub.start(t);sub.stop(t+bd+.01);
     }
     if(kind==='kick'&&style!=='rnb'){
      const steps=style==='amapiano'?[0,1.5,2.5,3.25]:[0,2.75];

@@ -14,7 +14,7 @@ This is genuine pretrained source separation, not simple EQ/frequency filtering.
 
 ## Windows setup
 
-1. Install Python 3.11 (64-bit) or newer.
+1. Install Python 3.11 (64-bit). Demucs' dependency stack is pinned to this tested compatibility target; do not use an unverified newer Python version.
 2. Connect to the internet for the initial installation and model download.
 3. Run `run_windows.bat`.
 4. Wait for the Python packages to install. The first separation downloads the selected model weights.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#eaf6ff"><title>Mr Kleff Musik Studio — New Section 2</title>
+<meta name="theme-color" content="#090f1d"><title>Mr Kleff Musik Studio — New Section 2</title>
 <style>
 :root{--bg:#090f1d;--panel:#142238;--panel2:#1b304a;--line:#38516e;--text:#f1f6ff;--muted:#a5b6cb;--cyan:#55d9e8;--gold:#f3c66d;--green:#6be0a4;--red:#ff334f;--violet:#ad8cff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#243d60 0,#10182b 45%,#080d19 100%);color:var(--text);font:13px/1.4 Inter,system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
@@ -388,4 +388,65 @@ footer,.studio-footer,.bottom-css-note{display:none!important}
  .track-wave{height:auto!important;overflow:auto!important}
 }
 @media(max-width:360px){main{padding-left:12px!important;padding-right:12px!important}.right-stack{grid-template-columns:minmax(0,1fr)!important}}
+</style>
+
+
+<style id="mkm-full-dark-theme">
+:root{color-scheme:dark;--bg:#090f1d;--panel:#111b2d;--panel2:#182840;--line:#344b68;--text:#edf4ff;--muted:#a4b7ce;--cyan:#55d9e8;--gold:#f3c66d}
+html,body{background:#090f1d!important;color:#edf4ff!important}
+body{background:radial-gradient(ellipse at 50% -20%,#1d3452 0,#101a2d 48%,#070c16 100%)!important}
+header{background:#0c1627!important;color:#edf4ff!important;border-color:#344b68!important}
+.brand h1{color:#f3f7ff!important;text-shadow:0 1px 10px #55d9e833!important}
+.brand small{color:#55d9e8!important}
+main{background:transparent!important;color:#edf4ff!important}
+.transport,.bottom,.panel,.master,.rack-mini,.track,.channel-add-menu,#cleanupPanel{
+ background:linear-gradient(145deg,#17263d,#0e192b)!important;color:#edf4ff!important;
+ border:1px solid #3a526f!important;box-shadow:0 8px 22px #0006!important
+}
+.transport{background:linear-gradient(90deg,#17263d,#1c2c45)!important}
+.bottom{background:#111d30!important}
+.track{background:linear-gradient(105deg,#18283f,#101b2e)!important;border-width:1px!important}
+.track-controls{background:#192a42!important;border-right:1px solid #354c69!important;border-bottom-color:#354c69!important}
+.track-wave{background:#101c30!important}
+.track.selected{border-color:var(--track-accent,var(--cyan))!important}
+.section-head h2,.rack-mini h2,.master h2,.panel h3,#cleanupPanel h3{color:var(--cyan)!important}
+.section-head .sub,.rack-mini .rack-count,.master .note,.master label,.knob-row label,.wave-head,.track-actions .status,.statusline{color:#a4b7ce!important}
+button{background:#263b57!important;color:#f1f6ff!important;border:1px solid #4b6687!important;font-weight:500!important;text-shadow:none!important;box-shadow:0 2px 6px #0004!important}
+button:hover{background:#345273!important;border-color:#55d9e8!important}
+button.active,.active{background:#145c64!important;border-color:#55d9e8!important;color:#fff!important}
+button:disabled{background:#33445b!important;color:#aab8c9!important;opacity:.65!important}
+.record-btn,.track-buttons button[data-act=rec]{background:#b9233c!important;border-color:#e34e65!important;color:#fff!important}
+.record-btn.recording,.track-buttons button[data-act=rec].recording{background:#762536!important;border-color:#b94b5d!important}
+input,select,textarea{background:#0b1628!important;color:#edf4ff!important;border:1px solid #405a78!important}
+input::placeholder,textarea::placeholder{color:#8298b3!important}
+input[type=range]{accent-color:#55d9e8!important}
+.transport .field{color:#a4b7ce!important}
+.transport .field input,.transport .field select,.route-row select,.master select{background:#0b1628!important;color:#edf4ff!important;border-color:#405a78!important}
+.meter{background:#081321!important;border:1px solid #344b68!important}
+.meter-label{color:#a4b7ce!important}
+.rack-mini .rack-icon{background:#0b1729!important;color:#55d9e8!important;border:1px solid #3a526f!important}
+.fx,.analysis-report,.plugin-item,.plugin-settings,.signal-cell,#cleanupPanel .fx{
+ background:#192a42!important;color:#e4edf9!important;border-color:#3b526f!important
+}
+.fx label,#cleanupPanel .fx label,#cleanupPanel .fx>label:first-child{color:#dce8f6!important}
+.fx small,#cleanupPanel .fx small{color:#9eb3cc!important}
+#cleanupPanel{background:linear-gradient(145deg,#17263d,#0e192b)!important;color:#edf4ff!important;border-color:#3a526f!important}
+#cleanupPanel .fx{background:#192a42!important;border:1px solid #3b526f!important}
+#cleanupPanel h3{color:#55d9e8!important}
+.wave-canvas{background:#081525!important;border-color:#38516e!important}
+.wave-empty{background:repeating-linear-gradient(90deg,#101f34,#101f34 24px,#14253b 25px)!important;color:#91a8c4!important;border:1px dashed #405a78!important}
+.import-guard-report{background:#302718!important;color:#ffe2a1!important;border:1px solid #a77a32!important}
+.import-guard-head{color:#f3c66d!important}.import-guard-summary span{color:#f0d9aa!important}
+.statusline.good{color:#80e8b5!important}.statusline.error{color:#ff9aaa!important}
+#channelAddMenu{background:#17263d!important;color:#edf4ff!important}
+#channelToolHost{color:#edf4ff!important}
+.analysis-overlay{background:#020817cc!important}
+.analysis-popup{background:linear-gradient(155deg,#1b304a,#0c1728)!important;color:#edf4ff!important}
+.track-resize-handle{background:#172b44!important;border-top:1px solid #55d9e8!important}
+.track-resize-handle:after{background:#55d9e8!important;box-shadow:0 -4px 0 #365d79,0 4px 0 #365d79!important}
+.track.is-collapsed .track-resize-handle{background:#172b44!important}
+.track.is-collapsed .track-resize-handle:after{color:#55d9e8!important}
+footer{background:#0c1627!important;color:#8096b2!important;border-color:#344b68!important}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f3c66d!important;outline-offset:2px}
+@media(max-width:650px){body{background:#090f1d!important}.track-controls{border-right:0!important;border-bottom:1px solid #354c69!important}}
 </style>

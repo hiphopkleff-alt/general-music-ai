@@ -205,6 +205,11 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
  <div class="master-buttons"><button id="limiterToggle">Limiter: OFF</button><button id="masterReset">Reset Master</button><button id="openFx">Channel FX</button><button id="saveSession">Save Session</button></div>
  <div class="note">Master controls affect the live output. Presets are starting points; always check your mix before export.</div>
  </aside></div></div>
+
+<section class="group-bus-section" id="groupBusSection" aria-label="Group bus mixer">
+ <div class="group-bus-head"><div><h2>GROUP BUS LAYERS</h2><span id="groupBusCount">1 GROUP BUS</span></div><button type="button" id="addGroupBus">＋ ADD BUS</button></div>
+ <div class="group-bus-viewport" id="groupBusViewport"><div class="group-bus-track" id="groupBusTrack"></div></div>
+</section>
 </main>
 <script src="/new-section-2/studio.js" defer></script>
 <script src="/new-section-2/voice-tools.js" defer></script>
@@ -562,4 +567,27 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .track-controls{height:100%!important;overflow:hidden!important;border-right:1px solid #354c69!important;border-bottom:0!important}
  .track-wave{height:100%!important;overflow:hidden!important}
 }
+</style>
+
+<style id="mkm-group-bus-layers">
+.group-bus-section{margin:8px 0 14px;padding:8px 9px 9px;background:#101a2b;border:1px solid #344a66;border-radius:9px;min-width:0;color:#eaf4ff}
+.group-bus-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.group-bus-head h2{margin:0;color:#65d9ec;font-size:10px;font-weight:600;letter-spacing:.08em}
+.group-bus-head span{display:block;margin-top:2px;color:#91a7c0;font-size:8px}
+.group-bus-head>button,.group-bus-add{flex:0 0 auto;background:#123a4c;border:1px solid #2e9db5;color:#c9f8ff;border-radius:6px;padding:6px 9px;font-size:9px}
+.group-bus-viewport{width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#3b7893 #142238;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.group-bus-track{display:flex;align-items:stretch;gap:7px;width:max-content;min-width:100%;padding:1px 1px 5px}
+.group-bus-card{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto auto auto;gap:5px;width:148px;min-width:148px;padding:7px;background:#17253a;border:1px solid #405a78;border-radius:7px;box-sizing:border-box}
+.group-bus-card.selected{border-color:#55d9e8;box-shadow:0 0 0 1px #55d9e855}
+.group-bus-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.group-bus-title button{padding:0;border:0;background:transparent;color:#f3f8ff;text-align:left;font-size:10px;font-weight:700}
+.group-bus-title span{font-size:7px;color:#8ea9c4;letter-spacing:.06em}
+.group-bus-actions{display:flex;gap:3px}
+.group-bus-actions button{width:21px;height:20px;padding:0;border:1px solid #536b87;border-radius:4px;background:#24354d;color:#e8f4ff;font-size:10px}
+.group-bus-actions button.active{background:#8b2839;border-color:#f06a7c}
+.group-bus-card label{grid-column:1/-1;display:grid;grid-template-columns:36px 1fr;align-items:center;gap:5px;color:#9fb5ce;font-size:7px}
+.group-bus-card input[type=range]{width:100%;height:12px;margin:0;accent-color:#55d9e8}
+.group-bus-card select{width:100%;min-width:0;padding:3px 4px;background:#0b1626;color:#eaf4ff;border:1px solid #405a78;border-radius:4px;font-size:8px}
+.group-bus-add{height:100%;min-height:126px;min-width:90px}
+@media(max-width:700px){.group-bus-section{margin:7px 0 12px;padding:7px}.group-bus-card{width:138px;min-width:138px}.group-bus-head h2{font-size:9px}.group-bus-head>button{padding:5px 7px}.group-bus-viewport{scroll-snap-type:x proximity}.group-bus-card{scroll-snap-align:start}}
 </style>

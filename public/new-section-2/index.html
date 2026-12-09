@@ -526,3 +526,40 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .track-actions button{font-size:6px!important;padding:1px 2px!important}
 }
 </style>
+
+
+<style id="mkm-micro-channel-layout">
+.track{container-type:size!important;box-sizing:border-box!important;padding-bottom:8px!important}
+.track-resize-handle{height:8px!important}
+.track-resize-handle:after{width:26px!important;height:2px!important;box-shadow:0 -3px 0 #365d79,0 3px 0 #365d79!important}
+.track-controls,.track-wave{min-width:0!important;min-height:0!important;box-sizing:border-box!important}
+.track-controls{padding:2px!important;gap:2px!important}
+.track-buttons{gap:2px!important}
+.track-buttons button,.route-row button,.track-actions button{font-size:6px!important;line-height:8px!important;padding:1px 2px!important;min-height:10px!important}
+.track-name{font-size:7px!important;line-height:8px!important}
+.knob-row label{font-size:6px!important;line-height:7px!important}
+.knob-row input{height:7px!important;min-height:7px!important}
+.route-row select{font-size:6px!important;line-height:8px!important;padding:0 2px!important;min-height:10px!important}
+.track-wave{padding:2px!important;gap:1px!important}
+.wave-head{font-size:6px!important;line-height:7px!important}
+.wave-canvas,.wave-empty{height:18px!important;min-height:18px!important;font-size:6px!important}
+.track-actions{gap:1px!important}
+@container (max-height: 92px){
+ .track-controls{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)!important;grid-template-rows: minmax(0,1fr) minmax(0,1fr)!important;align-content:stretch!important;align-items:center!important;gap:1px 2px!important;overflow:hidden!important}
+ .track-top{grid-column:1;grid-row:1;min-width:0!important}
+ .track-buttons{grid-column:2;grid-row:1;flex-wrap:nowrap!important;min-width:0!important;overflow:hidden!important}
+ .track-buttons button{flex:0 1 auto!important;padding:1px!important;font-size:6px!important}
+ .knob-row{grid-column:1;grid-row:2;display:flex!important;gap:2px!important;min-width:0!important}
+ .knob-row label{min-width:0!important;flex:1 1 50%!important}
+ .knob-row input{width:100%!important}
+ .route-row{grid-column:2;grid-row:2;min-width:0!important;gap:1px!important}
+ .route-row select{flex:1 1 auto!important;width:1px!important}
+ .track-wave .wave-canvas,.track-wave .wave-empty{height:15px!important;min-height:15px!important}
+ .track-actions button{font-size:6px!important;padding:0 2px!important}
+}
+@media(max-width:700px){
+ .track{grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr)!important;container-type:size!important}
+ .track-controls{height:100%!important;overflow:hidden!important;border-right:1px solid #354c69!important;border-bottom:0!important}
+ .track-wave{height:100%!important;overflow:hidden!important}
+}
+</style>

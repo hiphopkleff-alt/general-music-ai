@@ -330,3 +330,48 @@ footer{background:#d7edff!important;color:#173d5d!important;border-top:2px solid
 button{font-weight:500!important}
 
 </html>
+<style id="mkm-phone-cleanup-choir-fixes">
+/* Compact daylight UI: phone-safe edges, calm typography, readable cleanup controls. */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+main{width:100%;max-width:1500px;margin:0 auto;padding:10px 12px!important}
+.workspace,.left,.right-stack,.track-list,.track,.track-controls,.track-wave{min-width:0;max-width:100%}
+.track{grid-template-columns:minmax(0,154px) minmax(0,1fr)}
+.track-controls{padding:7px;gap:5px}
+.track-name{font-size:10px!important;font-weight:500!important}
+.track-buttons{display:flex;flex-wrap:wrap;gap:3px;min-width:0}
+.track-buttons button,.track-actions button{font-size:9px!important;font-weight:500!important;padding:4px 5px!important;min-width:0}
+.track-actions{min-width:0;gap:4px}
+.track-actions .status{display:none!important}
+.track-wave{padding:6px;overflow:hidden}
+.wave-head{gap:5px;min-width:0;font-size:9px}
+.wave-head span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cleanupPanel{padding:8px!important;margin-top:8px!important;max-width:100%;overflow:hidden}
+#cleanupPanel h3{font-size:10px!important;font-weight:500!important;line-height:1.2!important;margin:0 0 7px!important}
+#cleanupPanel .fxgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+#cleanupPanel .fx{min-width:0;padding:6px!important;background:#f2f8ff!important;border:1px solid #9ac7e8!important;border-radius:6px!important}
+#cleanupPanel .fx>label:first-child{display:flex!important;align-items:center!important;gap:5px!important;min-height:24px;font-size:10px!important;line-height:1.2!important;font-weight:500!important;color:#102b46!important;white-space:normal!important;visibility:visible!important;opacity:1!important}
+#cleanupPanel .fx>label:first-child input{display:inline-block!important;flex:0 0 auto;width:13px!important;height:13px!important;margin:0!important;opacity:1!important;visibility:visible!important}
+#cleanupPanel .fx>label:not(:first-child){display:flex!important;flex-direction:column!important;gap:2px!important;font-size:9px!important;font-weight:400!important;color:#284d6c!important}
+#cleanupPanel .fx input[type=range]{display:block!important;width:100%!important;height:14px!important;min-height:14px!important;visibility:visible!important;opacity:1!important}
+#cleanupPanel .fx small{display:block!important;font-size:9px!important;font-weight:400!important;color:#284d6c!important;line-height:1.2!important}
+#cleanupPanel button{font-size:10px!important;font-weight:500!important;padding:5px 8px!important}
+button{font-weight:500!important}
+footer{display:none!important}
+@media(max-width:600px){
+ main{padding:8px 12px!important}
+ header{padding-left:12px!important;padding-right:12px!important;gap:6px}
+ .workspace{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ .right-stack{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+ .track{grid-template-columns:minmax(0,1fr)!important}
+ .track-controls{border-right:0!important;border-bottom:1px solid #8bbfe1!important;padding:7px!important}
+ .track-buttons{flex-wrap:wrap!important}
+ .track-wave{padding:6px 4px!important}
+ .track-actions button{font-size:8px!important;padding:4px!important}
+ #cleanupPanel .fxgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:360px){
+ main{padding-left:10px!important;padding-right:10px!important}
+ .right-stack{grid-template-columns:minmax(0,1fr)!important}
+ #cleanupPanel .fxgrid{grid-template-columns:minmax(0,1fr)!important}
+}
+</style>

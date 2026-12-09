@@ -3574,12 +3574,13 @@ document.addEventListener("click", event => {
 
     if (!pages[destination]) return;
 
-    // Keep navigation inside the application. The server currently serves
-    // the same shell document at each URL, while the pages object contains
-    // the actual page layouts. Render the selected layout instead of
-    // reloading another copy of the dashboard.
-    event.preventDefault();
-    navigate(destination);
+    // Real links load their independent HTML documents from the server.
+    if (target.tagName === "A" && target.hasAttribute("href")) return;
+
+    // Dashboard cards and buttons should navigate to the matching page URL.
+    if (pagePaths[destination]) {
+        window.location.assign(pagePaths[destination]);
+    }
 });
 
 /* ==========================================

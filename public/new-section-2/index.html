@@ -591,3 +591,35 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .group-bus-add{height:100%;min-height:126px;min-width:90px}
 @media(max-width:700px){.group-bus-section{margin:7px 0 12px;padding:7px}.group-bus-card{width:138px;min-width:138px}.group-bus-head h2{font-size:9px}.group-bus-head>button{padding:5px 7px}.group-bus-viewport{scroll-snap-type:x proximity}.group-bus-card{scroll-snap-align:start}}
 </style>
+
+
+<style id="mkm-fl-style-group-bus-mixer">
+/* Narrow, tall FL-style group-bus strips with live VU and vertical volume faders. */
+.group-bus-track{align-items:stretch!important;gap:5px!important}
+.group-bus-card{width:82px!important;min-width:82px!important;height:164px!important;min-height:164px!important;padding:5px 5px 6px!important;display:grid!important;grid-template-columns:minmax(0,1fr) 22px!important;grid-template-rows:18px 94px 14px 17px!important;gap:2px 4px!important;border-radius:5px!important;background:linear-gradient(180deg,#1b2b42,#101b2d)!important}
+.group-bus-title{grid-column:1/-1!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;min-width:0!important}
+.group-bus-title button{font-size:9px!important;line-height:12px!important;white-space:nowrap!important}
+.group-bus-title span{display:none!important}
+.group-bus-actions{position:absolute!important;right:4px!important;top:4px!important;gap:2px!important}
+.group-bus-actions button{width:13px!important;height:13px!important;font-size:7px!important;line-height:10px!important}
+.group-bus-meter-stack{grid-column:1!important;grid-row:2!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:2px!important;min-width:0!important}
+.group-bus-meter{position:relative!important;width:13px!important;height:78px!important;min-height:78px!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;overflow:hidden!important;padding:2px 0!important;box-sizing:border-box!important;border:1px solid #526a83!important;border-radius:2px!important;background:repeating-linear-gradient(to top,#15263a 0 8px,#20354c 8px 9px)!important}
+.group-bus-meter span{position:relative!important;z-index:2!important;display:block!important;width:100%!important;text-align:center!important;font-size:4px!important;line-height:5px!important;color:#d9e9f8!important;text-shadow:0 1px 2px #000!important}
+.group-bus-meter-fill{position:absolute!important;left:1px!important;right:1px!important;bottom:1px!important;height:0%;background:linear-gradient(to top,#2acb75 0 65%,#e7c34d 82%,#ef5555 100%)!important;opacity:.9!important;transition:height .055s linear!important}
+.group-bus-db{display:block!important;max-width:100%!important;font-size:6px!important;line-height:9px!important;text-align:center!important;color:#c7d8ea!important;white-space:nowrap!important}
+.group-bus-fader-wrap{grid-column:2!important;grid-row:2!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:1px!important;margin:0!important;color:#b5c9df!important;font-size:6px!important;line-height:8px!important}
+.group-bus-fader-wrap input[data-bus-gain]{appearance:slider-vertical!important;-webkit-appearance:slider-vertical!important;writing-mode:vertical-lr!important;direction:rtl!important;width:16px!important;height:76px!important;min-height:76px!important;margin:0!important;padding:0!important;accent-color:#56dce8!important;cursor:ns-resize!important;touch-action:pan-y!important}
+.group-bus-fader-wrap b{font-size:6px!important;line-height:9px!important;font-weight:600!important;color:#f0d38a!important}
+.group-bus-pan-row{grid-column:1!important;grid-row:3!important;display:grid!important;grid-template-columns:17px minmax(0,1fr)!important;align-items:center!important;gap:2px!important;margin:0!important;font-size:6px!important;color:#a9bfd6!important}
+.group-bus-pan-row input{width:100%!important;height:10px!important;min-width:0!important;margin:0!important}
+.group-bus-output-row{grid-column:2!important;grid-row:3!important;display:flex!important;align-items:center!important;gap:1px!important;margin:0!important;font-size:5px!important;color:#a9bfd6!important}
+.group-bus-output-row select{width:100%!important;min-width:0!important;padding:1px!important;font-size:5px!important;height:13px!important}
+.group-bus-add{width:42px!important;min-width:42px!important;height:164px!important;min-height:164px!important;padding:4px!important;font-size:8px!important;line-height:12px!important}
+@media(max-width:700px){
+ .group-bus-section{padding:6px!important}
+ .group-bus-card{width:78px!important;min-width:78px!important;height:160px!important;min-height:160px!important;grid-template-rows:18px 91px 14px 17px!important}
+ .group-bus-fader-wrap input[data-bus-gain]{height:73px!important;min-height:73px!important}
+ .group-bus-meter{height:75px!important;min-height:75px!important}
+ .group-bus-add{height:160px!important;min-height:160px!important}
+}
+</style>

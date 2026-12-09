@@ -1,0 +1,86 @@
+(()=>{'use strict';
+const box=document.createElement('section');box.id='mkmVoiceTools';
+box.innerHTML='<div class="vt-head"><div><b>VOICE CREATION SUITE</b><small>VOICE → NOTES · VOICE → DRUMS · LEAD VOCAL → CHOIR</small></div><span>LOCAL PROCESSING</span></div><div class="vt-load"><label>Import vocal <input id="vtFile" type="file" accept="audio/*"></label><button id="vtRec">● Record</button><button id="vtStop" disabled>Stop</button><output id="vtName">No vocal loaded</output></div><div class="vt-grid"><article><h3>VOICE-TO-NOTE</h3><p>Detect a sung or hummed monophonic melody and export editable MIDI.</p><button id="vtNotes">Detect notes → MIDI</button><output id="vtNoteStatus">Waiting for audio.</output></article><article><h3>VOICE-TO-BEAT / DRUM</h3><p>Map beatbox attacks to kick, snare and hi-hat. Export a MIDI pattern or playable drum WAV.</p><label>Tempo <input id="vtTempo" type="number" min="60" max="200" value="110"></label><button id="vtBeat">Convert voice → drum MIDI</button><button id="vtDrumWav">Render drum loop WAV</button><output id="vtBeatStatus">Waiting for audio.</output></article><article><h3>VOICE-TO-INSTRUMENTAL</h3><p>Estimate the vocal key and create a backing draft with chords, 808 bass and tuned Amapiano-style Log Drum.</p><label>Backing style <select id="vtBackingStyle"><option value="amapiano">Amapiano · Log Drum + 808</option><option value="hiphop">Hip-hop · 808 + drums</option><option value="rnb">R&amp;B · warm chords + bass</option></select></label><label>Tempo <input id="vtInstTempo" type="number" min="60" max="200" value="110"></label><button id="vtInstrumental">Create backing WAV</button><output id="vtInstStatus">Vocal required for key estimate.</output></article><article><h3>LEAD VOCAL → CHOIR</h3><p>Build layered harmony voices from one lead recording.</p><div class="vt-parts"><label><input type="checkbox" value="soprano" checked> Soprano</label><label><input type="checkbox" value="alto" checked> Alto</label><label><input type="checkbox" value="tenor" checked> Tenor</label><label><input type="checkbox" value="bass"> Bass</label></div><label>Harmony level <input id="vtMix" type="range" min="10" max="90" value="40"></label><button id="vtChoir">Render choir WAV</button><output id="vtChoirStatus">Lead vocal required.</output></article></div><small class="vt-foot">Exported MIDI/WAV files can be imported into the Channel Rack for mixing and mastering. Choir parts are pitch-shifted layers; check harmony fit and timing before release.</small>';
+const css=document.createElement('style');css.textContent='#mkmVoiceTools{margin:12px 0;padding:12px;background:linear-gradient(145deg,#16263d,#0b1526);border:1px solid #3c5b7a;border-radius:10px;color:#edf5ff}.vt-head,.vt-load{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.vt-head b{display:block;color:#55d9e8;font-size:13px}.vt-head small,.vt-foot{color:#91a9c2;font-size:8px}.vt-head span{color:#6be0a4;font-size:8px}.vt-load{margin:10px 0;padding:8px;background:#0a1729;border:1px solid #2c4562;border-radius:6px}.vt-load label,.vt-load output{font-size:9px;color:#b9cce0}.vt-load button,.vt-grid button{background:#1b5368;border:1px solid #3a9ab0;color:white;border-radius:5px;padding:7px;font-size:10px}.vt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vt-grid article{display:flex;flex-direction:column;gap:8px;padding:10px;background:#101e32;border:1px solid #344e6b;border-radius:7px;min-width:0}.vt-grid h3{font-size:10px;color:#f3c66d;margin:0}.vt-grid p{font-size:9px;color:#a9bdd2;min-height:40px;margin:0}.vt-grid output{font-size:8px;color:#78dcb3;min-height:28px}.vt-grid label{font-size:9px;color:#c8d8e9}.vt-grid input[type=number]{width:65px;background:#0a1526;color:white;border:1px solid #3b526e}.vt-grid input[type=range]{width:100%}.vt-parts{display:grid;grid-template-columns:1fr 1fr;gap:5px}.vt-parts label{background:#172b43;padding:5px;border-radius:4px}.vt-foot{display:block;margin-top:9px}@media(max-width:760px){.vt-grid{grid-template-columns:1fr}.vt-grid p{min-height:0}}';document.head.append(css);
+const t=document.querySelector('.transport');if(t)t.insertAdjacentElement('afterend',box);else document.querySelector('main')?.prepend(box);
+const $=id=>document.getElementById(id),out=(id,s)=>$(id).textContent=s;let buf=null,ctx=null,rec=null,stream=null,chunks=[];
+async function load(f){if(!f)return;try{ctx ||= new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')await ctx.resume();buf=await ctx.decodeAudioData(await f.arrayBuffer());out('vtName',f.name+' · '+buf.duration.toFixed(1)+'s');['vtNoteStatus','vtBeatStatus','vtChoirStatus'].forEach(id=>out(id,'Vocal loaded. Ready.'))}catch(e){out('vtName','Audio decode failed: '+e.message)}}
+$('vtFile').onchange=e=>load(e.target.files[0]);
+$('vtRec').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('This browser does not support microphone recording. Use Import vocal instead.');stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});chunks=[];const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported?.(t));rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=async()=>{await load(new Blob(chunks,{type:rec.mimeType||'audio/webm'}));stream.getTracks().forEach(t=>t.stop());$('vtRec').disabled=false;$('vtStop').disabled=true};rec.start(150);$('vtRec').disabled=true;$('vtStop').disabled=false;out('vtName','Recording…')}catch(e){out('vtName','Microphone error: '+e.message)}};
+$('vtStop').onclick=()=>rec?.stop();
+function mono(){const x=new Float32Array(buf.length);for(let c=0;c<buf.numberOfChannels;c++){const a=buf.getChannelData(c);for(let i=0;i<a.length;i++)x[i]+=a[i]/buf.numberOfChannels}return x}
+function midiFile(events,tempo){tempo=Math.max(60,Math.min(200,Number(tempo)||120));const vlq=n=>{let a=[n&127];while(n>>=7)a.unshift((n&127)|128);return a},ticks=s=>Math.max(0,Math.round(s*tempo/60*480)),ev=events.flatMap(e=>[{t:ticks(e.s),on:1,n:e.n},{t:Math.max(ticks(e.s)+1,ticks(e.e)),on:0,n:e.n}]).sort((a,b)=>a.t-b.t||a.on-b.on),d=[0,255,81,3,(60000000/tempo>>16)&255,(60000000/tempo>>8)&255,(60000000/tempo)&255];let p=0;for(const e of ev){d.push(...vlq(e.t-p),0x90,e.n,e.on?90:0);p=e.t}d.push(0,255,47,0);const a=[77,84,104,100,0,0,0,6,0,0,0,1,1,224,77,84,114,107,(d.length>>>24)&255,(d.length>>>16)&255,(d.length>>>8)&255,d.length&255,...d];return new Uint8Array(a)}
+function save(data,type,name){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function pitch(x,s,n,sr){let rms=0;for(let i=s;i<s+n;i++)rms+=x[i]*x[i];if(Math.sqrt(rms/n)<.012)return 0;let best=0,bc=0;for(let lag=Math.floor(sr/950);lag<=Math.min(Math.floor(sr/65),n/2);lag++){let c=0;for(let i=0;i<n-lag;i+=2)c+=x[s+i]*x[s+i+lag];c/=n/2;if(c>bc){bc=c;best=lag}}return bc>.12&&best?Math.round(69+12*Math.log2(sr/best/440)):0}
+$('vtNotes').onclick=()=>{if(!buf)return out('vtNoteStatus','Import or record a vocal first.');const x=mono(),hop=512,win=2048,notes=[];let active=0,start=0;for(let s=0;s+win<x.length;s+=hop){const n=pitch(x,s,win,buf.sampleRate);if(n!==active){if(active&&s/buf.sampleRate-start>.07)notes.push({n:active,s:start,e:s/buf.sampleRate});active=n;start=s/buf.sampleRate}}if(active)notes.push({n:active,s:start,e:buf.duration});if(!notes.length)return out('vtNoteStatus','No stable melody detected. Try a clear single-note humming take.');save(midiFile(notes,120),'audio/midi','MKM_Voice_to_Notes.mid');out('vtNoteStatus',notes.length+' notes exported as editable MIDI. First notes: '+notes.slice(0,7).map(e=>e.n).join(', '))};
+function hits(){const x=mono(),sr=buf.sampleRate,hop=256,win=1024,eng=[];for(let s=0;s+win<x.length;s+=hop){let q=0;for(let i=s;i<s+win;i++)q+=x[i]*x[i];eng.push(Math.sqrt(q/win))}const avg=eng.reduce((a,b)=>a+b,0)/eng.length,res=[];let last=-999;for(let i=2;i<eng.length-2;i++)if(eng[i]>Math.max(.018,avg*1.65)&&eng[i]>=eng[i-1]&&eng[i]>eng[i+1]&&i-last>Math.round(sr*.075/hop)){let z=0,prev=0,s=i*hop;for(let j=s;j<Math.min(x.length,s+win);j++){if((x[j]>=0)!==(prev>=0))z++;prev=x[j]}res.push({s:s/sr,n:z/win>.19?42:z/win>.105?38:36});last=i}return res}
+$('vtBeat').onclick=()=>{if(!buf)return out('vtBeatStatus','Import or record beatboxing first.');const h=hits(),tempo=+ $('vtTempo').value||110;if(!h.length)return out('vtBeatStatus','No clear percussive attacks found.');save(midiFile(h.map(a=>({n:a.n,s:Math.round(a.s*tempo*4/60)/4*60/tempo,e:a.s+.08})),tempo),'audio/midi','MKM_Voice_to_Drum_Pattern.mid');out('vtBeatStatus',h.length+' attacks mapped: 36 kick, 38 snare, 42 hi-hat. MIDI exported.')};
+function wav(b){const ch=b.numberOfChannels,len=b.length,bytes=44+len*ch*2,a=new ArrayBuffer(bytes),v=new DataView(a),str=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));str(0,'RIFF');v.setUint32(4,bytes-8,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,b.sampleRate,true);v.setUint32(28,b.sampleRate*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,bytes-44,true);let o=44;for(let i=0;i<len;i++)for(let c=0;c<ch;c++){let s=Math.max(-1,Math.min(1,b.getChannelData(c)[i]));v.setInt16(o,s<0?s*32768:s*32767,true);o+=2}return a}
+$('vtDrumWav').onclick=async()=>{if(!buf)return out('vtBeatStatus','Import or record beatboxing first.');const h=hits(),sr=buf.sampleRate,tempo=+$('vtTempo').value||110,dur=Math.max(4,Math.ceil(buf.duration*tempo/240)*240/tempo),b=new AudioBuffer({length:Math.ceil(dur*sr),numberOfChannels:2,sampleRate:sr});for(const hit of h){const p=Math.floor(hit.s*sr),kick=hit.n===36,hat=hit.n===42,dec=kick?.3:hat?.05:.16,f=kick?55:hat?8500:180;for(let i=0;i<dec*sr&&p+i<b.length;i++){const t=i/sr,env=Math.exp(-t*(kick?13:hat?60:25)),noise=Math.random()*2-1,y=kick?Math.sin(2*Math.PI*(f-20*t)*t)*env:(noise*.5+Math.sin(2*Math.PI*f*t)*.2)*env*.6;for(let c=0;c<2;c++)b.getChannelData(c)[p+i]+=y}}save(wav(b),'audio/wav','MKM_Voice_to_Drums.wav');if(window.mkmStudioImportBuffer)await window.mkmStudioImportBuffer(b,'Voice Drums');out('vtBeatStatus',h.length+' vocal attacks rendered; WAV exported and added to Channel Rack.')};
+$('vtChoir').onclick=async()=>{if(!buf)return out('vtChoirStatus','Import or record a lead vocal first.');const parts=[...box.querySelectorAll('.vt-parts input:checked')].map(e=>e.value),ratio={soprano:2**(7/12),alto:2**(4/12),tenor:2**(-3/12),bass:2**(-8/12)},mix=+$('vtMix').value/100;if(!parts.length)return out('vtChoirStatus','Select at least one choir part.');out('vtChoirStatus','Rendering choir layers…');try{const sr=buf.sampleRate,minRate=Math.min(1,...parts.map(p=>ratio[p])),dur=buf.duration/minRate+0.05,off=new OfflineAudioContext(buf.numberOfChannels,Math.ceil(dur*sr),sr),sum=off.createGain();sum.gain.value=1/(1+parts.length*mix*.55);sum.connect(off.destination);const lead=off.createBufferSource();lead.buffer=buf;lead.connect(sum);lead.start();for(const part of parts){const src=off.createBufferSource(),g=off.createGain();src.buffer=buf;src.playbackRate.value=ratio[part];g.gain.value=mix*.65;src.connect(g);g.connect(sum);src.start()}const rendered=await off.startRendering();save(wav(rendered),'audio/wav','MKM_Choir_'+parts.join('_')+'.wav');if(window.mkmStudioImportBuffer)await window.mkmStudioImportBuffer(rendered,'Choir '+parts.join(' '));out('vtChoirStatus','Lead + '+parts.join(', ')+' exported and added to Channel Rack. Pitch-shifted layers; review tuning, formants and timing.')}catch(e){out('vtChoirStatus','Render error: '+e.message)}};
+
+function estimateKey(){
+ const x=mono(),hist=Array(12).fill(0),sr=buf.sampleRate,win=2048,hop=1024;
+ for(let s=0;s+win<x.length;s+=hop){const n=pitch(x,s,win,sr);if(n)hist[((n%12)+12)%12]++}
+ return Math.max(0,hist.indexOf(Math.max(...hist)));
+}
+$('vtInstrumental').onclick=async()=>{
+ if(!buf)return out('vtInstStatus','Import or record a lead vocal first.');
+ const tempo=Math.max(60,Math.min(200,+$('vtInstTempo').value||110)),style=$('vtBackingStyle').value,root=estimateKey();
+ const sr=Math.min(48000,Math.max(22050,buf.sampleRate)),bar=240/tempo,dur=bar*8;
+ out('vtInstStatus','Rendering separate chord, 808, Log Drum and drum channels…');
+ try{
+  const scale=style==='rnb'?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],degrees=style==='rnb'?[0,5,3,4]:[0,4,5,3];
+  const freq=n=>440*Math.pow(2,(n-69)/12),parts=[];
+  async function renderPart(kind){
+   const off=new OfflineAudioContext(2,Math.ceil(dur*sr),sr),master=off.createGain();
+   const lim=off.createDynamicsCompressor();master.gain.value=kind==='chords'?.72:.82;lim.threshold.value=-3;lim.ratio.value=8;master.connect(lim);lim.connect(off.destination);
+   function tone(note,start,length,wave,gain,pan=0,attack=.04,release=.15){
+    const o=off.createOscillator(),g=off.createGain(),p=off.createStereoPanner();o.type=wave;o.frequency.setValueAtTime(freq(note),start);
+    g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(gain,start+attack);g.gain.setValueAtTime(gain,Math.max(start+attack,start+length-release));g.gain.linearRampToValueAtTime(0,start+length);
+    p.pan.value=pan;o.connect(g);g.connect(p);p.connect(master);o.start(start);o.stop(start+length+.01);
+   }
+   for(let rep=0;rep<2;rep++)for(let j=0;j<4;j++){
+    const t=(rep*4+j*2)*bar,deg=degrees[j],triad=[scale[deg%7],scale[(deg+2)%7],scale[(deg+4)%7]];
+    if(kind==='chords')triad.forEach((iv,k)=>{tone(48+root+iv,t,bar*1.9,'triangle',style==='rnb'?.105:.08,k===0?-.22:k===2?.22:0,.18,.35);tone(60+root+iv,t,bar*1.85,'sine',.03,k===0?-.18:k===2?.18:0,.2,.3)});
+    if(kind==='bass')for(let b=0;b<2;b++)tone(36+root+triad[0],t+b*bar,bar*.82,'sine',.28,0,.008,.12);
+   }
+   const noiseBurst=(t,duration,level,cutoff)=>{
+    const src=off.createBufferSource(),nb=off.createBuffer(1,Math.ceil(sr*duration),sr),d=nb.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(sr*duration*.18));
+    src.buffer=nb;const hp=off.createBiquadFilter(),g=off.createGain();hp.type='highpass';hp.frequency.value=cutoff;g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);src.connect(hp);hp.connect(g);g.connect(master);src.start(t);src.stop(t+duration);
+   };
+   for(let b=0;b<8;b++){
+    const base=b*bar;
+    if(kind==='log')for(const beat of [0,.75,1.5,2.5,3.25]){
+     const t=base+beat*bar/4,n=36+root+scale[degrees[b%4]%7],o=off.createOscillator(),g=off.createGain();
+     o.type='sine';o.frequency.setValueAtTime(freq(n+17),t);o.frequency.exponentialRampToValueAtTime(Math.max(30,freq(n-7)),t+.19);
+     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(style==='amapiano'?.28:.15,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.32);o.connect(g);g.connect(master);o.start(t);o.stop(t+.34);
+    }
+    if(kind==='kick'&&style!=='rnb'){
+     const steps=style==='amapiano'?[0,1.5,2.5,3.25]:[0,2.5];
+     for(const beat of steps){const t=base+beat*bar/4,o=off.createOscillator(),g=off.createGain();o.type='sine';o.frequency.setValueAtTime(115,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.62,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g);g.connect(master);o.start(t);o.stop(t+.3)}
+    }
+    if(kind==='snare'&&style!=='rnb'){
+     for(const beat of (style==='amapiano'?[1,3]:[1,3])){const t=base+beat*bar/4;noiseBurst(t,.17,.22,1200);const o=off.createOscillator(),g=off.createGain();o.type='triangle';o.frequency.value=185;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(g);g.connect(master);o.start(t);o.stop(t+.12)}
+    }
+    if(kind==='hats'&&style!=='rnb'){
+     const subdivisions=style==='amapiano'?8:8;
+     for(let h=0;h<subdivisions;h++){const t=base+h*bar/subdivisions;noiseBurst(t,.035,h%2===0?.045:.025,7000)}
+    }
+   }
+   return off.startRendering();
+  }
+  const chord=await renderPart('chords');parts.push(['Chord Pad',chord]);
+  const bass=await renderPart('bass');parts.push(['808 Bass',bass]);
+  if(style==='amapiano'){const log=await renderPart('log');parts.push(['Amapiano Log Drum',log]);}
+  if(style!=='rnb'){const kick=await renderPart('kick');parts.push(['Kick',kick]);const snare=await renderPart('snare');parts.push(['Snare',snare]);const hats=await renderPart('hats');parts.push(['Hi-Hats',hats]);}
+  for(const [name,audio] of parts)save(wav(audio),'audio/wav','MKM_'+name.replace(/\\s+/g,'_')+'.wav');
+  if(window.mkmStudioImportBuffer){
+   for(const [name,audio] of parts)await window.mkmStudioImportBuffer(audio,name);
+  }
+  const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  out('vtInstStatus',names[root]+'-centred '+style+' backing: '+parts.map(p=>p[0]).join(', ')+'. Each part is a separate Channel Rack track with independent controls.');
+ }catch(e){out('vtInstStatus','Backing render failed: '+e.message)}
+}
+})();

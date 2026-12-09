@@ -88,8 +88,8 @@ test("navigation loads independent page documents", () => {
     }
 
     // Let anchor links request their own HTML documents from the server.
-    assert.match(app, /target\\.tagName === "A" && target\\.hasAttribute\\("href"\\)/);
+    assert.match(app, /target\.tagName === "A" && target\.hasAttribute\\("href"\\)/);
     // Clickable dashboard cards must navigate to the matching page URL too.
-    assert.match(app, /window\\.location\\.assign\\(pagePaths\\[destination\\]\\)/);
+    assert.match(app, /window\.location\.assign\\(pagePaths\\[destination\\]\\)/);
     assert.doesNotMatch(app, /event\\.preventDefault\\(\\);\\s*navigate\\(destination\\);/);
 });

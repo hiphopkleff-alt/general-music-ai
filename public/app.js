@@ -1309,6 +1309,34 @@ stems: `
 
         <div id="stemSeparationResult"></div>
 
+        <section class="tool-card" id="localStemPanel" style="margin-top:22px;text-align:left">
+            <h3>💻 LOCAL AI STEM SEPARATION — OFFLINE</h3>
+            <p>Runs a pretrained Demucs model on your own laptop. No Mureka credits or cloud audio upload are used by this mode.</p>
+            <label for="localStemUpload">Choose audio (WAV, MP3, FLAC, M4A or OGG; up to 250 MB)</label>
+            <input id="localStemUpload" type="file" accept=".wav,.mp3,.flac,.m4a,.ogg,audio/*">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+                <label>Separation
+                    <select id="localStemModel">
+                        <option value="htdemucs_6s">6 stems — Vocal, Drums, Bass, Guitar, Piano, Other</option>
+                        <option value="htdemucs">4 stems — Vocal, Drums, Bass, Other</option>
+                    </select>
+                </label>
+                <label>Quality
+                    <select id="localStemQuality">
+                        <option value="standard">Standard</option>
+                        <option value="high">High (slower)</option>
+                    </select>
+                </label>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="secondary-btn" id="checkLocalStemEngine">CHECK LOCAL ENGINE</button>
+                <button type="button" class="primary-btn" id="runLocalStemSeparation">SEPARATE OFFLINE</button>
+            </div>
+            <p id="localStemStatus" role="status" aria-live="polite">Start the MKM Local AI Stem Engine on your laptop, then check the connection.</p>
+            <div id="localStemResults"></div>
+            <small>First-time setup/model download requires internet. Once the packages and selected model are installed, separation itself runs locally. CPU processing may take time; a compatible CUDA GPU can accelerate it.</small>
+        </section>
+
     </section>
 
 `,
@@ -3395,6 +3423,93 @@ button.addEventListener("click", async () => {
     } finally {
         button.disabled = false;
         button.textContent = "SEPARATE AUDIO STEMS";
+    }
+});
+
+// Local pretrained AI separation. This mode talks only to the engine on this laptop.
+const localFile = document.getElementById("localStemUpload");
+const localCheck = document.getElementById("checkLocalStemEngine");
+const localRun = document.getElementById("runLocalStemSeparation");
+const localStatus = document.getElementById("localStemStatus");
+const localResults = document.getElementById("localStemResults");
+const localBase = "http://127.0.0.1:8765";
+
+async function checkLocalEngine() {
+    localStatus.textContent = "Checking the local engine…";
+    try {
+        const response = await fetch(localBase + "/health", { method: "GET", mode: "cors" });
+        if (!response.ok) throw new Error("Local engine returned HTTP " + response.status);
+        const info = await response.json();
+        localStatus.textContent = "✅ Local engine connected · " +
+            (info.cuda_available ? "CUDA GPU available" : "CPU mode") +
+            " · " + info.processing + ".";
+        return true;
+    } catch (error) {
+        localStatus.textContent = "❌ Cannot reach the local engine. On your Windows laptop, start local-stem-engine/run_windows.bat and keep its window open. (" + error.message + ")";
+        return false;
+    }
+}
+
+if (localCheck) localCheck.addEventListener("click", checkLocalEngine);
+
+if (localRun) localRun.addEventListener("click", async () => {
+    const file = localFile?.files?.[0];
+    if (!file) {
+        localStatus.textContent = "Choose an audio file first.";
+        return;
+    }
+    if (file.size > 250 * 1024 * 1024) {
+        localStatus.textContent = "This local engine accepts files up to 250 MB.";
+        return;
+    }
+    localRun.disabled = true;
+    localCheck.disabled = true;
+    localResults.innerHTML = "";
+    try {
+        const form = new FormData();
+        form.append("audio", file);
+        form.append("model", document.getElementById("localStemModel").value);
+        form.append("quality", document.getElementById("localStemQuality").value);
+        localStatus.textContent = "Sending audio to your laptop's local engine…";
+        const started = await fetch(localBase + "/api/separate", { method: "POST", body: form, mode: "cors" });
+        const startData = await started.json().catch(() => ({}));
+        if (!started.ok) throw new Error(startData.detail || "Could not start local separation (HTTP " + started.status + ").");
+        const jobId = startData.job_id;
+        if (!jobId) throw new Error("The local engine did not return a job ID.");
+
+        let job;
+        while (true) {
+            await new Promise(resolve => setTimeout(resolve, 1800));
+            const poll = await fetch(localBase + "/api/jobs/" + encodeURIComponent(jobId), { mode: "cors" });
+            job = await poll.json().catch(() => ({}));
+            if (!poll.ok) throw new Error(job.detail || "Could not read local separation status.");
+            localStatus.textContent = job.message || ("Local AI separation: " + job.status);
+            if (job.status === "completed" || job.status === "failed") break;
+        }
+        if (job.status !== "completed") throw new Error(job.message || "Local separation failed.");
+        localStatus.textContent = "✅ Offline separation completed on this laptop using " + (job.device || "local processing") + ".";
+        const zip = document.createElement("a");
+        zip.href = localBase + "/api/jobs/" + encodeURIComponent(jobId) + "/download";
+        zip.textContent = "⬇ DOWNLOAD ALL STEMS (ZIP)";
+        zip.style.cssText = "display:inline-block;margin:10px 10px 10px 0;padding:10px 14px;background:#35ffad;color:#071426;border-radius:8px;font-weight:700;text-decoration:none";
+        localResults.appendChild(zip);
+        const list = document.createElement("div");
+        list.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
+        for (const stem of job.stems || []) {
+            const link = document.createElement("a");
+            link.href = localBase + "/api/jobs/" + encodeURIComponent(jobId) + "/stems/" + encodeURIComponent(stem);
+            link.textContent = "Download " + stem + ".wav";
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.style.cssText = "display:inline-block;padding:8px 10px;background:#18334b;color:#dff8ff;border:1px solid #4c7894;border-radius:6px;text-decoration:none";
+            list.appendChild(link);
+        }
+        localResults.appendChild(list);
+    } catch (error) {
+        localStatus.textContent = "⚠ " + error.message;
+    } finally {
+        localRun.disabled = false;
+        localCheck.disabled = false;
     }
 });
 

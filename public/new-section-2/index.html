@@ -322,6 +322,42 @@ footer{text-align:center;padding:15px;color:#6f829e;font-size:10px}
 .group-bus-db:before{content:''}
 @media(max-width:700px){.group-bus-card{width:146px!important;min-width:146px!important;height:330px!important;min-height:330px!important}.group-bus-fader-wrap input[data-bus-gain]{height:110px!important;min-height:110px!important}}
 </style>
+
+<style id="mkm-group-bus-prototype-functional">
+.group-bus-track{display:flex!important;align-items:stretch!important;gap:8px!important}
+.group-bus-card{box-sizing:border-box!important;position:relative!important;width:190px!important;min-width:190px!important;height:390px!important;min-height:390px!important;padding:10px!important;display:grid!important;grid-template-columns:1fr!important;grid-template-rows:65px 32px 65px 150px 25px 30px!important;gap:5px!important;overflow:visible!important;border:2px solid #00aaff!important;border-radius:12px!important;text-align:center!important;background:linear-gradient(to bottom,#0a1f45,#020c22)!important;box-shadow:0 0 20px #00aaff55!important}
+.group-bus-card.selected{border-color:#36dfff!important;box-shadow:0 0 24px #00aaffaa!important}
+.group-bus-title{grid-row:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;border-radius:8px!important;background:linear-gradient(to bottom,#0077ff,#0044aa)!important;color:#fff!important;box-shadow:inset 0 0 12px #55caff55!important}
+.group-bus-icon{font-size:24px!important;line-height:27px!important;filter:drop-shadow(0 0 5px #00dfff)!important}
+.group-bus-title button{font-size:16px!important;line-height:20px!important;font-weight:700!important;color:#fff!important;text-align:center!important}
+.group-bus-actions{grid-row:2!important;position:static!important;display:flex!important;justify-content:center!important;gap:8px!important}
+.group-bus-actions button{width:36px!important;height:28px!important;border:0!important;border-radius:5px!important;font-size:14px!important;font-weight:900!important;color:#fff!important;background:#0a2a55!important}
+.group-bus-actions button.active{background:#ffcc00!important;color:#000!important}
+.group-bus-actions button[data-bus-arm]{color:#ff3348!important;background:#330000!important;border-radius:50%!important;width:28px!important}
+.group-bus-actions button[data-bus-arm].active{background:#f00!important;color:#fff!important;box-shadow:0 0 10px red!important}
+.group-bus-pan-control{grid-row:3!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important}
+.group-bus-pan-label{font-size:12px!important;color:#fff!important;font-weight:700!important}
+.group-bus-pan-dial{position:relative!important;width:60px!important;height:60px!important;flex:0 0 60px!important;border-radius:50%!important;background:radial-gradient(circle at 35% 30%,#2a5a9a,#04122e)!important;border:2px solid #00ccff!important;box-shadow:inset 0 0 8px #0008,0 0 8px #00bfff66!important}
+.group-bus-pan-dial:before{content:''!important;position:absolute!important;top:5px!important;left:50%!important;width:4px!important;height:16px!important;background:#fff!important;border-radius:2px!important;transform:translateX(-50%) rotate(var(--pan-angle,0deg))!important;transform-origin:50% 25px!important;pointer-events:none!important}
+.group-bus-pan-dial input{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;margin:0!important;cursor:ew-resize!important;touch-action:pan-y!important}
+.group-bus-level-area{grid-row:4!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+.group-bus-fader-wrap{order:1!important;display:flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:150px!important;margin:0!important}
+.group-bus-fader-wrap input[data-bus-gain]{appearance:auto!important;-webkit-appearance:slider-horizontal!important;writing-mode:horizontal-tb!important;direction:rtl!important;width:150px!important;height:30px!important;min-height:30px!important;margin:0!important;padding:0!important;transform:rotate(-90deg)!important;transform-origin:center center!important;accent-color:#fff!important;cursor:ns-resize!important;touch-action:pan-y!important}
+.group-bus-meter-scale{order:2!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;height:150px!important;font-size:9px!important;line-height:1.6!important;color:#aaa!important;text-align:right!important;white-space:nowrap!important}
+.group-bus-meter{order:3!important;position:relative!important;width:28px!important;height:150px!important;min-height:150px!important;flex:0 0 28px!important;overflow:hidden!important;border:1px solid #333!important;border-radius:4px!important;background:#001122!important}
+.group-bus-meter-fill{position:absolute!important;bottom:0!important;left:0!important;width:100%!important;height:0%;background:linear-gradient(to top,#00ff00 60%,#ffff00 80%,#ff0000 100%)!important;transition:height .1s!important}
+.group-bus-db{grid-row:5!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:18px!important;font-weight:800!important;color:#fff!important;margin:0!important}
+.group-bus-bottom{grid-row:6!important;position:relative!important;min-width:0!important}
+.group-bus-fx-button{width:100%!important;background:#0066ff!important;border:0!important;color:#fff!important;padding:8px!important;border-radius:6px!important;font-weight:800!important;cursor:pointer!important;font-size:14px!important}
+.group-bus-fx-menu{display:none;position:absolute!important;z-index:30!important;left:0!important;right:0!important;bottom:34px!important;background:#022!important;border:1px solid #00aaff!important;border-radius:6px!important;padding:7px!important;text-align:left!important;font-size:13px!important;box-shadow:0 5px 15px #000b!important}
+.group-bus-fx-menu label{display:block!important;margin:5px 0!important;color:#fff!important;font-size:12px!important}
+.group-bus-fx-menu input{accent-color:#00cfff!important}
+.group-bus-fx-menu .group-bus-route-label{display:flex!important;align-items:center!important;gap:5px!important}
+.group-bus-fx-menu select{flex:1!important;min-width:0!important;background:#0a2a55!important;color:#fff!important;border:1px solid #00aaff!important;border-radius:4px!important;padding:4px!important}
+.group-bus-remove{position:absolute!important;right:3px!important;top:3px!important;width:14px!important;height:14px!important;padding:0!important;background:transparent!important;border:0!important;color:#dcecff!important;opacity:.55!important;font-size:12px!important}
+.group-bus-add{min-width:60px!important;height:390px!important}
+@media(max-width:700px){.group-bus-card{width:190px!important;min-width:190px!important}.group-bus-add{height:390px!important}}
+</style>
 </body></html>
 <style>
 /* MKM live signal monitor: compact readouts, no AI report panel. */

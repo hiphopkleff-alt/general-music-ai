@@ -73,9 +73,14 @@ $('vtDrumWav').onclick=async()=>{if(!buf)return out('vtBeatStatus','Import or re
 $('vtChoir').onclick=async()=>{if(!buf)return out('vtChoirStatus','Import or record a lead vocal first.');const parts=[...box.querySelectorAll('.vt-parts input:checked')].map(e=>e.value),ratio={soprano:2**(7/12),alto:2**(4/12),tenor:2**(-3/12),bass:2**(-8/12)},pan={soprano:.62,alto:-.38,tenor:.38,bass:-.62},mix=+$('vtMix').value/100;if(!parts.length)return out('vtChoirStatus','Select at least one choir part.');out('vtChoirStatus','Rendering balanced stereo choir and harmony stems…');try{const sr=buf.sampleRate,minRate=Math.min(1,...parts.map(p=>ratio[p])),dur=buf.duration/minRate+.08,off=new OfflineAudioContext(2,Math.ceil(dur*sr),sr),sum=off.createGain();sum.gain.value=1/(1+parts.length*mix*.7);sum.connect(off.destination);const lead=off.createBufferSource(),leadPan=off.createStereoPanner();lead.buffer=buf;leadPan.pan.value=0;lead.connect(leadPan);leadPan.connect(sum);lead.start();const stems=[];for(const part of parts){const stemCtx=new OfflineAudioContext(2,Math.ceil(dur*sr),sr),src=stemCtx.createBufferSource(),g=stemCtx.createGain(),p=stemCtx.createStereoPanner();src.buffer=buf;src.playbackRate.value=ratio[part];g.gain.value=mix*.62;p.pan.value=pan[part];src.connect(g);g.connect(p);p.connect(stemCtx.destination);src.start();const stem=await stemCtx.startRendering();stems.push([part,stem]);const layer=off.createBufferSource(),lg=off.createGain(),lp=off.createStereoPanner();layer.buffer=stem;lg.gain.value=1;lp.pan.value=0;layer.connect(lg);lg.connect(lp);lp.connect(sum);layer.start()}const rendered=await off.startRendering();save(wav(rendered),'audio/wav','MKM_Choir_'+parts.join('_')+'_Stereo.wav');for(const [part,stem] of stems)save(wav(stem),'audio/wav','MKM_Choir_'+part+'_Stem.wav');if(window.mkmStudioImportBuffer)await window.mkmStudioImportBuffer(rendered,'Choir '+parts.join(' '));out('vtChoirStatus','Stereo choir mix plus '+parts.length+' individual harmony stems exported. Pitch-shifted layers; inspect vowel tone and tuning before release.')}catch(e){out('vtChoirStatus','Render error: '+e.message)}};
 
 function estimateKey(){
- const x=mono(),hist=Array(12).fill(0),sr=buf.sampleRate,win=2048,hop=1024;
- for(let s=0;s+win<x.length;s+=hop){const n=pitch(x,s,win,sr);if(n)hist[((n%12)+12)%12]++}
- return Math.max(0,hist.indexOf(Math.max(...hist)));
+ const x=mono(),hist=Array(12).fill(0),sr=buf.sampleRate,win=4096,hop=2048;
+ for(let s=0;s+win<x.length;s+=hop){
+  const q=pitch(x,s,win,sr);
+  if(q&&q.confidence>.55){const midi=Math.round(q.m);hist[((midi%12)+12)%12]+=q.rms*q.confidence}
+ }
+ const total=hist.reduce((a,b)=>a+b,0);
+ if(total<.0001)throw new Error('Could not estimate a stable vocal key. Use a clearer sustained melody.');
+ return hist.indexOf(Math.max(...hist));
 }
 $('vtInstrumental').onclick=async()=>{
  if(!buf)return out('vtInstStatus','Import or record a lead vocal first.');

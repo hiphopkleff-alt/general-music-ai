@@ -67,15 +67,15 @@ $('vtInstrumental').onclick=async()=>{
      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(style==='amapiano'?.28:.15,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.32);o.connect(g);g.connect(master);o.start(t);o.stop(t+.34);
     }
     if(kind==='kick'&&style!=='rnb'){
-     const steps=style==='amapiano'?[0,1.5,2.5,3.25]:[0,2.5];
-     for(const beat of steps){const t=base+beat*bar/4,o=off.createOscillator(),g=off.createGain();o.type='sine';o.frequency.setValueAtTime(115,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.62,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g);g.connect(master);o.start(t);o.stop(t+.3)}
+     const steps=style==='amapiano'?[0,1.5,2.5,3.25]:[0,2.75];
+     for(const beat of steps){const t=base+beat*bar/4,o=off.createOscillator(),g=off.createGain();o.type='sine';o.frequency.setValueAtTime(style==='amapiano'?122:108,t);o.frequency.exponentialRampToValueAtTime(style==='amapiano'?39:43,t+(style==='amapiano'? .17:.13));g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(beat===0?.68:.48,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+(style==='amapiano'?.31:.27));o.connect(g);g.connect(master);o.start(t);o.stop(t+.3)}
     }
     if(kind==='snare'&&style!=='rnb'){
-     for(const beat of (style==='amapiano'?[1,3]:[1,3])){const t=base+beat*bar/4;noiseBurst(t,.17,.22,1200);const o=off.createOscillator(),g=off.createGain();o.type='triangle';o.frequency.value=185;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(g);g.connect(master);o.start(t);o.stop(t+.12)}
+     for(const beat of (style==='amapiano'?[1.5,3.5]:[1,3])){const t=base+beat*bar/4;noiseBurst(t,style==='amapiano'?.13:.19,style==='amapiano'?.15:.27,style==='amapiano'?1800:1100);const o=off.createOscillator(),g=off.createGain();o.type='triangle';o.frequency.value=style==='amapiano'?205:178;g.gain.setValueAtTime(style==='amapiano'?.10:.20,t);g.gain.exponentialRampToValueAtTime(.0001,t+(style==='amapiano'?.085:.13));o.connect(g);g.connect(master);o.start(t);o.stop(t+.12)}
     }
     if(kind==='hats'&&style!=='rnb'){
-     const subdivisions=style==='amapiano'?8:8;
-     for(let h=0;h<subdivisions;h++){const t=base+h*bar/subdivisions;noiseBurst(t,.035,h%2===0?.045:.025,7000)}
+     const subdivisions=style==='amapiano'?8:16;
+     for(let h=0;h<subdivisions;h++){const accent=style==='amapiano'?(h%4===0?.065:h%2===0?.038:.022):(h%4===0?.052:h%2===0?.034:.018);const micro=style==='amapiano'&&h%2===1?bar*.006:0;const t=base+h*bar/subdivisions+micro;noiseBurst(t,.028,accent,style==='amapiano'?7600:9000)}
     }
    }
    return off.startRendering();
